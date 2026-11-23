@@ -1,24 +1,24 @@
 ---
-title: "What GPU do you need to run Llama 70B? VRAM, context, and KV-cache guide"
-description: "Llama 70B GPU VRAM and KV-cache math, selected cloud costs, and why a listed Koyeb B200 price is not deployable-capacity evidence."
+title: "What GPU do you need to run Llama 70B? VRAM and complete VM costs"
+description: "Size Llama 70B GPU memory, context and KV cache, then price Nebius L40S presets without confusing host RAM with VRAM or GPU-only rates with VM costs."
 pubDate: 2026-07-29
-updatedDate: 2026-10-06
-category: ai-hosting
+updatedDate: 2026-11-23
+category: "ai-hosting"
 author: Alex Harmon
 draft: false
 ---
 
-
-**Source-backed deployment guide; calculations are labeled.** The memory model uses Meta's Llama architecture paper and Llama 3.3 model card plus inference-runtime documentation. The selected cloud-rate ladder began with a September 16 source check; Nebius's B300 price was updated from its October 1 effective-date notice, and Koyeb's H200/B200 list rates and public catalog-access flags were checked October 6. HostFleet did not benchmark tokens per second, latency, model quality, cloud capacity, account entitlement, or cold starts. Read the [HostFleet methodology and affiliate policy](https://hostfleet.net/about/) for how sourced and measured claims are separated.
+**Source-backed deployment guide; calculations are labeled.** The November 23 refresh adds Nebius L40S complete-VM estimates and distinguishes host RAM from GPU VRAM. Nebius now documents its B300 at **270 GB**, so this guide uses that provider-specific specification instead of the older 288 GB label; it does not infer that every B300 offering has the same exposed memory. The memory model uses Meta's Llama architecture paper and Llama 3.3 model card plus inference-runtime documentation. The selected cloud-rate ladder began with a September 16 source check; Nebius's B300 price was updated from its October 1 effective-date notice, and Koyeb's H200/B200 list rates and public catalog-access flags were checked October 6. HostFleet did not benchmark tokens per second, latency, model quality, cloud capacity, account entitlement, or cold starts. Read the [HostFleet methodology and affiliate policy](https://hostfleet.net/about/) for how sourced and measured claims are separated.
 
 **Selected GPU rates:** Massed Compute, Hyperstack, and Nebius RTX PRO 6000 last checked September 16; Nebius B300 effective October 1; Koyeb H200/B200 rechecked October 6, 2026<br>
+**Nebius L40S component rates, all 12 presets, and B300 memory specification checked:** November 23, 2026; source inspection, not deployment measurement<br>
 **Full GPU dataset last verified:** September 24, 2026 (later targeted provider patches do not move this date)<br>
 **Koyeb public catalog status observed:** October 6, 2026<br>
 **Model and runtime sources checked:** August 28, 2026
 
 # What GPU do you need to run Llama 70B? VRAM, context, and KV-cache guide
 
-For **Llama 3.3 70B**, use a **48 GB GPU only as the entry point for a 4-bit, short-context, single-user test**. Use **80–96 GB** when the 4-bit deployment needs longer contexts or concurrency, or when you want to attempt 8-bit on one GPU. For BF16/FP16, **180 GB is the first credible single-GPU tier for modest contexts**, while a full 128K context or several active sequences can justify a **288 GB tier or multiple GPUs**.
+For **Llama 3.3 70B**, use a **48 GB GPU only as the entry point for a 4-bit, short-context, single-user test**. Use **80–96 GB** when the 4-bit deployment needs longer contexts or concurrency, or when you want to attempt 8-bit on one GPU. For BF16/FP16, **180 GB is the first credible single-GPU tier for modest contexts**, while a full 128K context or several active sequences can justify a **270 GB tier or multiple GPUs**.
 
 The common shortcut—70 billion parameters times four bits equals about 35 GB—counts only raw weights. It does not count quantization metadata, CUDA graphs, runtime workspace, temporary tensors, or the key-value cache that grows with context and concurrent sequences.
 
@@ -34,9 +34,11 @@ The September refresh also makes the 48 GB cost boundary less abstract. Massed C
 | 4-bit, 32K context or several active short sequences | **80–96 GB** | A BF16 KV cache is about 10 GiB per full 32K sequence before runtime overhead |
 | 8-bit, one short sequence | **80 GB lab floor; 96 GB safer** | Raw 8-bit weights are about 70 GB, so an 80 GB card has little operating headroom |
 | BF16/FP16, short-to-moderate context | **180 GB** | Raw weights are about 140 GB; a 141 GB H200 is not a practical fit |
-| BF16/FP16 near 128K, or more concurrency | **288 GB or multiple GPUs** | One full BF16 128K KV cache is about 40 GiB before runtime allocations |
+| BF16/FP16 near 128K, or more concurrency | **270 GB or multiple GPUs** | One full BF16 128K KV cache is about 40 GiB before runtime allocations |
 
 These are **capacity starting points**, not speed recommendations. A newer GPU can be faster than an older card with the same VRAM, and an engine may not support every quantization or accelerator equally well. Confirm software compatibility and measure the exact deployment before buying reserved capacity.
+
+> **Before renting capacity (November 9, 2026):** This guide sizes the GPU; it is not a current quote, availability check, or billing promise. For an 80 GB H100 or a warm allocation, use the [current H100 rental guide](https://hostfleet.net/h100-rental-price-per-hour-2026/) to compare dated rates, included resources, and release boundaries. For a request-driven endpoint, use the [serverless GPU pricing matrix](https://hostfleet.net/serverless-gpu-pricing-matrix-2026/) before assuming a completed request returns capacity to zero. Once the workload shape is known, put startup, useful work, warm/idle time, retries, and retained storage into the [GPU cloud cost calculator](https://hostfleet.net/gpu-cloud-cost-calculator-2026/).
 
 ## Llama 70B memory has three main buckets
 
@@ -121,11 +123,60 @@ If 8-bit quality is a requirement rather than a habit, compare an 80 GB lab run 
 
 A 180 GB B200 leaves roughly 40 GB above the simple 140 GB raw-weight estimate. That makes it the first credible current single-GPU capacity tier for BF16 Llama 70B, but it does not guarantee the model plus a full 128K BF16 cache will fit. That cache alone is about 40 GiB, leaving no honest allowance for the runtime.
 
-For a short or moderate context, 180 GB is a defensible first test. For 128K, multiple simultaneous sequences, or generous allocator headroom, a 288 GB B300 or a supported multi-GPU topology is the safer planning tier.
+For a short or moderate context, 180 GB is a defensible first test. For 128K, multiple simultaneous sequences, or generous allocator headroom, a 270 GB B300 or a supported multi-GPU topology is the safer planning tier.
 
 Multi-GPU changes the operational problem. Tensor parallelism adds topology, communication, placement, and failure-recovery constraints. Capacity may fit across two cards while latency or cost becomes unacceptable. Benchmark the exact topology rather than treating total VRAM as one pooled card.
 
-## Current cloud price ladder for the capacity tiers
+## Nebius L40S: more host RAM does not buy more GPU memory
+
+**Rates, presets and memory specification checked November 23, 2026.** The [Nebius price overview](https://nebius.com/prices), [Compute pricing reference](https://docs.nebius.com/compute/resources/pricing) and [VM types](https://docs.nebius.com/compute/virtual-machines/types) distinguish the GPU component from the prescribed CPU and RAM. Both L40S platforms are listed in **eu-north1**; catalog presence is not proof of account access, quota or available capacity.
+
+The minimum Intel shape explains the **$1.55/hour** Nebius L40S cell in [HostFleet's live GPU table](https://hostfleet.net/gpu-pricing/). The dataset stores that rounded headline alongside the native component calculation. It is not a $1.35 complete VM:
+
+```text
+Intel VM/hour = GPU count × $1.35 + vCPU count × $0.012 + RAM GiB × $0.0032
+AMD VM/hour   = GPU count × $1.35 + vCPU count × $0.010 + RAM GiB × $0.0032
+
+Minimum Intel: 1 × $1.35 + 8 × $0.012 + 32 × $0.0032 = $1.5484/hour
+Minimum AMD:  1 × $1.35 + 16 × $0.010 + 96 × $0.0032 = $1.8172/hour
+```
+
+**All component prices above are public USD PAYG rates from the Compute reference, checked November 23.** They exclude taxes, volumes and other services. The overview's rounded “from” prices are $1.55 for Intel and $1.82 for AMD. The AMD floor costs more because its minimum prescribed shape is larger, despite its lower per-vCPU input. These are not Spot or preemptible prices.
+
+### The complete prescribed L40S compute ladder
+
+The table below is derived from the same November 23 official rate and preset captures. HostFleet's `gpu-pricing.json` contributes the minimum Intel reference cell; the additional preset rows are an extension from official documentation, not extra independently verified dataset cells. The full dataset date remains September 24, 2026.
+
+| Platform | Exact preset | GPUs | vCPUs | Host RAM, GiB | Complete VM/hour, derived | 720-hour VM estimate |
+|---|---|---:|---:|---:|---:|---:|
+| Intel | `1gpu-8vcpu-32gb` | 1 | 8 | 32 | $1.5484 | $1,114.85 |
+| Intel | `1gpu-16vcpu-64gb` | 1 | 16 | 64 | $1.7468 | $1,257.70 |
+| Intel | `1gpu-24vcpu-96gb` | 1 | 24 | 96 | $1.9452 | $1,400.54 |
+| Intel | `1gpu-32vcpu-128gb` | 1 | 32 | 128 | $2.1436 | $1,543.39 |
+| Intel | `1gpu-40vcpu-160gb` | 1 | 40 | 160 | $2.3420 | $1,686.24 |
+| AMD | `1gpu-16vcpu-96gb` | 1 | 16 | 96 | $1.8172 | $1,308.38 |
+| AMD | `1gpu-32vcpu-192gb` | 1 | 32 | 192 | $2.2844 | $1,644.77 |
+| AMD | `1gpu-48vcpu-288gb` | 1 | 48 | 288 | $2.7516 | $1,981.15 |
+| AMD | `2gpu-64vcpu-384gb` | 2 | 64 | 384 | $4.5688 | $3,289.54 |
+| AMD | `2gpu-96vcpu-576gb` | 2 | 96 | 576 | $5.5032 | $3,962.30 |
+| AMD | `4gpu-128vcpu-768gb` | 4 | 128 | 768 | $9.1376 | $6,579.07 |
+| AMD | `4gpu-192vcpu-1152gb` | 4 | 192 | 1,152 | $11.0064 | $7,924.61 |
+
+**Estimate assumptions:** one complete VM remains billable for 720 hours; native component precision is preserved until the final cent; no discounts, taxes, volumes, networking or other services. This is a 30-day allocation scenario, not a monthly tariff, account quote or invoice ceiling. Multi-GPU rows are complete-VM totals, not per-GPU prices.
+
+For the minimum Intel shape, the GPU component alone gives **$972.00** over 720 hours, while prescribed CPU and RAM add **$142.85**, producing **$1,114.85** before other services. Multiplying the rounded $1.55 headline instead gives **$1,116.00**, $1.15 more than the component estimate. That difference is arithmetic precision, not a demonstrated invoice-rounding policy.
+
+### Choose host resources for loading; choose VRAM for serving
+
+Nebius's VM specification lists **48 GB GDDR6 per L40S**. Moving from Intel `1gpu-8vcpu-32gb` to `1gpu-40vcpu-160gb` increases host RAM from 32 to 160 GiB and compute from **$1.5484 to $2.3420/hour**, but still supplies just **one 48 GB GPU**. At 720 hours that is an estimated **$571.39** extra, without increasing on-device weight or KV-cache capacity. These November 23 estimates come from the same sourced component rates above.
+
+Host RAM can matter for artifact loading, preprocessing and an explicitly configured CPU-offload path. It is not automatically added to GPU memory. A 160 GiB host does not turn one L40S into an 80 GB GPU or establish that long-context Llama 70B will fit. Offload is a different serving configuration whose speed and latency need testing.
+
+Similarly, a two- or four-L40S preset is not one 96 or 192 GB device. Nebius's table lists no InfiniBand interconnect for these L40S platforms, and its GPU-cluster-compatible preset list does not include them. That does not prove multi-GPU inference is impossible; it means a listed GPU count is not evidence of the topology or performance your tensor-parallel runtime needs.
+
+Before renting, record the exact platform and preset, confirm project-visible capacity, check the artifact's load-time host-RAM needs, and test GPU memory at the intended context and sequence count. Then put the complete VM rate and separately quoted storage into the [GPU cloud cost calculator](https://hostfleet.net/gpu-cloud-cost-calculator-2026/). No Nebius deployment, loading test, throughput measurement, cleanup timing or settled bill was measured for this refresh.
+
+## Dated cloud price ladder for the capacity tiers
 
 The table below uses selected public one-GPU options from [HostFleet's live GPU pricing table](https://hostfleet.net/gpu-pricing/). HostFleet's complete 21-provider ledger was fully checked on **September 24, 2026**. This selected ladder retains the September 16 checks for Massed Compute, Hyperstack, and Nebius RTX PRO 6000; Nebius's B300 row reflects its October 1 effective price, and Koyeb's H200/B200 list rates were rechecked on October 6. These are mixed-date public list-price observations, not a claim that every provider was rechecked today. They do not prove stock, quota, account eligibility, regional access, or performance.
 
@@ -136,7 +187,7 @@ The table below uses selected public one-GPU options from [HostFleet's live GPU 
 | 96 GB | [Nebius RTX PRO 6000](https://nebius.com/prices) | **$1.80/hr**, Sept. 16 | **$1,296.00** | One-GPU prescribed configuration includes 24 vCPU and 218 GB RAM |
 | 141 GB | [Koyeb H200](https://www.koyeb.com/pricing) | **$3.00/hr**, Oct. 6 | **$2,160.00** | Serverless instance; scale-to-zero is public preview and regional availability is not guaranteed |
 | 180 GB | [Koyeb B200](https://www.koyeb.com/pricing) | **$5.50/hr**, Oct. 6 | **$3,960.00** | List-price arithmetic only: public catalog says `RESTRICTED` and lists no regions; account access and stock untested |
-| 288 GB | [Nebius B300](https://nebius.com/prices) | **$9.50/hr**, effective Oct. 1 | **$6,840.00** | One-GPU prescribed configuration includes 24 vCPU and 346 GB RAM; public price is not evidence of capacity |
+| 270 GB | [Nebius B300](https://nebius.com/prices) | **$9.50/hr**, effective Oct. 1 | **$6,840.00** | One-GPU prescribed configuration includes 24 vCPU and 346 GB RAM; public price is not evidence of capacity |
 
 **Estimate assumptions:** one GPU remains allocated for 720 hours in a 30-day month; public USD list rates; no discounts, taxes, additional storage, network, or separately billed resources beyond what each exact row includes. The monthly column is arithmetic, not a vendor quote.
 
@@ -220,13 +271,15 @@ The useful answer to “what GPU runs Llama 70B?” is a range tied to the servi
 - **48 GB** is the 4-bit, short-context experiment tier.
 - **80–96 GB** is the practical zone for longer-context 4-bit work or single-GPU 8-bit testing.
 - **180 GB** is the first credible single-GPU BF16 tier for moderate contexts.
-- **288 GB or multiple GPUs** is the safer plan for BF16 near 128K or meaningful concurrency.
+- **270 GB or multiple GPUs** is the safer plan for BF16 near 128K or meaningful concurrency.
 
 The key correction is that weights are only the first line. For the Llama 3 70B architecture, one BF16 KV cache consumes about **2.5 GiB at 8K, 10 GiB at 32K, and 40 GiB at 128K per filled sequence**. Concurrency multiplies that cache requirement.
 
 Choose the smallest tier that preserves headroom for the intended context and sequence count, then prove it with the exact artifact and runtime. That is less satisfying than a universal GPU name, but it is the difference between a model that loads and a service that stays up.
 
 ## Sources
+
+**November 23, 2026 targeted check:** [Nebius price overview](https://nebius.com/prices), [Compute pricing](https://docs.nebius.com/compute/resources/pricing) and [VM types](https://docs.nebius.com/compute/virtual-machines/types) returned HTTP 200 with substantive rate and preset tables. The new L40S ladder uses these native inputs; the GPU specification lists 48 GB per L40S and 270 GB for Nebius B300. B300 capacity statements above use that current specification, while its $9.50 tariff and 720-hour arithmetic retain the October 1 rate input. Other provider prices, model/runtime claims and lifecycle checks retain their separately stated dates. No broader revalidation or paid test is implied.
 
 Model and runtime sources were accessed **August 28, 2026** and confirmed reachable September 16. The original selected price and Massed Compute billing checks were performed **September 16, 2026**. Nebius's B300 effective rate was checked October 1; Koyeb's H200/B200 list rates and L4/B200 catalog flags were checked October 6. Koyeb's scale-to-zero documentation was checked August 28. These later targeted checks do not constitute a new full-provider audit.
 
@@ -245,11 +298,5 @@ Model and runtime sources were accessed **August 28, 2026** and confirmed reacha
 - [Nebius AI Cloud pricing](https://nebius.com/prices) and [Compute pricing reference](https://docs.nebius.com/compute/resources/pricing) — RTX PRO 6000 selected rate last checked September 16; B300 $9.50 rate effective October 1, 2026
 - [Koyeb pricing](https://www.koyeb.com/pricing) — H200, B200, and L4 list rates; serialized L4/B200 `RESTRICTED` status and empty region arrays; checked October 6, 2026
 - [Koyeb scale-to-zero documentation](https://www.koyeb.com/docs/run-and-scale/scale-to-zero) — preview status, GPU eligibility, default idle period, and wake-protocol limits
-- HostFleet GPU pricing dataset — `/opt/hostbot-v2/src/data/gpu-pricing.json`, full-table date September 24, with later targeted Nebius and Koyeb checks noted above
-- HostFleet full source-verification ledger — `/opt/hostbot/data/ai-hosting/notes/2026-09-24-gpu-pricing-full-verification.md`
-- HostFleet Massed Compute change note — `/opt/hostbot/data/ai-hosting/notes/2026-09-16-massed-compute-l40s-price-change.md`
-- HostFleet Koyeb limits note — `/opt/hostbot/data/ai-hosting/notes/2026-08-28-koyeb-gpu-scale-to-zero-limits.md`
-- HostFleet Koyeb catalog-access note — `/opt/hostbot/data/ai-hosting/notes/2026-10-06-koyeb-gpu-catalog-access-boundary.md`
-- HostFleet Nebius price-change note — `/opt/hostbot/data/ai-hosting/notes/2026-10-01-nebius-gpu-price-increases.md`
 
-*Signing up for a GPU host? Using our affiliate link supports HostFleet's testing budget at no extra cost to you: <a href="/go/runpod" rel="sponsored nofollow">RunPod (+$5 credit on your first $10)</a>. Links are labeled, and source citations in this article are never affiliate links.*
+*Signing up for a GPU host? Using our affiliate link supports HostFleet's testing budget at no extra cost to you: <a href="/go/runpod" rel="sponsored nofollow">RunPod signup (affiliate)</a>. Links are labeled, and source citations in this article are never affiliate links.*

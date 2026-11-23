@@ -1,8 +1,8 @@
 ---
-title: "A100 rental prices 2026: updated rates and regional quotes"
-description: "Compare dated A100 rental rates, higher RunPod and Verda costs, regional price differences and Lambda’s current public tariff. Estimates, not benchmarks."
+title: "A100 rental prices 2026: hourly rates and monthly billing traps"
+description: "Compare dated A100 rental rates and Vultr’s monthly catalog field versus hour-cap estimates. Exact-SKU quotes matter; totals are not measured invoices."
 pubDate: 2026-07-31
-updatedDate: 2026-11-17
+updatedDate: 2026-11-23
 category: "ai-hosting"
 author: Alex Harmon
 draft: false
@@ -10,17 +10,18 @@ draft: false
 
 *Affiliate disclosure: HostFleet may earn a commission through the labeled signup link below. It does not change our analysis. See our [methodology and affiliate policy](https://hostfleet.net/about/).*
 
-**Source-backed A100 rental comparison; totals are calculated estimates, not measured invoices.** This November 17, 2026 refresh checks five selected inputs: Verda's 40/80 GB VMs, RunPod's Secure PCIe Pod and Serverless Flex tier, and Lambda's one-GPU PCIe tariff. The other **16 comparison inputs retain October 18 checks**. Billing and cleanup documentation retains its separately stated October 18 or October 25 date. No GPU was rented, stock confirmed, throughput benchmarked or invoice inspected.
+**Source-backed A100 rental comparison; totals are calculated estimates, not measured invoices.** This November 22, 2026 refresh checks Vultr's selected A100 API plan and monthly-billing documentation. Its unchanged **$2.397/hour** input gives **$1,725.84 for 720 allocated hours**; the API's **$1,750 monthly field** is a separate catalog value, not a proven charge ceiling. The section below shows why those numbers need different labels. No GPU was rented, stock confirmed, throughput benchmarked or invoice inspected.
 
-> **Five selected price inputs checked:** November 17, 2026<br>
-> **Lambda:** current public table captured after the previously announced November 16 effective instant; no future-effective notice remains in this capture<br>
-> **Other 16 inputs:** October 18, 2026; not reverified today<br>
+> **Vultr selected API plan and billing article checked:** November 22, 2026; direct marketing page returned HTTP 403<br>
+> **Verda, RunPod and Lambda's five selected comparison inputs:** November 17, 2026; not rechecked today<br>
+> **Other 15 comparison inputs:** October 18, 2026; not rechecked today<br>
+> **Other billing and cleanup documentation:** retains October 18 or October 25 checks beside each claim<br>
 > **Dataset-wide baseline:** September 24, 2026; this targeted refresh does not advance it<br>
-> **Currency and planning:** public USD list prices before tax; 720 billable hours is a scenario, not a monthly plan
+> **Currency and planning:** public USD list inputs before tax; 720 billable hours is a scenario, not a monthly plan
 
 # A100 rental prices in 2026: compare exact products, regions and dates
 
-**Verda's headline A100 40/80 GB VM rates are now $1.716/$2.398 per hour; RunPod's selected Secure PCIe Pod is $2.09/hour and its separate A100 Flex worker tier is $2.99/hour.** All four are higher than this guide's November 10 observations. Lambda's one-GPU A100 40 GB PCIe and SXM shapes still list **$1.99/GPU-hour**, now after the previously announced tariff's effective date rather than before it.
+**In the retained November 17 check, Verda's headline A100 40/80 GB VM rates were $1.716/$2.398 per hour; RunPod's selected Secure PCIe Pod is $2.09/hour and its separate A100 Flex worker tier is $2.99/hour.** All four were higher than this guide's November 10 observations; none was rechecked November 22. Lambda's one-GPU A100 40 GB PCIe and SXM shapes listed **$1.99/GPU-hour**, captured after the previously announced tariff's effective date rather than before it.
 
 | Selected input | November 10 observation | November 17 observation | 720-hour compute estimate | Increase over prior input |
 |---|---:|---:|---:|---:|
@@ -29,13 +30,13 @@ draft: false
 | RunPod A100 Secure PCIe Pod | $1.79/hr | **$2.09/hr** | **$1,504.80** | **$216.00** |
 | RunPod A100 Serverless Flex | $2.72/hr | **$2.99/hr** | **$2,152.80** | **$194.40** |
 
-Sources for the new observations: [Verda pricing](https://verda.com/pricing), its [instance-types API](https://api.verda.com/v1/instance-types), and [RunPod pricing](https://www.runpod.io/pricing), checked November 17. The prior inputs are this guide's November 10 saved checks, not vendor-announced change dates. These scenarios assume 720 continuously billable hours at the selected input and exclude storage and other charges. Flex worker-hours and allocated Pod hours are not equivalent useful work.
+Sources for the retained November 17 observations: [Verda pricing](https://verda.com/pricing), its [instance-types API](https://api.verda.com/v1/instance-types), and [RunPod pricing](https://www.runpod.io/pricing), checked November 17. The prior inputs are this guide's November 10 saved checks, not vendor-announced change dates. These scenarios assume 720 continuously billable hours at the selected input and exclude storage and other charges. Flex worker-hours and allocated Pod hours are not equivalent useful work.
 
 The retained October 18 comparison has Jarvis Labs' **$0.89/hour** 40 GB offer and Thunder's **$1.09/hour** 80 GB base at its low end. Those observations are useful shortlist inputs, **not a newly verified cheapest-provider claim**. Hardware variant, stock, host resources and release operations can change the buying decision.
 
 ## A100 40 GB: selected VM and GPU-allocation inputs
 
-Check model weights, KV cache, runtime workspace, context and concurrency before choosing the smaller card. The [VRAM sizing guide](https://hostfleet.net/what-gpu-to-run-llama-70b/) explains the assumptions. Lambda's freshly checked one-GPU public tariff is shown separately below, with its own configuration and effective-date context.
+Check model weights, KV cache, runtime workspace, context and concurrency before choosing the smaller card. The [VRAM sizing guide](https://hostfleet.net/what-gpu-to-run-llama-70b/) explains the assumptions. Lambda's November 17 one-GPU public tariff is shown separately below, with its own configuration and effective-date context.
 
 | Provider / product | Native price | Hourly input | 720-hour estimate | Cost boundary | Source / verified |
 |---|---:|---:|---:|---|---|
@@ -60,7 +61,7 @@ A VM, Pod, application Instance, serverless worker and managed replica do not bu
 | **Koyeb** | $1.60/hr | $1.6/hr | **$1,152.00** | A100 application Instance; not the separate SXM tier | [Official source](https://www.koyeb.com/pricing), Oct. 18, 2026 |
 | **RunPod Secure Pods** | $2.09/hr | $2.09/hr | **$1,504.80** | Secure Cloud A100 PCIe Pod; disks extra | [Official source](https://www.runpod.io/pricing), Nov. 17, 2026 |
 | **Verda** | $2.398/hr | $2.398/hr | **$1,726.56** | SXM4 VM; 22 CPU, 120 GB RAM; storage extra | [Official source](https://verda.com/pricing), Nov. 17, 2026 |
-| **Vultr Cloud GPU** | $2.397/hr | $2.397/hr | **$1,725.84** | Selected API plan; locations list empty, stock unconfirmed | [Official source](https://api.vultr.com/v2/plans?per_page=500), Oct. 18, 2026 |
+| **Vultr Cloud GPU** | $2.397/hr | $2.397/hr | **$1,725.84** | Selected API plan; `ewr` catalog entry, stock unconfirmed | [Official source](https://api.vultr.com/v2/plans?per_page=500), Nov. 22, 2026 |
 | **Modal** | $0.000694/sec | $2.4984/hr | **$1,798.85** | GPU allocation only; CPU and memory extra | [Official source](https://modal.com/pricing), Oct. 18, 2026 |
 | **CoreWeave Inference** | $2.70/hr | $2.7/hr | **$1,944.00** | Inference-platform customers; not a self-service VM | [Official source](https://www.coreweave.com/pricing), Oct. 18, 2026 |
 | **RunPod Serverless Flex** | $2.99/hr | $2.99/hr | **$2,152.80** | Worker-tier rate; not a reserved card | [Official source](https://www.runpod.io/pricing), Nov. 17, 2026 |
@@ -75,6 +76,48 @@ There are **18 product rows above, two Northflank components, and one separately
 
 For hourly inputs, multiply by 720. For per-second inputs, multiply by 3,600 and then 720; for per-minute inputs, multiply by 60 and then 720. Preserve native precision and round only the final money total. All estimates exclude tax, discounts, credits, separately billed resources, additional replicas, account-plan charges and billing-unit rounding. No public catalog row establishes account access, quota or regional stock.
 
+## Vultr: hourly rate, monthly catalog field and billing cap are different inputs
+
+Vultr is analyzed here as a billing-reconciliation example, not a signup recommendation. Resolve the exact-SKU policy before considering a purchase.
+
+**Public API and billing article checked November 22, 2026.** The [plans API](https://api.vultr.com/v2/plans?per_page=500) still lists `vcg-a100-12c-120g-80vram` at **$2.397/hour**, unchanged from the October 18 observation. It now lists `ewr` under `locations`; the old empty list is historical. A listed location is not live stock, account entitlement or a launch quote. The response contains 140 unique plans, matching its total, with no next page. Vultr's [marketing pricing page](https://www.vultr.com/pricing/) returned **HTTP 403**, so this is API evidence, not a fresh marketing-page cross-check.
+
+The selected plan lists 12 vCPUs, 122880 MB RAM and a 1400 GB disk field. Its `monthly_cost` is **$1,750**, `invoice_type` is `hourly`, and `type` is `vdm` with `disk_type=DEDICATEDMETAL`. Do not infer the billing category from the `vcg-` ID prefix. HostFleet's [GPU pricing table](https://hostfleet.net/gpu-pricing/) retains the dataset's older date and its rounded $2.40 display input; this guide uses the API's native $2.397 precision. At 720 hours, multiplying $2.40 instead would overstate this scenario by **$2.16**. The dataset is not updated by this article.
+
+Vultr's [server-billing article](https://docs.vultr.com/support/platform/billing/how-am-i-billed-for-my-servers), checked November 22 and marked updated October 26, documents **up to 730 hours per month for GPU instances**, versus **672 hours for other server types, including Bare Metal**. It also states a **one-hour minimum billing unit**, billing from deployment including powered-off time, continued billing for stopped-but-not-destroyed servers, and invoices generated on the first. This documents a general policy; it does not resolve this exact plan's category, rounding, or how `monthly_cost` relates to charges.
+
+### Calendar-month scenarios: hypotheses, not predicted invoices
+
+Assume one selected A100 instance is allocated without interruption throughout one calendar month. Using the **November 22 API rate**, calculate these separately:
+
+    documented-GPU hypothesis = $2.397 × min(calendar hours, 730)
+    other-server sensitivity = $2.397 × min(calendar hours, 672)
+    uncapped sensitivity = $2.397 × calendar hours
+
+The second branch is an explicitly counterfactual alternative for sensitivity, **not a claim A100 billing uses 672 hours**. None of the branches is certified for this SKU. Keep the **$1,750 API monthly field** separate rather than using it as an assumed monetary cap.
+
+| One calendar month | Calendar hours | GPU-documentation hypothesis, 730h cap | Other-server sensitivity, 672h cap | Uncapped sensitivity |
+|---|---:|---:|---:|---:|
+| 28 days | 672 | $1,610.78 | $1,610.78 | $1,610.78 |
+| 29 days | 696 | $1,668.31 | $1,610.78 | $1,668.31 |
+| 30 days | 720 | $1,725.84 | $1,610.78 | $1,725.84 |
+| 31 days | 744 | $1,749.81 | $1,610.78 | $1,783.37 |
+
+**All table totals are derived November 22 from the API input and the labeled assumptions**, rounded only at the final cent. They exclude taxes, discounts, additional storage, snapshots, bandwidth overage and partial-hour rounding. They do not cover cross-month lifetimes, deletion/re-creation, or multiple instances. These alternatives are **not an interval bounding the invoice**. The 730-hour calculation differs from the API monthly field by **$0.19**; that small difference is not proof of a provider rounding rule.
+
+A separate catalog example shows why guessing from a close match is unsafe. The **L40S** plan `vcg-l40s-16c-180g-48vram` lists **$1.671/hour** and **$1,122.91 monthly**, also checked November 22 via the same API. Its hourly input times 672 is **$1,122.912**, but times 730 is **$1,219.83**—**$96.92** above the monthly field. That row has `type=vcg`, `disk_type=CLOUDGPU` and an empty locations list. Those fields do not explain away the discrepancy or prove the L40S uses the other-server billing branch. This is a billing-reconciliation example, not an A100 substitute or equal-performance comparison.
+
+### Get the plan-specific answer before turning an estimate into a budget
+
+Ask for a read-only quote or written billing clarification tied to the **exact plan ID, account and region**:
+
+1. Which hour cap applies to this GPU SKU, and is it an hours cap or monetary cap?
+2. How does `monthly_cost` affect hourly charges, including the native unit precision and invoice rounding?
+3. Does the cap reset per calendar month and per instance, and what changes when an instance is recreated or crosses a month boundary?
+4. Which retained disks, IPs, snapshots and transfer remain chargeable after compute cleanup?
+
+The documented stopped-instance rule is a reason to plan provider-side destruction after preserving needed data, not a measured promise about exact meter cutoff. Save the resource ID, quote and lifecycle events; reconcile attributable usage and invoice lines separately. No account quote, paid test, teardown SLA or settled invoice was inspected. Public arithmetic cannot settle the monthly-policy conflict.
+
 ## Verda: exact SKU and region matter
 
 **Prices and machine shapes checked November 17, 2026.** The [pricing page](https://verda.com/pricing) and [public instance-types API](https://api.verda.com/v1/instance-types) agree on the following headline one-GPU on-demand USD inputs. Each includes **22 CPU and 120 GB RAM**, with storage separate. Do not substitute neighboring Spot or Serverless fields.
@@ -84,7 +127,7 @@ For hourly inputs, multiply by 720. For per-second inputs, multiply by 3,600 and
 | `1A100.40S.22V`, SXM4 40 GB | $1.657 | **$1.716** | +$0.059 | **+$42.48** |
 | `1A100.22V`, SXM4 80 GB | $2.316 | **$2.398** | +$0.082 | **+$59.04** |
 
-These are differences between saved observations, not proof the increase happened today. The current headline 80 GB estimate is `2.398 × 720 = $1,726.56`. Rounding the hourly input to $2.40 before multiplication would overstate that scenario by **$1.44**.
+These are differences between saved observations, not proof the increase happened on either check date. The November 17 headline 80 GB estimate is `2.398 × 720 = $1,726.56`. Rounding the hourly input to $2.40 before multiplication would overstate that scenario by **$1.44**.
 
 **The API also exposes different regional prices.** In the same November 17 capture, `location_prices` lists **$2.386/hour** for the 80 GB SKU in FIN-01, FIN-02 and FIN-03, below the headline `price_per_hour` of $2.398. The 40 GB SKU lists **$1.699/hour in FIN-02**, versus **$1.716/hour in FIN-01 and FIN-03**. At 720 hours the selected regional inputs would give **$1,717.92** for 80 GB and **$1,223.28** for 40 GB in FIN-02, before storage.
 
@@ -92,7 +135,7 @@ The comparison tables use the public headline inputs for consistency, not a clai
 
 ### Prepaid cash draw is not the same as settled usage
 
-The [Verda billing guide](https://docs.verda.com/welcome-to-verda/pricing-and-billing/index.md), **checked October 25**, describes prepaid **10-minute increments** and refunds the unused terminated portion within the next billing period. That check date is retained; today's price check does not reverify the refund policy.
+The [Verda billing guide](https://docs.verda.com/account/billing/pricing-and-billing/), **checked October 25**, describes prepaid **10-minute increments** and refunds the unused terminated portion within the next billing period. The October 25 observation remains historical. A separate November 23 check of the replacement canonical page confirms the same prepaid-increment and unused-portion refund wording; it is documentation evidence, not a measured refund.
 
 At the **November 17 headline $2.398/hour 80 GB rate**, ignoring region-specific pricing:
 
@@ -104,7 +147,7 @@ The three-block case is a stress scenario, not a claim that a 20-minute run nece
 
 ### Shutdown is not release, and deletion is not always complete cleanup
 
-Verda's [lifecycle guide](https://docs.verda.com/cpu-and-gpu-instances/shutdown-hibernate-and-delete/index.md), **checked October 25**, says shutdown instances continue charging. With today's selected 80 GB rate, eight billable hours cost an estimated **$19.18**; an additional 160 unattended billable hours add **$383.68**. Those assumptions produce **$402.86** for 168 billable hours, before storage. This is a conditional failure scenario, not an observed penalty.
+Verda's [lifecycle guide](https://docs.verda.com/instances/shutdown-and-delete/), **checked October 25**, says shutdown instances continue charging. With the November 17 selected 80 GB rate, eight billable hours cost an estimated **$19.18**; an additional 160 unattended billable hours add **$383.68**. Those assumptions produce **$402.86** for 168 billable hours, before storage. This is a conditional failure scenario, not an observed penalty.
 
 The same retained console guide says no storage is selected for deletion by default. The October 25 [API schema](https://api.verda.com/v1/openapi.json) instead says omitting `volume_ids` on an instance action deletes only the OS volume and detaches the rest. Inspect the exact interface you use and enumerate storage explicitly.
 
@@ -112,11 +155,11 @@ For disposable data, the instance action uses `delete_permanently=true`; standal
 
 The retained API contract documents **HTTP 207 partial failures** for `PUT /v1/instances`. Inspect every per-resource result. Check instance inventory, active volumes and trash; a failed or filtered list is not proof of absence. If creation times out after submission, reconcile the request and inventory before retrying to avoid duplicate resources.
 
-The October 25 schema exposes a balance `amount` and `currency`, not an attributable per-instance usage ledger. `price_per_hour` and volume quote fields are not accrued charges. The [CLI cost/status guide](https://docs.verda.com/cli/cost-and-status/index.md) describes estimates; [audit logs](https://docs.verda.com/resources/audit-logs/index.md) describe actions, not independently measured billable seconds. Reconcile attributable usage and refunds separately from lifecycle observations.
+The October 25 schema exposes a balance `amount` and `currency`, not an attributable per-instance usage ledger. `price_per_hour` and volume quote fields are not accrued charges. The [CLI cost/status guide](https://docs.verda.com/developer-tools/verda-cli/reference/cost-and-status/) describes estimates; [audit logs](https://docs.verda.com/account/audit-logs/) describe actions, not independently measured billable seconds. Reconcile attributable usage and refunds separately from lifecycle observations.
 
 ## Lambda: the public tariff is no longer future-only
 
-**Public page checked November 17, 2026.** The [instances page](https://lambda.ai/instances) lists the following **1x GPU** A100 40 GB configurations. This capture is after **November 16, 2026 at 00:00 UTC**, the effective instant in the guide's saved November 10 announcement. Today's captured source no longer contains that future-effective notice; the public prices remain $1.99/GPU-hour.
+**Public page checked November 17, 2026.** The [instances page](https://lambda.ai/instances) lists the following **1x GPU** A100 40 GB configurations. This capture is after **November 16, 2026 at 00:00 UTC**, the effective instant in the guide's saved November 10 announcement. The November 17 captured source no longer contains that future-effective notice; the public prices remain $1.99/GPU-hour.
 
 | One-GPU shape | CPU / RAM / storage | Public price | 720-hour compute scenario |
 |---|---|---:|---:|
@@ -125,7 +168,7 @@ The October 25 schema exposes a balance `amount` and `currency`, not an attribut
 
 **Source and date for both rows:** [Lambda instances](https://lambda.ai/instances), November 17, 2026. The comparison counts only the PCIe shape as its selected Lambda input; the SXM row clarifies the separate configuration, not a second selected rate.
 
-This is a current public table observation, **not an authenticated account quote, available-capacity check or evidence of how a job spanning the transition was billed**. The scenario assumes one GPU and 720 billable hours at the displayed rate. Match the 1x tab rather than borrowing a multi-GPU row; distinguish prices per GPU from complete-instance API quotes before multiplying by GPU count. The useful update is the evidence status, even though the number is unchanged.
+This is a November 17 public table observation, **not an authenticated account quote, available-capacity check or evidence of how a job spanning the transition was billed**. The scenario assumes one GPU and 720 billable hours at the displayed rate. Match the 1x tab rather than borrowing a multi-GPU row; distinguish prices per GPU from complete-instance API quotes before multiplying by GPU count. The useful update is the evidence status, even though the number is unchanged.
 
 ### Keep Lambda's older billing checks separate
 
@@ -168,7 +211,7 @@ For request-waking workloads, consult the [serverless GPU matrix](https://hostfl
 4. **Test the correct release path.** Guest poweroff, a completed job, an accepted delete request and confirmed teardown are different events.
 5. **Keep measurement honest.** Reconcile resource IDs against attributable usage, refunds and invoices. No rate table measures throughput or a second-exact billing cutoff.
 
-Against this guide's November 10 observations, the headline 720-hour scenarios rise **$42.48/$59.04** for Verda 40/80 GB and **$216.00/$194.40** for RunPod Pod/Flex. Verda's regional fields can change the selected input again. Lambda's unchanged price is now captured after the announced effective instant. Check the exact product, region and quote status as carefully as the headline number.
+Against this guide's November 10 observations, the headline 720-hour scenarios rise **$42.48/$59.04** for Verda 40/80 GB and **$216.00/$194.40** for RunPod Pod/Flex. Verda's regional fields can change the selected input again. Lambda's unchanged price is now captured after the announced effective instant. Check the exact product, region and quote status as carefully as the headline number. For Vultr, resolve the exact-SKU monthly policy before treating a 720-hour scenario or catalog monthly field as a budget ceiling.
 
 ## Continue the deployment decision
 
@@ -178,13 +221,17 @@ Against this guide's November 10 observations, the headline 720-hour scenarios r
 
 ## Sources and verification scope
 
+**November 22, 2026 — targeted Vultr check:** [public plans API](https://api.vultr.com/v2/plans?per_page=500) for native hourly/monthly fields, exact IDs, plan types and locations; [server billing](https://docs.vultr.com/support/platform/billing/how-am-i-billed-for-my-servers) for general monthly hour caps, minimum unit and deployed-to-destroyed treatment. The marketing page was HTTP 403, not independently corroborating evidence. The A100/L40S catalog values and calendar-month arithmetic are saved with fresh source bodies, UTC retrieval times and hashes. No public field is treated as a settled invoice or capacity check.
+
 **November 17, 2026 — five selected inputs:** [Verda pricing](https://verda.com/pricing) and [public instance catalog](https://api.verda.com/v1/instance-types) for two exact on-demand A100 VMs, headline and regional fields; [RunPod pricing](https://www.runpod.io/pricing) for Secure PCIe Pods and the A100 Flex tier; [Lambda instances](https://lambda.ai/instances) for one-GPU PCIe/SXM shapes captured after the previously announced effective instant. Public source inspection only, not rendered-console, authenticated quote or inventory evidence. Source bodies, UTC retrieval times, hashes, calculations and internal-link checks are saved in HostFleet's November 17 A100 evidence ledger.
 
 **November 10, 2026 — comparison history:** the prior Verda and RunPod prices in the change tables are this guide's saved observations. The Lambda page then contained the November 16, 00:00 UTC effective-date notice. Those records establish historical comparison inputs, not today's account prices or a change date for Verda/RunPod.
 
-**October 25, 2026 retained evidence:** Verda prepayment/refund, shutdown, storage deletion, API field names and partial failures, quote-versus-ledger distinctions. These documentation checks do not inherit today's date. The older lifecycle sources do not establish today's account prices.
+**November 23, 2026 — Verda citation repair:** the canonical [billing guide](https://docs.verda.com/account/billing/pricing-and-billing/), [shutdown/deletion guide](https://docs.verda.com/instances/shutdown-and-delete/), [CLI cost/status guide](https://docs.verda.com/developer-tools/verda-cli/reference/cost-and-status/) and [audit logs](https://docs.verda.com/account/audit-logs/) each returned HTTP 200 with substantive text. They still describe prepaid 10-minute billing with unused-portion refunds, continued shutdown charges and storage retained by default, cost estimates/hourly burn rates, and action events respectively. These checks corroborate those specific claims; they do not refresh GPU prices, the API contract, storage-restoration policy or the older observations below. Canonical source bodies, UTC retrieval times and hashes are saved separately from the October captures.
 
-**October 18, 2026 retained evidence:** the other 16 comparison rates, direct official links beside them, and the separately cited Lambda, RunPod storage, Thunder, CoreWeave and Koyeb lifecycle rules. Vultr's selected API plan `vcg-a100-12c-120g-80vram` had an empty `locations` list; its marketing page was HTTP 403. That observation is not today's capacity check. Northflank remains GPU-component-only. Baseten's native per-minute input is retained historical pricing evidence, not a fresh JavaScript-page extraction.
+**October 25, 2026 retained evidence:** Verda prepayment/refund, shutdown, storage deletion, API field names and partial failures, quote-versus-ledger distinctions. These documentation checks do not inherit the November 22 date. The older lifecycle sources do not establish current account prices.
+
+**October 18, 2026 retained evidence:** the other 15 comparison rates, direct official links beside them, and the separately cited Lambda, RunPod storage, Thunder, CoreWeave and Koyeb lifecycle rules. Vultr's selected API plan had an empty `locations` list on October 18; the November 22 API capture above supersedes that historical field with `ewr`, without confirming capacity. Northflank remains GPU-component-only. Baseten's native per-minute input is retained historical pricing evidence, not a fresh JavaScript-page extraction.
 
 Conversions preserve native rates and round final money totals. Historical ranking and documentation are labeled, not relabeled current. The dataset-wide baseline remains September 24. No paid deployment, performance test, account invoice, storage restoration, exact meter cutoff or spending cap was measured. The next step is a read-only quote, access and cleanup check before a bounded deployment test.
 
