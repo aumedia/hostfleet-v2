@@ -364,9 +364,9 @@
       "vram": "24 GB",
       "prices": {
         "massed": {
-          "hr": 0.35,
-          "raw": "$0.35/hr",
-          "note": "1x A30 24 GB on-demand VM; 16 vCPU and 48 GB RAM included; vendor lists storage 256 without a unit on the public page"
+          "hr": 0.36,
+          "raw": "$0.36/hr",
+          "note": "1x A30 24 GB on-demand VM; 16 vCPU and 48 GB RAM included; vendor lists storage 256 without a unit on the public page; public list rate source-verified 2026-11-26; live stock and invoice unverified"
         },
         "jarvislabs": {
           "hr": 0.41,
@@ -479,9 +479,9 @@
           "note": "1x RTX A6000 PCIe flavor; 28 CPU, 58 GB RAM, and local storage included; CANADA-1"
         },
         "verda": {
-          "hr": 0.92,
-          "raw": "$0.9150/hr",
-          "note": "1x RTX A6000 48 GB on-demand instance; 10 CPU and 60 GB RAM included; storage separate; public pricing-page/API rate source-verified 2026-11-19; live stock and invoice unverified"
+          "hr": 0.94,
+          "raw": "$0.9420/hr",
+          "note": "1x RTX A6000 48 GB on-demand instance; 10 CPU and 60 GB RAM included; storage separate; public pricing-page/API rate source-verified 2026-11-19; live stock and invoice unverified; public list rate source-verified 2026-11-26 with pricing-page/API agreement; live stock and invoice unverified"
         },
         "vultr": {
           "hr": 1.71,
@@ -521,9 +521,9 @@
           "note": "1x NVIDIA L40 on-demand instance; 6 included vCPUs and 48 GB RAM at the listed base price; first 100 GB disk per GPU included; additional vCPUs $0.04/hr each; official pricing page and API checked 2026-10-15"
         },
         "massed": {
-          "hr": 0.86,
-          "raw": "$0.86/hr",
-          "note": "1x L40 48 GB on-demand VM; 14 vCPU and 72 GB RAM included; vendor lists storage 625 without a unit on the public page"
+          "hr": 0.88,
+          "raw": "$0.88/hr",
+          "note": "1x L40 48 GB on-demand VM; 14 vCPU and 72 GB RAM included; vendor lists storage 625 without a unit on the public page; public list rate source-verified 2026-11-26; live stock and invoice unverified"
         }
       }
     },
@@ -649,9 +649,9 @@
           "note": "RTX PRO 6000 Server Edition; 1x flavor has 28 CPU, 225 GB RAM, and local storage included; CANADA-1"
         },
         "verda": {
-          "hr": 2.92,
-          "raw": "$2.922/hr",
-          "note": "1x RTX PRO 6000 96 GB on-demand instance; 30 CPU and 90 GB RAM included; non-confidential-compute flavor; storage separate; public pricing-page/API rate source-verified 2026-11-19; live stock and invoice unverified"
+          "hr": 3.04,
+          "raw": "$3.041/hr",
+          "note": "1x RTX PRO 6000 96 GB on-demand instance; 30 CPU and 90 GB RAM included; non-confidential-compute flavor; storage separate; public pricing-page/API rate source-verified 2026-11-19; live stock and invoice unverified; public list rate source-verified 2026-11-26 with pricing-page/API agreement; live stock and invoice unverified"
         },
         "massed": {
           "hr": 2.19,
@@ -749,9 +749,9 @@
           "note": "1x A100 80 GB PCIe flavor; 28 CPU, 120 GB RAM, and local storage included; CANADA-1"
         },
         "verda": {
-          "hr": 2.42,
-          "raw": "$2.422/hr",
-          "note": "1x A100 80 GB SXM4 on-demand instance; 22 CPU and 120 GB RAM included; storage separate; public pricing-page/API rate source-verified 2026-11-19; live stock and invoice unverified"
+          "hr": 2.48,
+          "raw": "$2.482/hr",
+          "note": "1x A100 80 GB SXM4 on-demand instance; 22 CPU and 120 GB RAM included; storage separate; public pricing-page/API rate source-verified 2026-11-19; live stock and invoice unverified; public list rate source-verified 2026-11-26 with pricing-page/API agreement; live stock and invoice unverified"
         },
         "vultr": {
           "hr": 2.4,
@@ -769,9 +769,9 @@
           "note": "1x NVIDIA A100 80 GB on-demand instance; 8 included vCPUs and 64 GB RAM at the listed base price; first 100 GB disk per GPU included; additional vCPUs $0.04/hr each; official pricing page and API checked 2026-10-15"
         },
         "massed": {
-          "hr": 1.35,
-          "raw": "$1.35/hr",
-          "note": "1x A100 80 GB on-demand VM; 16 vCPU and 96 GB RAM included; vendor lists storage 512 without a unit on the public page; lower than the separate $1.38 SXM4 and DGX A100 variants"
+          "hr": 1.39,
+          "raw": "$1.39/hr",
+          "note": "1x A100 80 GB on-demand VM; 16 vCPU and 96 GB RAM included; vendor lists storage 512 without a unit on the public page; lower than the separate $1.42 SXM4 and DGX A100 variants; public list rate source-verified 2026-11-26; live stock and invoice unverified"
         },
         "jarvislabs": {
           "hr": 1.49,
@@ -848,9 +848,9 @@
           "note": "1x H100 80 GB SXM on-demand product H100-80GB.16c128g; 16 vCPU, 128 GB RAM, 60 GB container disk quota; shape from official public product feed 2026-11-09; public catalog shape, not a live stock guarantee"
         },
         "verda": {
-          "hr": 5.4,
-          "raw": "$5.399/hr",
-          "note": "1x H100 80 GB SXM5 on-demand instance; selected 30 CPU and 120 GB RAM configuration; another 32 CPU/170 GB RAM configuration has the same price; storage separate; public pricing-page/API rate source-verified 2026-11-19; live stock and invoice unverified"
+          "hr": 5.62,
+          "raw": "$5.619/hr",
+          "note": "1x H100 80 GB SXM5 on-demand instance; selected 30 CPU and 120 GB RAM configuration; another 32 CPU/170 GB RAM configuration has the same price; storage separate; public pricing-page/API rate source-verified 2026-11-19; live stock and invoice unverified; public list rate source-verified 2026-11-26 with pricing-page/API agreement; live stock and invoice unverified"
         },
         "digitalocean_gpu": {
           "hr": 4.41,
@@ -868,9 +868,9 @@
           "note": "1x NVIDIA H100 SXM on-demand instance; 4 included vCPUs and 32 GB RAM at the listed base price; first 100 GB disk per GPU included; additional vCPUs $0.04/hr each; official pricing page and API checked 2026-10-15"
         },
         "massed": {
-          "hr": 2.73,
-          "raw": "$2.73/hr",
-          "note": "1x H100 80 GB on-demand VM; 20 vCPU and 128 GB RAM included; vendor lists storage 1250 without a unit on the public page; distinct from the $3.11 one-GPU H100 NVL listing"
+          "hr": 3.1,
+          "raw": "$3.10/hr",
+          "note": "1x H100 80 GB on-demand VM; 20 vCPU and 128 GB RAM included; vendor lists storage 1250 without a unit on the public page; distinct from the $3.28 one-GPU H100 NVL listing; public list rate source-verified 2026-11-26; live stock and invoice unverified"
         },
         "jarvislabs": {
           "hr": 3.49,
@@ -941,9 +941,9 @@
           "note": "H200 SXM5 is cataloged only as an 8x flavor with 176 CPU, 1800 GB RAM, and local storage included; CANADA-1"
         },
         "verda": {
-          "hr": 6.9,
-          "raw": "$6.904/hr",
-          "note": "1x H200 141 GB SXM5 on-demand instance; 44 CPU and 170 GB RAM included; storage separate; public pricing-page/API rate source-verified 2026-11-19; live stock and invoice unverified"
+          "hr": 7.18,
+          "raw": "$7.184/hr",
+          "note": "1x H200 141 GB SXM5 on-demand instance; 44 CPU and 170 GB RAM included; storage separate; public pricing-page/API rate source-verified 2026-11-19; live stock and invoice unverified; public list rate source-verified 2026-11-26 with pricing-page/API agreement; live stock and invoice unverified"
         },
         "digitalocean_gpu": {
           "hr": 4.47,
@@ -951,9 +951,9 @@
           "note": "1x HGX H200 on-demand GPU Droplet; 24 vCPU, 240 GiB RAM, 720 GiB NVMe boot disk, 5 TiB NVMe scratch disk, and 15,000 GiB transfer included; NYC2 and ATL1 catalog regions"
         },
         "massed": {
-          "hr": 3.62,
-          "raw": "$3.62/hr",
-          "note": "1x H200 NVL 141 GB on-demand VM; 16 vCPU and 180 GB RAM included; vendor lists storage 750 without a unit on the public page; multi-GPU NVLink configurations are separate"
+          "hr": 3.95,
+          "raw": "$3.95/hr",
+          "note": "1x H200 NVL 141 GB on-demand VM; 16 vCPU and 180 GB RAM included; vendor lists storage 750 without a unit on the public page; multi-GPU NVLink configurations are separate; public list rate source-verified 2026-11-26; live stock and invoice unverified"
         },
         "jarvislabs": {
           "hr": 4.59,
@@ -1016,9 +1016,9 @@
           "note": "B200 SXM6 is cataloged only as an 8x flavor with 252 CPU, 2048 GB RAM, and local storage included; vendor specifies 192 GB VRAM; CANADA-1"
         },
         "verda": {
-          "hr": 9.8,
-          "raw": "$9.796/hr",
-          "note": "1x B200 180 GB SXM6 on-demand instance; 30 CPU and 170 GB RAM included; storage separate; public pricing-page/API rate source-verified 2026-11-19; live stock and invoice unverified"
+          "hr": 9.84,
+          "raw": "$9.844/hr",
+          "note": "1x B200 180 GB SXM6 on-demand instance; 30 CPU and 170 GB RAM included; storage separate; public pricing-page/API rate source-verified 2026-11-19; live stock and invoice unverified; public list rate source-verified 2026-11-26 with pricing-page/API agreement; live stock and invoice unverified"
         },
         "koyeb": {
           "hr": 5.5,
@@ -1086,9 +1086,9 @@
           "note": "B300 SXM6 is cataloged as an 8x flavor with 224 CPU, 1,920 GB RAM, 1,000 GB root disk, and 40,000 GB ephemeral disk included; vendor specifies 288 GB VRAM; CANADA-1"
         },
         "verda": {
-          "hr": 12.79,
-          "raw": "$12.79/hr",
-          "note": "1x B300 268 GB SXM6 on-demand instance; 30 CPU and 255 GB RAM included; vendor lists 268 GB VRAM; storage separate; public pricing-page/API rate source-verified 2026-11-19; live stock and invoice unverified"
+          "hr": 13.31,
+          "raw": "$13.31/hr",
+          "note": "1x B300 268 GB SXM6 on-demand instance; 30 CPU and 255 GB RAM included; vendor lists 268 GB VRAM; storage separate; public pricing-page/API rate source-verified 2026-11-19; live stock and invoice unverified; public list rate source-verified 2026-11-26 with pricing-page/API agreement; live stock and invoice unverified"
         }
       }
     }
