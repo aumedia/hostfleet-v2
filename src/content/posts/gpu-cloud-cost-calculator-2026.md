@@ -1,23 +1,23 @@
 ---
-title: "GPU cloud cost calculator: allocation, minimums and idle costs"
-description: "Estimate GPU allocation, idle time and storage. DigitalOcean’s conflicting minimums show why short-run costs must be calculated per creation."
-pubDate: 2026-08-09
-updatedDate: 2026-11-21
+title: "GPU cloud cost calculator: preset, runtime and retained disk"
+description: "Estimate complete GPU VM costs and retained storage. Nebius L40S examples show why 25 minutes of runtime alone cannot establish a total budget."
+pubDate: "2026-08-09"
+updatedDate: "2026-11-27"
 category: "ai-hosting"
-author: Alex Harmon
+author: "Alex Harmon"
 draft: false
 ---
 
 *Affiliate disclosure: HostFleet may earn a commission through the labeled signup links on this page. That does not change our analysis. See our [methodology and affiliate policy](https://hostfleet.net/about/).*
 
-**Source-backed prices and billing rules; calculated costs are estimates, not measured invoices.** This November 21, 2026 refresh checks **DigitalOcean’s RTX 4000 Ada and H100 on-demand rates and two contradictory minimum-billing statements**. It adds per-creation estimates rather than choosing one rule as confirmed. The two selected A100 inputs—RunPod Secure PCIe Pods and Verda’s `1A100.22V` VM—retain November 18 checks; the other six A100 inputs retain November 11 checks. Paperspace shutdown-control documentation also retains its November 11 check. No GPU was rented, timer tested, account stock confirmed, or invoice measured. Substitute your launch-time quote and expected billable duration into the formulas below.
+**Source-backed prices and billing rules; calculated costs are estimates, not measured invoices.** This November 27, 2026 refresh rechecks **Nebius L40S PAYG components, all 12 supported presets, and the Network SSD storage meter**. A 25-minute compute scenario can fit a small target on one preset and miss it on another, even before failure delays. We add retained-disk estimates and separate useful runtime from the billable resource lifetime. DigitalOcean’s on-demand rates and contradictory minimum-billing statements retain November 21 checks. RunPod Secure A100 PCIe and Verda’s `1A100.22V` inputs retain November 18 checks; the other six A100 inputs and Paperspace shutdown controls retain November 11 checks. No GPU was rented, timer tested, account stock confirmed, or invoice measured. Substitute your launch-time quote and expected billable duration into the formulas below.
 
 > **DigitalOcean RTX 4000 Ada/H100 on-demand rates and GPU billing conflict checked:** November 21, 2026<br>
 > **RunPod Secure A100 PCIe and Verda A100 80 GB headline/regional inputs checked:** November 18, 2026<br>
 > **Other six selected A100 rates and bundles retained:** November 11, 2026; not rechecked here<br>
 > **Paperspace Machines prices, timer and cleanup documentation checked:** November 11, 2026<br>
 > **Thunder snapshot prices and lifecycle docs retained:** October 24, 2026; not rechecked here<br>
-> **Nebius L40S components, presets and billing rules retained:** October 20, 2026; not rechecked here<br>
+> **Nebius L40S components, 12 presets, billing rules and Network SSD rate checked:** November 27, 2026<br>
 > **Other cited release, storage and billing rules retained:** October 16, 2026; except DigitalOcean GPU compute billing rechecked November 21<br>
 > **Dataset-wide verification baseline:** September 24, 2026; this targeted refresh does not advance that date<br>
 > **Currency:** public USD list prices before tax; Nebius USD prices apply outside its Israeli-company pricing scope<br>
@@ -34,9 +34,9 @@ An hourly GPU rate is an input, not a budget. Start with:
 
 Then calculate credits, discounts and taxes separately. Use the provider's native billing unit and minimum; do not round every second or minute to cents before adding the total.
 
-The Nebius worked example shows why the **GPU component is not the VM price**. Nebius lists its L40S GPU component at **$1.35/GPU-hour**, but required CPU and RAM bring its smallest Intel preset to **$1.5484/VM-hour**, before storage. Its smallest AMD preset is a different shape at **$1.8172/VM-hour**. These October 20 inputs are explained and sourced below; neither is a performance-equivalent replacement for an 80 GB A100.
+The Nebius worked example shows why the **GPU component is not the VM price**. Nebius lists its L40S GPU component at **$1.35/GPU-hour**, but required CPU and RAM bring its smallest Intel preset to **$1.5484/VM-hour**, before storage. Its smallest AMD preset is a different shape at **$1.8172/VM-hour**. These November 27 inputs are explained and sourced below; neither is a performance-equivalent replacement for an 80 GB A100.
 
-The last A100 input refresh found two increases between November 11 and November 18. **RunPod Secure A100 PCIe is now $2.09/hour**, up from $1.79; **Verda’s A100 80 GB headline VM rate is $2.410/hour**, up from $2.316. At 720 billable hours, those differences add **$216.00** and **$67.68**, respectively. Verda’s API separately lists **$2.386/hour** for FIN-01, FIN-02 and FIN-03, so a headline input is not a regional quote. Sources and date: [RunPod pricing](https://www.runpod.io/pricing), [Verda pricing](https://verda.com/pricing), and [Verda instance types](https://api.verda.com/v1/instance-types), November 18, 2026. These are differences between saved observations, not vendor-announced effective dates.
+The last A100 input refresh found two increases between November 11 and November 18. **RunPod Secure A100 PCIe was $2.09/hour at that check**, up from $1.79; **Verda’s A100 80 GB headline VM rate is $2.410/hour**, up from $2.316. At 720 billable hours, those differences add **$216.00** and **$67.68**, respectively. Verda’s API separately lists **$2.386/hour** for FIN-01, FIN-02 and FIN-03, so a headline input is not a regional quote. Sources and date: [RunPod pricing](https://www.runpod.io/pricing), [Verda pricing](https://verda.com/pricing), and [Verda instance types](https://api.verda.com/v1/instance-types), November 18, 2026. These are differences between saved observations, not vendor-announced effective dates.
 
 The other six A100 inputs remain historical November 11 observations. Vultr’s exact plan then listed `ewr`; that was catalog visibility, not proof of live stock. Paperspace adds a different issue: an auto-shutdown setting is not a verified spending cap.
 
@@ -63,11 +63,11 @@ Thunder's [pricing page](https://www.thundercompute.com/pricing), checked Novemb
 
 For Verda, the [pricing page](https://verda.com/pricing)’s visible on-demand row and structured offer agree with the [instance-types API](https://api.verda.com/v1/instance-types)’s headline `price_per_hour` for `1A100.22V`: **$2.410/hour**, checked November 18. The same API’s `location_prices` lists **$2.386/hour** in FIN-01, FIN-02 and FIN-03. The headline is therefore not a region-specific purchase quote. At the regional input, 720 hours would be **$1,717.92**, which is **$17.28 less** than the headline scenario. Neither field proves stock or establishes which quote your account will receive. Do not substitute Spot or Serverless rates.
 
-Compared with this calculator’s November 11 headline $2.316/hour observation, the current headline adds **$67.68 over 720 hours**: `(2.410 − 2.316) × 720`. Keep three decimals in the input rather than rounding each duration calculation.
+Compared with this calculator’s November 11 headline $2.316/hour observation, the November 18 headline adds **$67.68 over 720 hours**: `(2.410 − 2.316) × 720`. Keep three decimals in the input rather than rounding each duration calculation.
 
 The [RunPod pricing page](https://www.runpod.io/pricing)’s visible Secure Cloud A100 PCIe row and structured Secure Cloud offer both show **$2.09/hour**, checked November 18. This is not Community Cloud, A100 SXM, or Serverless Flex. At 720 hours, the increase from the November 11 $1.79/hour input adds **$216.00**. Confirm the exact tier, card, region and storage in your account before launching.
 
-Vultr's [public plans API](https://api.vultr.com/v2/plans?per_page=500), checked November 11, returns **$2.397/hour** for `vcg-a100-12c-120g-80vram`. Its `locations` list now contains `ewr`, and `deploy_ondemand` is true. These catalog fields do not establish account quota or currently launchable stock. The plan also lists 1,400 GB local disk; save the exact account quote before treating the listed resources as an all-in deployment budget. Keep exact native rates; do not calculate the table from rounded display cells.
+Vultr's [public plans API](https://api.vultr.com/v2/plans?per_page=500), checked November 11, returns **$2.397/hour** for `vcg-a100-12c-120g-80vram`. Its `locations` list at that check contains `ewr`, and `deploy_ondemand` is true. These catalog fields do not establish account quota or currently launchable stock. The plan also lists 1,400 GB local disk; save the exact account quote before treating the listed resources as an all-in deployment budget. Keep exact native rates; do not calculate the table from rounded display cells.
 
 Choose hardware that fits before comparing cost. The [VRAM sizing guide](https://hostfleet.net/what-gpu-to-run-llama-70b/) covers memory headroom; the [A100 rental guide](https://hostfleet.net/a100-rental-price-per-hour-2026/) covers the wider product matrix. Companion pages have their own check dates: they are not substitutes for the dated vendor inputs above.
 
@@ -96,7 +96,7 @@ The useful-work range is **$8.72 to $25.44**. The week-long exposure is **$183.1
 
 ## Nebius L40S: calculate the complete preset, not just the GPU
 
-**Prices, supported presets and billing rules checked October 20, 2026.** This example comes from the Nebius L40S entry in HostFleet's `gpu-pricing.json`: the dataset displays **$1.55/hour**, but its underlying formula is **$1.5484/hour** for the smallest Intel shape. Use the exact formula, not the rounded display cell, for duration calculations. The dataset-wide date remains September 24.
+**Prices, supported presets and billing rules checked November 27, 2026.** This example comes from the Nebius L40S entry in HostFleet's `gpu-pricing.json`: the dataset displays **$1.55/hour**, but its underlying formula is **$1.5484/hour** for the smallest Intel shape. Use the exact formula, not the rounded display cell, for duration calculations. The dataset-wide date remains September 24.
 
 Nebius's [compute pricing documentation](https://docs.nebius.com/compute/resources/pricing) prices GPU, CPU and RAM separately. Its [VM types documentation](https://docs.nebius.com/compute/virtual-machines/types) specifies valid presets, rather than arbitrary combinations of the three resources. Both L40S platforms are listed in **`eu-north1`**: Intel `gpu-l40s-a` uses Xeon Gold 6338; AMD `gpu-l40s-d` uses EPYC 9654. Both use L40S GPUs with **48 GB VRAM**. Host RAM below is **GiB**, even though preset names end in `gb`.
 
@@ -106,7 +106,7 @@ Nebius's [compute pricing documentation](https://docs.nebius.com/compute/resourc
 | CPU, per vCPU-hour | $0.012 | $0.010 |
 | RAM, per GiB-hour | $0.0032 | $0.0032 |
 
-**Source and as-of date for all six rates:** [Nebius compute pricing](https://docs.nebius.com/compute/resources/pricing), October 20, 2026. These are PAYG USD inputs, before taxes and outside Israeli-company ILS pricing; no Spot or commitment discount is used.
+**Source and as-of date for all six rates:** [Nebius compute pricing](https://docs.nebius.com/compute/resources/pricing), November 27, 2026. These are PAYG USD inputs, before taxes and outside Israeli-company ILS pricing; no Spot or commitment discount is used.
 
 The complete compute formula is:
 
@@ -119,11 +119,11 @@ The two minimum presets therefore cost:
     Intel: 1 × 1.35 + 8 × 0.012 + 32 × 0.0032 = $1.5484/VM-hour
     AMD:   1 × 1.35 + 16 × 0.010 + 96 × 0.0032 = $1.8172/VM-hour
 
-Nebius's [public price overview](https://nebius.com/prices), checked October 20, rounds these to **from $1.55/hour** and **from $1.82/hour**, respectively. Neither includes a boot volume or other services. The AMD floor is a larger CPU/RAM allocation, not evidence of an AMD surcharge for an equivalent VM or of better throughput.
+Nebius's [public price overview](https://nebius.com/prices), checked November 27, rounds these to **from $1.55/hour** and **from $1.82/hour**, respectively. Neither includes a boot volume or other services. The AMD floor is a larger CPU/RAM allocation, not evidence of an AMD surcharge for an equivalent VM or of better throughput.
 
 ### All 12 documented L40S presets
 
-The counts below come from [Nebius VM types](https://docs.nebius.com/compute/virtual-machines/types); totals are derived from the October 20 component rates above. Every row prices the **whole VM**. The final column divides by GPU count only for comparison—it does not make part of a multi-GPU VM separately purchasable.
+The counts below come from [Nebius VM types](https://docs.nebius.com/compute/virtual-machines/types); totals are derived from the November 27 component rates above. Every row prices the **whole VM**. The final column divides by GPU count only for comparison—it does not make part of a multi-GPU VM separately purchasable.
 
 | Platform / preset | GPUs | vCPUs | RAM, GiB | Compute $/VM-hour | Normalized $/GPU-hour |
 |---|---:|---:|---:|---:|---:|
@@ -142,20 +142,53 @@ The counts below come from [Nebius VM types](https://docs.nebius.com/compute/vir
 
 For example, AMD `2gpu-64vcpu-384gb` costs **$4.5688 per VM-hour**, or **$2.2844 per GPU-hour** after dividing by two. Use either `4.5688 × VM-hours` or `2.2844 × GPU-hours`, never the whole-VM price multiplied by GPU count again. Multiple GPUs' VRAM is not automatically one memory pool for an unmodified workload.
 
-### Eight useful hours versus one forgotten day
+### Can 25 minutes fit a $0.75 planning target?
 
-Using the two minimum presets, assume one VM is continuously Running for the full duration. Exclude storage, networking, taxes, credits, additional VMs and final-invoice rounding. These are estimates, not measured bills or equivalent-performance comparisons.
+**Assumptions, not a vendor offer:** one exact PAYG VM in `eu-north1`, 25 minutes of billable Running compute, and one **32 GiB Network SSD disk allocated for 24 total hours**, including those 25 minutes. The 32 GiB size is illustrative, **not a validated boot-disk minimum** or a claim that your image and model fit. The 24-hour lifetime is a chosen cleanup scenario, not a deletion SLA. Tax, traffic, snapshots, filesystems, other disks and additional failure time are excluded.
 
-| Minimum preset | Eight Running hours | 24 Running hours | 24-hour understatement from using only $1.35/GPU-hour |
-|---|---:|---:|---:|
-| Intel: 1 GPU, 8 vCPU, 32 GiB RAM | $12.39 | $37.16 | $4.76 |
-| AMD: 1 GPU, 16 vCPU, 96 GiB RAM | $14.54 | $43.61 | $11.21 |
+Nebius’s [compute pricing](https://docs.nebius.com/compute/resources/pricing), checked **November 27, 2026**, lists **Network SSD disk at $0.071 per GiB per 730 hours**. This is not the cheaper Non-replicated disk or a price per GB. Storage uses allocated size, regardless of occupancy or attachment. The same source specifies proportional billing, with one-second compute units and one-byte-per-second volume units. Use **730**, not this article’s separate 720-hour compute sensitivity convention:
 
-Round only the final scenario: the Intel eight-hour input is `1.5484 × 8 = $12.3872`, not `1.55 × 8`. At the same GPU-component price, host sizing changes the complete compute bill.
+    compute = exact whole-VM hourly price × 25 / 60
+    disk = 32 × $0.071 × 24 / 730 ≈ $0.074696
+    scoped total = compute + disk
 
-Nebius's [compute billing rules](https://docs.nebius.com/compute/resources/pricing), checked October 20, charge Running GPU/vCPU/RAM in **one-second billing units**; stopped VM compute is uncharged. That is not a universal rule for the other providers below. It is also not a measured claim about the exact asynchronous stop-side meter cutoff.
+The inputs below are the November 27 rates and presets above; every dollar result is **calculated**, rounded to six decimals only after calculation. The disk assumption is identical in every row, not a recommendation for every shape.
 
-Volumes remain separate: Nebius charges allocated volume size whether or not the volume is attached or full. Its documented storage pricing unit is **one GiB per 730 hours**, not a generic 720-hour month. Obtain the boot-volume type, size and rate before calling either preset price an all-in budget. A listed region or preset establishes neither quota nor live stock; save an account-visible launch quote before starting work.
+| Platform / exact preset | 25-minute compute | Disk, 32 GiB × 24 hours | Scoped total | Exceeds $0.75 target? |
+|---|---:|---:|---:|---|
+| Intel `1gpu-8vcpu-32gb` | $0.645167 | $0.074696 | $0.719863 | No |
+| Intel `1gpu-16vcpu-64gb` | $0.727833 | $0.074696 | $0.802529 | Yes |
+| Intel `1gpu-24vcpu-96gb` | $0.810500 | $0.074696 | $0.885196 | Yes |
+| Intel `1gpu-32vcpu-128gb` | $0.893167 | $0.074696 | $0.967863 | Yes |
+| Intel `1gpu-40vcpu-160gb` | $0.975833 | $0.074696 | $1.050529 | Yes |
+| AMD `1gpu-16vcpu-96gb` | $0.757167 | $0.074696 | $0.831863 | Yes |
+| AMD `1gpu-32vcpu-192gb` | $0.951833 | $0.074696 | $1.026529 | Yes |
+| AMD `1gpu-48vcpu-288gb` | $1.146500 | $0.074696 | $1.221196 | Yes |
+| AMD `2gpu-64vcpu-384gb` | $1.903667 | $0.074696 | $1.978363 | Yes |
+| AMD `2gpu-96vcpu-576gb` | $2.293000 | $0.074696 | $2.367696 | Yes |
+| AMD `4gpu-128vcpu-768gb` | $3.807333 | $0.074696 | $3.882029 | Yes |
+| AMD `4gpu-192vcpu-1152gb` | $4.586000 | $0.074696 | $4.660696 | Yes |
+
+Only the smallest Intel preset fits this **scoped arithmetic scenario**; 11 of 12 exceed it. That does not establish a launchable sub-$0.75 experiment: provisioning, transition time or a larger actual boot disk can erase the margin. Nor does it compare workload performance. Every single-GPU preset still has the same 48 GB GPU memory; larger host RAM is not additional VRAM.
+
+For Intel `1gpu-8vcpu-32gb`, the remaining allowance after the assumed disk cost buys about **26.17 minutes** of compute: `(0.75 − 32 × 0.071 × 24/730) / 1.5484 × 60`. The 25-minute scenario leaves only **about $0.0301**, or **1.17 minutes** of extra compute at that rate with disk lifetime held fixed. This is a sensitivity, **not a safe timer, recommended timeout or enforced cap**. A timer inside the guest cannot establish the control-plane stop boundary.
+
+### Stopped compute still leaves a disk lifetime
+
+The November 27 [billing rules](https://docs.nebius.com/compute/resources/pricing) say stopped VM compute is uncharged, while storage volumes continue charging. They do not establish a measured second-level cutoff during asynchronous stopping. Do not assume that a guest shutdown command, a successful API request or a local timer proves the billable state has ended.
+
+Using the same **November 27 Network SSD rate**, a standalone 32 GiB disk retained for the following durations costs:
+
+| Allocated disk lifetime | Storage-only estimate |
+|---|---:|
+| 1 hour | $0.003112 |
+| 24 hours | $0.074696 |
+| 168 hours | $0.522871 |
+| 730 hours | $2.272000 |
+
+These rows are alternative storage lifetimes, **not extra charges to add to the 24-hour disk already counted above**. They exclude compute and all other resources. An empty or detached disk does not become free. A VM stop and a disk cleanup therefore need separate deadlines.
+
+Before a paid test, save the account-visible exact preset, region and currency quote; determine an image-compatible disk type and size; and enumerate all retained resources. Budget billable startup, stop transitions, delayed cleanup and storage separately from useful execution. Keep a control-plane cleanup path outside the guest, tied to exact VM and disk IDs. Observe the final resource state and inventory, then reconcile attributable usage before calling the cost measured. If delayed cleanup cannot be bounded for your budget, a read-only quote check is the next step—not a claim that a 25-minute run is capped. Nothing in this guide establishes quota, stock, measured teardown latency or a successful launch.
 
 ## Stop is not a universal billing boundary
 
@@ -381,7 +414,7 @@ Compare those records with individual-resource charges. Month-to-date figures re
 5. **Specify release and recovery.** Identify the correct stop/delete action, data-loss boundary and retained-resource deadline.
 6. **Reconcile actual usage.** Preserve resource mappings and timestamps, then compare attributable invoice lines with the estimate. Leave unmeasured cutoffs unmeasured.
 
-For this mixed-date selected A100 set (RunPod/Verda November 18; other six November 11), eight useful hours cost an estimated **$8.72–$25.44 in compute**, while a week without release costs **$183.12–$534.24**. Those ranges are useful planning inputs, not all-in buyer rankings. Nebius adds a second input check: multiply the complete preset price by duration, rather than treating the GPU component as the VM total. Thunder adds a third check: use the exact storage meter, prove the billable-size assumption and price both source and replacement lifetimes. The DigitalOcean examples add two separate checks: short-run minimums apply per creation, while disk-unit and storage-proration assumptions have their own dates and meters.
+For this mixed-date selected A100 set (RunPod/Verda November 18; other six November 11), eight useful hours cost an estimated **$8.72–$25.44 in compute**, while a week without release costs **$183.12–$534.24**. Those ranges are useful planning inputs, not all-in buyer rankings. Nebius adds a second input check: multiply the complete preset price by billable duration, then add the independently retained disk lifetime. A useful-runtime timer alone does not establish a total budget. Thunder adds a third check: use the exact storage meter, prove the billable-size assumption and price both source and replacement lifetimes. The DigitalOcean examples add two separate checks: short-run minimums apply per creation, while disk-unit and storage-proration assumptions have their own dates and meters.
 
 ## Continue the deployment decision
 
@@ -393,7 +426,7 @@ For this mixed-date selected A100 set (RunPod/Verda November 18; other six Novem
 
 **DigitalOcean targeted check, November 21, 2026:** the [GPU pricing page](https://www.digitalocean.com/pricing/gpu-droplets) and [Droplet billing docs](https://docs.digitalocean.com/products/droplets/details/pricing/) agree on the selected RTX 4000 Ada $0.76/hour and H100 $4.41/hour on-demand rates. They still disagree on the minimum. Both pages say powered-off GPU Droplets remain billed until destruction. Fresh public HTML captures were checked alongside HostFleet’s November 21 cost-floor evidence; no authenticated quote, launch, cleanup test or invoice was obtained. Other DigitalOcean storage, snapshot, alert and invoice claims retain October 16 checks.
 
-**Two selected A100 inputs rechecked November 18, 2026:** RunPod Secure PCIe’s public visible row and structured offer, plus Verda `1A100.22V` headline and regional API prices and public offer. The six other selected A100 rates, their bundles and the Vultr API observation retain **November 11, 2026** checks; they were not rechecked today. These are public-source checks, not authenticated quotes or rendered account-console evidence. All six Nebius L40S PAYG component rates, 12 presets, region/platform identities, headline floors and cited Nebius billing rules were checked on **October 20, 2026** against its [price overview](https://nebius.com/prices), [compute pricing](https://docs.nebius.com/compute/resources/pricing) and [VM types](https://docs.nebius.com/compute/virtual-machines/types). Nebius's live dataset cell matches the exact Intel minimum-preset formula.
+**Two selected A100 inputs rechecked November 18, 2026:** RunPod Secure PCIe’s public visible row and structured offer, plus Verda `1A100.22V` headline and regional API prices and public offer. The six other selected A100 rates, their bundles and the Vultr API observation retain **November 11, 2026** checks; they were not rechecked today. These are public-source checks, not authenticated quotes or rendered account-console evidence. All six Nebius L40S PAYG component rates, 12 presets, region/platform identities, headline floors, Network SSD rate and cited Nebius billing rules were freshly checked on **November 27, 2026** against its [price overview](https://nebius.com/prices), [compute pricing](https://docs.nebius.com/compute/resources/pricing) and [VM types](https://docs.nebius.com/compute/virtual-machines/types). Nebius's baseline dataset cell matches the exact Intel minimum-preset formula. Fresh public HTML captures agree with HostFleet’s November 27 preset and spend-envelope notes. The 32 GiB disk, 24-hour retention, 25-minute runtime and $0.75 target are illustrative assumptions, not vendor requirements, a launch quote or a measured spending cap.
 
 **Thunder's four one-GPU rates and included resources, snapshot pricing and cited lifecycle/billing contracts retain October 24, 2026 checks; only its selected A100 base rate and bundle were rechecked November 11.** The [visible pricing table](https://www.thundercompute.com/pricing), [pricing API](https://api.thundercompute.com:8443/v1/pricing) and [current specs API](https://api.thundercompute.com:8443/v2/specs) agree on the selected base shapes. The four GPU prices match the Thunder entries in HostFleet's dataset. New integrations should use current mode-less specs; Thunder's [create-instance contract](https://www.thundercompute.com/docs/api-reference/instances/create-instance.md) says the legacy `mode` field does not select execution mode. Snapshot-size billing, restoring-state compute, partial-minute rounding and exact meter timestamps remain unresolved in the checked public contracts.
 

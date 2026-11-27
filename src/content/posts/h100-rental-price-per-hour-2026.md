@@ -1,47 +1,43 @@
 ---
-title: "H100 rental price per hour: effective Lambda rates and updated costs"
-description: "Compare 19 dated H100 price inputs, Lambda’s effective November 16 tariff, and updated Verda and RunPod Flex costs without confusing list prices with quotes."
-pubDate: 2026-07-29
-updatedDate: 2026-11-16
-category: ai-hosting
-author: Alex Harmon
+title: "H100 rental price per hour: Massed and Verda quote checks"
+description: "Compare 19 dated H100 price inputs, Massed Compute’s higher plain-H100 rate and Verda’s refreshed page/API prices, with explicit cost assumptions."
+pubDate: "2026-07-29"
+updatedDate: "2026-11-27"
+category: "ai-hosting"
+author: "Alex Harmon"
 draft: false
 ---
-*Affiliate disclosure: HostFleet may earn a commission through the labeled signup links at the end. That does not change our analysis. See our [methodology and affiliate policy](https://hostfleet.net/about/).*
 
-**Source-backed H100 rental guide; calculated costs are estimates, not measured invoices.** On **November 16, 2026**, we checked Lambda's now-effective public tariff, Verda's selected H100 VM and RunPod's selected Pod/Flex prices. Northflank and Novita retain November 9 price checks; the other 13 comparison inputs retain October 15 checks. No GPU was provisioned, stock confirmed, workload benchmarked or account charge measured.
+*Affiliate disclosure: HostFleet may earn a commission through the labeled signup links at the end. Source citations stay direct. See our [methodology and affiliate policy](https://hostfleet.net/about/).*
 
-> **Four selected inputs checked:** November 16, 2026 — Lambda PCIe, Verda, RunPod Pod and Flex<br>
-> **Lambda effective date:** November 16, 2026 at 00:00 UTC; this source capture is after that instant<br>
-> **Other prices:** Northflank/Novita November 9; 13 others October 15, 2026; not reverified today<br>
-> **Lifecycle evidence:** separately dated beside each claim; not rechecked by this price refresh<br>
-> **Full-dataset baseline:** September 24, 2026; targeted checks do not advance it<br>
-> **Currency and planning:** public USD before tax; 720 continuously billable hours, not a monthly-price promise
+**Source-backed guide, not a benchmark.** Massed Compute's selected H100 VM and Verda's selected H100 offer were checked against live official sources on **November 27, 2026**. The other 17 table inputs retain their explicitly labeled older checks. Cost calculations are estimates; no GPU was launched, account quote inspected, stock confirmed, throughput measured or invoice reconciled.
 
-# H100 rental price per hour: match the rate, product and effective date
+> **Verified November 27:** Massed plain H100 80GB; Verda H100 SXM5 pricing-page offer and exact instance-type API record.<br>
+> **Retained price checks:** Lambda and both RunPod inputs November 16; Northflank and Novita November 9; 12 others October 15, 2026.<br>
+> **Full-dataset baseline:** September 24, 2026; this scoped refresh does not redate every provider.<br>
+> **Units:** public USD; 720 billable hours means a modeled 30-day allocation, not a monthly-price contract.
 
-The important change today is not just a number: **Lambda's $3.79/GPU-hour one-GPU H100 PCIe tariff is now effective**, no longer merely a future announcement. That gives a **$2,728.80** compute estimate for 720 billable hours. It remains a public list price, not an authenticated quote or available-capacity check.
+# H100 rental price per hour: current offers versus older shortlist inputs
 
-Two other inputs have moved since this guide's November 9 check:
+The two newly checked headline inputs are **$3.10/hour for Massed Compute's plain H100 80GB VM** and **$5.293/hour for Verda's selected H100 SXM5 top-level on-demand offer**. At 720 continuously billable hours, those compute estimates are **$2,232.00** and **$3,810.96** respectively, before separately billed resources and tax.
 
-- **Verda's selected H100 SXM5 VM lists $5.241/hour**, up from $4.938: **$3,773.52** for 720 hours, a **$218.16** increase between observations.
-- **RunPod H100 PRO Flex lists $5.89/hour**, up from $5.39: **$4,240.80** for 720 billable worker-hours, a **$360.00** increase. The distinct Secure H100 PCIe Pod remains **$2.89/hour**, or **$2,080.80** for 720 allocated hours.
+Those are not the same product, and Verda's top-level price is not a universal regional quote. Its current API returns the same **$5.293/hour for FIN-01, FIN-02 and FIN-03** on the selected instance type. The top-level and location fields now agree; that was not true in the November 26 capture. Save the account-visible location quote before purchasing rather than assuming either field guarantees your invoice.
 
-Sources: [Lambda instances](https://lambda.ai/instances), [Verda pricing](https://verda.com/pricing) plus its [instance catalog](https://api.verda.com/v1/instance-types), and [RunPod pricing](https://www.runpod.io/pricing), all checked **November 16, 2026**. These are compute-only scenarios, not equal-performance or all-in-cost comparisons. Differences between captures do not establish when Verda or RunPod changed their tariffs.
+Sources for these November 27 inputs: [Massed Compute pricing](https://vm.massedcompute.com/pricing), [Verda pricing](https://verda.com/pricing), and [Verda instance types](https://api.verda.com/v1/instance-types).
 
-Among the **retained October 15 observations**, Hyperstack and Koyeb share the lowest selected rate at **$2.50/hour**. That is a historical shortlist input, not a freshly verified cheapest-provider claim. One buys a PCIe VM; the other an application instance. First match GPU variant, GPU count, bundled resources, account access and the release operation.
+The practical change is substantial if you copied an old budget. Massed's selected rate is **13.55% above its November 25 observation of $2.73/hour**. At 100 billable hours, that adds **$37**. Verda's top-level rate is **0.99% above this guide's November 16 input of $5.241/hour**. Its location fields now match the headline rate. Differences between public captures do not prove an effective tariff-change instant or an increase for every existing customer.
 
-## 19 dated H100 rental rates and 30-day compute estimates
+## 19 dated H100 price inputs
 
-This table starts with the H100 row in HostFleet's `gpu-pricing.json`, retaining native units and dated official evidence. Today's four selected inputs override older observations. The [live GPU pricing table](https://hostfleet.net/gpu-pricing/) is the broader data page; it is not a promise that every provider was rechecked today.
+This table extends the live guide's `gpu-pricing.json`-based comparison. Only the two November 27 rows have been newly verified in this revision. The [live GPU pricing table](https://hostfleet.net/gpu-pricing/) provides the wider dataset; a dataset-wide date and a provider-specific check are different claims.
 
-**Each total assumes the named allocation remains billable for 720 hours.** Northflank has conditional one- and eight-GPU cases. Separately priced CPU/RAM, disks, IPs, network, tax, support and extra replicas are excluded; bundled resources remain included. This is neither an invoice nor a performance ranking.
+**Every total assumes the named allocation stays billable for 720 hours.** Bundled resources remain included. Separately priced storage, CPU/RAM, network, tax, support and extra replicas are excluded. Historical rows are shortlist evidence, not current offers or a cheapest-provider ranking.
 
 | Product | What the rate buys | Native list rate | 720-hour estimate | Source / checked |
 |---|---|---:|---:|---|
 | **Hyperstack** | PCIe VM; 28 CPU / 180 GB RAM; local storage | **$2.50/hr** | **$1,800.00** | [Official source](https://www.hyperstack.cloud/gpu-pricing), 2026-10-15 |
 | **Koyeb** | Serverless instance; 15 vCPU / 180 GB RAM / 320 GB disk | **$2.50/hr** | **$1,800.00** | [Official source](https://www.koyeb.com/pricing), 2026-10-15 |
-| **Massed Compute** | Base H100 VM; 20 vCPU / 128 GB RAM; not another H100 variant | **$2.73/hr** | **$1,965.60** | [Official source](https://vm.massedcompute.com/pricing), 2026-10-15 |
+| **Massed Compute** | Base H100 VM; 20 vCPU / 128 GB RAM; not another H100 variant | **$3.10/hr** | **$2,232.00** | [Official source](https://vm.massedcompute.com/pricing), 2026-11-27 |
 | **Northflank** | GPU component; one-GPU orderability unresolved; eight-GPU listing observed | **$2.74/GPU-hr** | **$1,972.80 for 1; $15,782.40 for 8, GPU-only** | [Official source](https://northflank.com/pricing), 2026-11-09 |
 | **RunPod Secure Cloud** | H100 PCIe Pod; not the Serverless tier | **$2.89/hr** | **$2,080.80** | [Official source](https://www.runpod.io/pricing), 2026-11-16 |
 | **Thunder Compute** | H100 SXM; 4 vCPU / 32 GB RAM / first 100 GB disk | **$3.20/hr** | **$2,304.00** | [Official source](https://www.thundercompute.com/pricing), 2026-10-15 |
@@ -52,163 +48,110 @@ This table starts with the H100 row in HostFleet's `gpu-pricing.json`, retaining
 | **DigitalOcean GPU Droplet** | HGX H100; 20 vCPU / 240 GiB RAM; bundled boot/scratch/transfer | **$4.41/hr** | **$3,175.20** | [Official source](https://www.digitalocean.com/pricing/gpu-droplets), 2026-10-15 |
 | **Fal** | H100 custom deployment; on-demand list, not negotiated floor | **$4.50/hr** | **$3,240.00** | [Official source](https://fal.ai/pricing), 2026-10-15 |
 | **Nebius** | H100 SXM/NVLink; prescribed 16 vCPU / 200 GB RAM | **$4.50/hr** | **$3,240.00** | [Official source](https://nebius.com/prices), 2026-10-15 |
-| **Verda** | H100 SXM5; selected 30 CPU / 120 GB RAM; storage extra | **$5.241/hr** | **$3,773.52** | [Official source](https://verda.com/pricing), 2026-11-16 |
+| **Verda** | H100 SXM5; selected 30 CPU / 120 GB RAM; top-level rate, storage extra | **$5.293/hr** | **$3,810.96** | [Official source](https://verda.com/pricing), 2026-11-27 |
 | **RunPod Serverless** | H100 PRO Flex worker tier; not an exact-card reservation | **$5.89/hr** | **$4,240.80** | [Official source](https://www.runpod.io/pricing), 2026-11-16 |
 | **Replicate** | Private H100 model deployment; billed online-instance time | **$0.001525/sec (≈ $5.49/hr)** | **$3,952.80** | [Official source](https://replicate.com/pricing), 2026-10-15 |
 | **Paperspace Machines** | H100 SXM5 compute; default disk billed separately; approval may apply | **$5.95/hr** | **$4,284.00** | [Official source](https://docs.digitalocean.com/products/paperspace/pricing/), 2026-10-15 |
 | **CoreWeave Inference** | Inference-platform rate; not a self-serve one-GPU VM quote | **$6.16/hr** | **$4,435.20** | [Official source](https://www.coreweave.com/pricing), 2026-10-15 |
 | **Baseten** | Managed H100 deployment; published 80 GiB VRAM label | **$0.10833/min (≈ $6.50/hr)** | **$4,679.86** | [Official source](https://www.baseten.co/pricing/), 2026-10-15 |
 
+The historical Hyperstack and Koyeb observations are the lowest selected inputs here, not a verified current market floor. One is a PCIe VM; the other is an application instance. Order in the table is not a recommendation or equal-performance ranking.
 
+Northflank's totals are GPU-only: the retained November 9 source listed eight GPUs, while single-GPU orderability was unresolved. Neither universal eight-GPU minimums nor one-GPU availability are established. Modal adds CPU and memory; Paperspace separately prices disk; CoreWeave's row is an inference-platform rate rather than a self-serve VM quote.
 
+Native units matter. Per-second prices are multiplied by 3,600, per-minute prices by 60, then by 720 for the full-duration scenario. Baseten's retained **$0.10833/minute** produces **$4,679.86**, not the result from rounding the hourly equivalent first. The October 15 citation in its row is historical evidence, not a new extraction.
 
+## Massed Compute: match the plain H100, not the family banner
 
-Northflank's estimates are **GPU-only**. Public H100 count captures have conflicted; the latest checked pricing capture lists eight. Neither a universal eight-GPU minimum nor one-GPU account availability is established. Its component price is not a one-GPU deployment quote. Modal's GPU line also needs any billed CPU and memory. Paperspace's default disk is not free just because a Machine includes a disk specification. CoreWeave's entry is specifically an inference-platform rate. Do not compare those numbers as if each bought the same ready-to-serve VM.
+The [November 27 catalog](https://vm.massedcompute.com/pricing) lists the selected **H100 (80GB), quantity one**, at **$3.10/hour**, with **20 vCPU, 128 GB RAM and a storage field of 1250**. The captured catalog does not label that storage field's unit. We therefore do not turn it into a GB/TB promise or infer storage billing and retention terms from the number.
 
-Per-second inputs are multiplied by 3,600; per-minute inputs by 60. The 720-hour calculation uses the native rate before rounding: for example, Baseten's **$0.10833/minute** gives **$4,679.86**, not the total obtained from a rounded $6.50/hour headline. Those per-second and per-minute inputs retain their October 15 checks and direct citations above.
+Two adjacent November 27 offers must not be substituted:
 
-## Novita: verify the $3.39 product ID and included resources
+- **H100 SXM5 (80GB), quantity one:** $3.43/hour, 14 vCPU, 122 GB RAM, storage field 350.
+- **H100 NVL, quantity one:** $3.28/hour, 18 vCPU, 128 GB RAM, storage field 750.
 
-**Catalog checked November 9, 2026; conversion independently rechecked in the same day’s saved first-party implementation audit. Billing documents retain October 21, 2026 checks.** The [public product feed](https://api-server.novita.ai/api/v1/market/products) identifies `H100-80GB.16c128g` as a one-GPU **H100 SXM 80 GB** on-demand product with **16 vCPU, 128 GB RAM and a 60 GB free container-disk quota**. The CPU and system RAM are included in that selected compute rate; extra storage is not.
+The separate NVLink-labeled H100 NVL (94GB) multi-GPU listing is different again. A family banner and a per-GPU arithmetic equivalent are not evidence of a one-GPU launchable offer. The selected plain row's title alone does not establish PCIe versus SXM topology.
 
-The November 9 feed again selects the 16-vCPU/128-GB record; the saved November 5 audit saw a 22-vCPU/150-GB variant that is absent from the November 9 feed. Absence in that capture does not prove permanent withdrawal. The selected product must be checked by ID, rather than borrowing host resources from another capture. These catalog observations are not evidence that an existing instance was resized or a customer’s workload migrated.
+### What the new plain-H100 input does to a budget
 
-### What we verified about the price
+The November 25 saved audit observed **$2.73/hour** for the same selected plain H100 shape. This guide's previous October 15 table also used $2.73. The official source is the same [Massed catalog](https://vm.massedcompute.com/pricing); historical observations remain in HostFleet's evidence ledger.
 
-The legacy feed returns an on-demand `instancePrice.discount` of `339000`. The current first-party marketplace code divides that field by 100,000, multiplies by the selected GPU count and labels it dollars per hour:
+| Billable allocation | Prior $2.73/hour observation | November 27 $3.10/hour input | Difference |
+|---|---:|---:|---:|
+| 10 aggregate minutes | $0.4550 | $0.5167 | About $0.0617 |
+| 100 hours | $273.00 | $310.00 | $37.00 |
+| 720 hours | $1,965.60 | $2,232.00 | $266.40 |
 
-    339000 / 100000 = $3.39 per GPU-hour
-    one selected GPU × $3.39 = $3.39 per instance-hour
+**Assumptions:** one selected GPU allocation, exact catalog rates, no minimum-increment or ancillary charges modeled. The ten-minute row is rate arithmetic, not a claim that a ten-minute job has only ten minutes of billable exposure. Loading, retries, retained resources and teardown can change the result. The captures show a price difference, not a provider-announced effective instant or a customer's actual increase.
 
-This conversion was checked against the application script referenced by the [current marketplace page](https://novita.ai/gpus-console/explore), not inferred from the magnitude of the integer. It is **API plus source-code verification, not a rendered-browser price observation or an authenticated quote**. The account-balance API and newer V2 product schema use separate precision contracts; a script must not reuse the legacy divisor for either.
+A small-test budget needs the same discipline. Assume ten useful minutes plus **two additional billable minutes** and add an arbitrary **$0.10 ancillary allowance**:
 
-For a buyer, the point is simple: **record the product ID, included resources, currency and billing unit together**. A copied rate without its product shape is an incomplete quote.
+```text
+12 / 60 × $3.10 + $0.10 = $0.72
+```
 
-### Image pulling is inside the documented compute meter
+At the prior November 25 rate, that scenario was $0.646. Neither amount is a spending cap: the two minutes and ten-cent reserve are chosen assumptions, not measured bounds. If the intended gross ceiling is $0.60, this scenario already fails it before any unmodeled charges. Change the workload or obtain a defensible full-exposure budget before running; do not hide the increase behind signup credit.
 
-Novita's [GPU Instance Pricing guide](https://docs.novita.ai/guides/gpu-instance-pricing.md), checked October 21, says compute is accurate to the second and settled hourly. It starts when a successfully created instance enters **pulling** and ends when the instance is stopped. Hourly settlement does not mean whole-hour compute rounding.
+## Verda: top-level price and location price are separate fields
 
-A planning example makes the startup boundary visible:
+The [November 27 pricing page](https://verda.com/pricing) contains a **USD/hour on-demand H100 SXM5 80GB offer at $5.293** in its structured data. The [public API](https://api.verda.com/v1/instance-types) agrees in the top-level `price_per_hour` field for **`1H100.80S.30V`**: one H100 SXM5 80GB, **30 CPU and 120 GB RAM**, with dynamic storage. This is page-structured-data plus API verification, not a rendered authenticated console observation.
 
-| Assumed billable period, one H100 | Calculation at the October 21 rate | Compute estimate |
-|---|---|---:|
-| Eight hours of useful work | 8 × $3.39 | **$27.12** |
-| Ten additional minutes of image pulling | 10/60 × $3.39 | **$0.565** |
-| Combined, before any further billable transition time | $27.12 + $0.565 | **$27.685, about $27.69** |
-| 24 continuously billable hours | 24 × $3.39 | **$81.36** |
-| 720 continuously billable hours | 720 × $3.39 | **$2,440.80** |
+The same exact record returns:
 
-**Assumptions:** ten minutes is an illustrative pull duration, not a measured startup result. The eight hours are additional useful work; the 24- and 720-hour rows are separate cases. Storage, retries, stop propagation and other charges are excluded. A successful stop API response alone does not establish the exact settled billing cutoff.
+| Field or quote scope, checked November 27 | USD/hour | 720-hour compute estimate |
+|---|---:|---:|
+| Top-level `price_per_hour` | $5.293 | $3,810.96 |
+| `location_prices`, FIN-01 | $5.293 | $3,810.96 |
+| `location_prices`, FIN-02 | $5.293 | $3,810.96 |
+| `location_prices`, FIN-03 | $5.293 | $3,810.96 |
 
-### Storage uses a day denominator, not an hour denominator
+**Assumptions:** the quoted field applies unchanged for the full 720 billable hours; storage, taxes and account adjustments excluded. Location entries do not prove stock, quota, account eligibility or which field controls a launch. Resolve that in the actual quote rather than treating matching public fields as a guaranteed invoice or available-capacity promise.
 
-The same October 21 [pricing guide](https://docs.novita.ai/guides/gpu-instance-pricing.md) gives the container disk a **60 GB free quota**, then charges excess capacity at **$0.005/GB/day**. Volume disks also list **$0.005/GB/day**. These are different resource classes from compute and should have separate budget lines.
+Against this guide's November 16 **top-level observation of $5.241/hour**, the November 27 rate adds **$5.20 per 100 hours** or **$37.44 per 720 hours**, a **0.99%** increase. Against the **November 19 source-verified $5.399/hour** observation, it is **$10.60 less per 100 hours**, or **1.96% lower**. The November 25 dataset snapshot carried that November 19 Verda value forward; it was not a fresh Verda source check.
 
-For **one 24-hour continuously running case**, assume a **100 GB container allocation**, no attached volumes and the documented free quota:
+For historical context, the saved **November 26** official page and API capture showed **$5.619/hour top-level**, versus **$5.241/hour in FIN-01/02/03 location fields**. The November 26 top-level rate was **$22 more per 100 hours (4.07% higher)** than the November 19 $5.399 observation—not a one-day increase from November 25. Today's top-level $5.293 is **$32.60 less per 100 hours (5.80% lower)** than November 26. These are dated source observations, not a vendor-announced effective schedule or evidence of settled customer charges.
 
-    chargeable container capacity = 100 - 60 = 40 GB
-    container storage = 40 × $0.005 × 1 day = $0.20
-    compute plus that container storage = $81.36 + $0.20 = $81.56
+Calculate from $5.293, not a rounded $5.29 headline: rounding first understates a 720-hour scenario by $2.16. Do not use the API's distinct spot or serverless fields for an on-demand VM budget. The selected CPU/RAM shape must travel with its product ID and location.
 
-That is a scoped estimate, not an all-in deployment quote. It does not establish partial-day proration or how the free quota applies after stopping.
+## What the older rates can and cannot tell you
 
-The stopped-state question remains unresolved. The [management guide](https://docs.novita.ai/guides/gpu-instance-quickstart-manage-instances.md) warns that stopped volume storage is charged. The [FAQ](https://docs.novita.ai/guides/gpu-instance-faq.md) describes stopped data at **$0.005/GB/day**, without resolving the pricing guide's free-container-quota boundary. All three documents were rechecked October 21. HostFleet therefore does **not** label a stopped root/container disk either universally free or universally charged from byte one.
+The retained November 16 [Lambda source](https://lambda.ai/instances) listed the one-GPU H100 PCIe at **$3.79/GPU-hour**, with a tariff effective November 16 at 00:00 UTC. That effective instant is in the past, but this draft did not recapture Lambda's current tariff. The table is not proof of a November 27 quote.
 
-Both management documents also warn about stopped-data retention: the management guide says **at most seven days**, and the FAQ says data is permanently deleted after seven days. Stop is not a backup policy. Export durable results, verify the copy, then choose stop or destructive termination deliberately. A later restart is capacity-dependent.
+Similarly, the retained November 16 [RunPod rate card](https://www.runpod.io/pricing) distinguished a **$2.89/hour Secure PCIe Pod** from a **$5.89/hour H100 PRO Flex worker tier**. They have different allocation lifetimes; Flex is not an exact-card reservation. Use the [RunPod pricing guide](https://hostfleet.net/runpod-pricing-guide-2026/) for the deployment model, then obtain a fresh rate and quote for a purchase.
 
-### A catalog entry is not deployable stock
+The retained November 9 [Novita feed](https://api-server.novita.ai/api/v1/market/products) selected `H100-80GB.16c128g`: one H100 SXM with 16 vCPU, 128 GB RAM and a 60 GB container quota, at **$3.39/hour**. The saved same-day first-party-code audit verified the legacy conversion as `339000 / 100000`. That divisor is specific to the legacy product price field, not an account-balance or newer API schema contract. The current product, stock and price were not rechecked for this draft.
 
-The October 21 public H100 record reported **zero** in both availability counters and `usableNode: false`, while also reporting `canBuy: true`. Those fields do not establish launchable stock, account quota or future availability. They are not proof that the provider is globally sold out, either. Confirm the exact offer in your account before committing to a deadline.
+The other dates remain in the table. Do not buy on an October observation simply because a different vendor in the same article was checked today.
 
-## Verda: price the exact VM, not a rounded headline
+## Build the quote around the allocation, not just the GPU
 
-**Selected on-demand offer checked November 16, 2026.** Verda's [pricing page](https://verda.com/pricing) and [instance-types API](https://api.verda.com/v1/instance-types) agree on **$5.241/hour** for `1H100.80S.30V`: one **H100 SXM5 80 GB**, **30 CPU and 120 GB RAM**, with storage separate. The separate 32-CPU/170-GB one-GPU shape lists the same rate; do not silently substitute its resources. Neither is the spot or serverless-container tariff.
+For each candidate, retain five things together:
 
-Against this guide's **November 9 $4.938/hour observation**, the selected input is **6.14% higher**:
+1. **Exact shape:** GPU variant and count, CPU, system RAM, disk class, topology and product ID. A one-GPU hourly equivalent can hide a multi-GPU order.
+2. **Effective tariff:** currency, native billing unit, location, timestamp and account-specific quote. Match the appropriate Verda field explicitly.
+3. **Total billable lifetime:** startup/loading, useful work, retries, idle allocation and release transitions. Useful request time alone is insufficient.
+4. **Retained objects:** disks, volumes, snapshots and other independently priced resources. A compute rate does not establish their price or retention policy.
+5. **Release evidence:** the exact resource ID, provider-documented release operation, final state and subsequent billing records. No teardown latency or metered cutoff was tested here.
 
-    November 9:  $4.938 × 720 = $3,555.36
-    November 16: $5.241 × 720 = $3,773.52
-    Difference: $218.16 for the same 720 billable hours
+For a 30-day warm endpoint, use 720 allocated hours only if it genuinely remains allocated all month. For a bursty endpoint, model aggregate billed worker time instead. The [GPU cloud cost calculator](https://hostfleet.net/gpu-cloud-cost-calculator-2026/) separates these inputs; it cannot resolve an unknown quote or lifecycle on your behalf.
 
-Those are observations a week apart, not a measured invoice or an announced tariff-change date. Use $5.241 in calculations rather than a two-decimal $5.24 display: rounding first understates this scenario by $0.72. Storage and the separately dated prepayment/refund rules still need their own budget lines.
+A nominally dearer managed platform may replace operational work, but this table does not quantify that value. Compare the [serverless GPU pricing matrix](https://hostfleet.net/serverless-gpu-pricing-matrix-2026/), [Modal guide](https://hostfleet.net/modal-pricing-guide-2026/) and [Replicate guide](https://hostfleet.net/replicate-pricing-guide-2026/) for different serving surfaces rather than ranking bare VMs and managed deployments as interchangeable products.
 
-## Lambda: the announced tariff is now effective
+## Verdict: refresh the quote before extending the budget
 
-**Public page checked November 16, 2026, after 00:00 UTC.** The [instances page](https://lambda.ai/instances) still explicitly states that its table takes effect **November 16, 2026 at 00:00 UTC**. The capture was made after that instant. This is now an effective public list tariff, not a future-only announcement. It does **not** establish your account's contractual rate, region, quota or stock.
+Massed's newly verified plain-H100 input turns a 100-hour compute plan into **$310**, up **$37** from the prior observation. Verda's selected top-level input turns the same duration into **$529.30**, matching its current location-specific inputs. Neither is a settled all-in cost.
 
-The one-GPU table lists **H100 PCIe 80 GB at $3.79/GPU-hour**, with **26 vCPU, 225 GiB RAM and 1 TiB SSD**. The one-GPU **H100 SXM 80 GB** is a different offer at **$4.89/GPU-hour**, with **26 vCPU, 225 GiB RAM and 2.75 TiB SSD**. Both observations are from today's source. The cheaper per-GPU rates in multi-GPU tables do not buy a one-GPU instance.
+First check whether you need H100 at all: the [Llama 70B VRAM guide](https://hostfleet.net/what-gpu-to-run-llama-70b/) explains memory sizing, and the [A100 rental guide](https://hostfleet.net/a100-rental-price-per-hour-2026/) provides another dated shortlist. No performance measurement here establishes that paying for H100 improves your workload.
 
-| Scenario | Dated input | 720-hour compute estimate |
-|---|---|---:|
-| Historical one-GPU PCIe observation | $3.29/hr; October 15, not a current offer | $2,368.80 |
-| Effective public one-GPU PCIe tariff | $3.79/GPU-hr; checked November 16, effective 00:00 UTC | $2,728.80 |
-| Effective public one-GPU SXM tariff | $4.89/GPU-hr; checked November 16, effective 00:00 UTC | $3,520.80 |
+Next, obtain one exact account-visible quote, model every billable phase, and test release and reconciliation within an authorized budget. The defensible purchase is a specific shape, location, price and lifecycle—not a copied hourly headline.
 
-For the PCIe comparison, the new public input is **$0.50/hour higher**, or **15.20%**, than the historical observation: **$50** more for 100 hours or **$360** for 720. Those are calculated sensitivities, not evidence of what a particular account paid before or after the change.
+## Source notes and verification scope
 
-**Assumptions:** one GPU, all modeled hours under the selected tariff, before tax and separately billed resources. This does not establish proration for a workload spanning the boundary, treatment of existing instances or an account-specific discount. Save the exact quote before launch. A separate retained filesystem can outlive the instance; the lifecycle sources below retain their older dates.
+- **November 27, 2026, newly captured:** [Massed pricing](https://vm.massedcompute.com/pricing), [Verda pricing](https://verda.com/pricing) and [Verda instance types](https://api.verda.com/v1/instance-types). Exact Massed variants and the selected Verda record were checked. Source bodies, hashes, calculations and curl link results accompany this draft.
+- **Dated comparison history:** HostFleet's November 25 Massed official-source audit supplies $2.73/hour. Verda's $5.399/hour comes from its **November 19** pricing-page/API check; the November 25 snapshot carried it forward without reverification. The saved November 26 page/API captures supply the $5.619 top-level and $5.241 location observations. All are prior captures, not separately published vendor change announcements.
+- **November 16 retained checks:** Lambda and RunPod sources linked above; the prior live guide also supplies Verda's then-observed $5.241 top-level input. No claim of current account pricing is made for the retained vendors.
+- **November 9 retained checks:** Northflank and Novita, with direct official citations in the table. Novita conversion rests on that dated saved first-party implementation check, not a fresh rendered-marketplace observation.
+- **October 15 retained checks:** the 12 remaining table rows keep their original direct citations and dates. They are historical comparison evidence, not freshly verified offers.
+- **No lifecycle recertification:** no older stop, storage, refund or retention rule has been relabeled November 27. No paid deployment, live stock, throughput, startup timing, settled bill or shutdown bound was measured. Global dataset freshness remains unchanged.
 
-## RunPod: unchanged PCIe Pod, higher Flex worker rate
-
-**Both public inputs checked November 16, 2026.** The [rate card](https://www.runpod.io/pricing) lists **$2.89/hour for the Secure H100 PCIe Pod** and **$5.89/hour for the H100 PRO Flex worker tier**. The Secure row agrees with the embedded Secure Cloud offer; do not substitute the cheaper Community Cloud entry. Flex is a worker tier, not an exact-card reservation.
-
-The guide's **November 9 Flex input was $5.39/hour**. Today's input is **9.28% higher**. For 720 continuously billed worker-hours, the compute estimate rises from **$3,880.80 to $4,240.80**, a **$360.00** difference. At 100 billable worker-hours, the new Flex input gives **$589.00**; a Pod released after 100 allocated hours gives **$289.00**, while a Pod held for 720 hours gives **$2,080.80**. These scenarios exclude storage, tax and other charges and do not establish equal performance or host resources.
-
-The decision is about allocation lifetime. A bursty endpoint need not accumulate 720 worker-hours, but a completed request does not establish that its worker stopped billing. The [RunPod pricing guide](https://hostfleet.net/runpod-pricing-guide-2026/) separates startup, request work, idle waiting and retained storage. Its own tables have separately dated checks; use today's rate above for this H100 scenario.
-
-## The off switch can matter more than a lower hourly rate
-
-The lifecycle evidence below has its own dates. **No lifecycle document inherits the November 16 price-check date.** Novita retains October 21 checks; the other boundaries retain their earlier dates.
-
-| Product | Action or state that matters | What can remain / documentation checked |
-|---|---|---|
-| Novita | Compute meter runs from pulling until stopped; do not substitute readiness or stop acknowledgment | Stopped storage/free-quota ambiguity, short retention and capacity-dependent restart; Oct. 21, 2026 |
-| Hyperstack | Hibernation deallocates the flavor; an ordinary stopped VM remains billable | Disks, IPs and volumes; Aug. 13, 2026 |
-| Koyeb | Eligible GPU services can scale to zero in public preview; wake and idle conditions apply | A warm minimum, startup or unqualified idle period can preserve allocation; Aug. 28, 2026 |
-| Lambda Cloud | Terminate through the provider; guest shutdown/poweroff enters Alert and billing continues | Local data is destroyed; filesystems survive and bill until removed; Sept. 14, 2026 |
-| Verda | Delete the instance; guest shutdown does not end compute billing | Retained storage; prepaid increments and unused-time refund reconciliation; Sept. 25, 2026 |
-| Nebius | Use the provider's stop control; guest shutdown can trigger a reboot and continued billing | Persistent storage and occupied quota; restart capacity is not guaranteed; Sept. 10, 2026 |
-| DigitalOcean GPU Droplets | Destroy the Droplet; powered-off resources still bill | Separately retained snapshots or other resources; Aug. 20, 2026 |
-
-For example, **160 unattended billable Novita H100 hours cost an estimated $542.40** at its October 21 rate, before storage. That scenario can overwhelm a small hourly-rate advantage. It is not a prediction that a stopped Novita instance keeps charging compute; it assumes the instance never reaches the documented compute-free boundary.
-
-Automate the provider's release operation, confirm the final state, and inspect retained resources separately. The [GPU cloud cost calculator](https://hostfleet.net/gpu-cloud-cost-calculator-2026/) helps turn useful work, billed startup, idle time and storage into distinct inputs.
-
-## Pick the deployment shape before choosing the provider
-
-**Self-managed capacity:** VM, instance and Pod products put more responsibility on your team for images, serving, authentication, rollouts, monitoring and teardown. Compare PCIe, SXM and HGX/topology requirements explicitly. Thunder's selected catalog label is **SXM**, correcting the older guide's PCIe description; that label does not establish a hardware migration or a measured speed advantage. Massed Compute's row is its base H100 VM, not a quote for every H100 variant.
-
-**Request-driven containers:** a low serverless GPU rate is useful only when the worker lifecycle fits the workload. Startup, model loading, warm minimums, idle windows and extra resource charges determine the actual cost. Use the [serverless GPU pricing matrix](https://hostfleet.net/serverless-gpu-pricing-matrix-2026/), [Modal pricing guide](https://hostfleet.net/modal-pricing-guide-2026/) and [RunPod pricing guide](https://hostfleet.net/runpod-pricing-guide-2026/) to compare those boundaries.
-
-**Managed inference:** Fal, Replicate, Baseten and CoreWeave Inference represent different serving surfaces from a bare GPU VM. Higher listed compute may replace some engineering work, but that is a workload-specific decision. The [Replicate pricing guide](https://hostfleet.net/replicate-pricing-guide-2026/) explains why prediction runtime alone is not the complete private-deployment bill.
-
-Before choosing an H100 at all, size weights, runtime workspace, context, KV cache and concurrency. The [Llama 70B VRAM guide](https://hostfleet.net/what-gpu-to-run-llama-70b/) exposes those assumptions. If an older card meets the memory and measured throughput requirement, compare the [A100 rental guide](https://hostfleet.net/a100-rental-price-per-hour-2026/); this article provides no benchmark that would justify paying more automatically.
-
-## Buying checklist
-
-1. **Save the exact quote.** Product ID, GPU count, card variant, CPU, RAM, storage, region, currency and timestamp.
-2. **Prove access.** Confirm approval, quota and account-visible capacity; public catalog presence is insufficient.
-3. **Calculate with native units.** Use per-second or per-minute inputs before rounding the final estimate.
-4. **Count all billable phases.** Include pulling, model loading, retries, active work, idle retention and teardown where documented.
-5. **Test the release path.** Distinguish guest poweroff from provider stop, hibernate, scale-to-zero, delete or destroy.
-6. **Preserve results deliberately.** Verify exports and price retained storage independently of compute.
-7. **Measure before committing.** Run a bounded deployment test for readiness, throughput, failure recovery and settled usage. None of those outcomes is established by this rate table.
-
-**Bottom line:** the dated rate floor is useful for a shortlist, not a purchasing verdict. Novita's unchanged price still requires exact product-ID matching and includes a billable image-pull phase. Compared with the November 9 guide inputs, Verda adds $218.16 and RunPod Flex adds $360.00 to their respective 720-hour scenarios. Lambda’s public tariff is now effective, but it is not proof of an account quote or available capacity. Buy a verified product and lifecycle, not a copied GPU-hour number.
-
-## Turn the shortlist into a deployment decision
-
-- **Still deciding whether H100 memory is necessary?** Start with the [Llama 70B VRAM guide](https://hostfleet.net/what-gpu-to-run-llama-70b/) before treating this rate table as a hardware requirement.
-- **Already know the shape and need a billable-hours estimate?** Put active work, pulling, idle time and retained storage into the [GPU cloud cost calculator](https://hostfleet.net/gpu-cloud-cost-calculator-2026/) rather than extending an hourly headline across every calendar hour.
-- **Building a request-driven endpoint instead of holding a VM?** Compare the [serverless GPU lifecycle and pricing matrix](https://hostfleet.net/serverless-gpu-pricing-matrix-2026/) before selecting a provider on rate alone.
-
-## Sources and verification scope
-
-- **November 16, 2026 — four selected inputs:** fresh public source captures for [Lambda](https://lambda.ai/instances) (one-GPU PCIe/SXM table and effective-date notice), [RunPod](https://www.runpod.io/pricing) (Secure PCIe Pod and H100 PRO Flex), [Verda pricing](https://verda.com/pricing) plus [instance-types API](https://api.verda.com/v1/instance-types) (exact on-demand H100 shape). Captures occur after Lambda's effective instant. No authenticated quote, rendered-console observation or stock check is implied. Saved source bodies, hashes, UTC retrieval times, calculations and link checks accompany this draft.
-- **November 9, 2026 — retained checks and comparison history:** [RunPod](https://www.runpod.io/pricing) (Secure PCIe Pod and H100 PRO Flex), [Northflank](https://northflank.com/pricing) (H100 GPU component and count caveat), [Verda pricing](https://verda.com/pricing) plus [instance-types API](https://api.verda.com/v1/instance-types), and [Lambda](https://lambda.ai/instances) (then-future-effective notice; superseded for public tariff status by the November 16 capture). Novita’s legacy catalog and saved first-party implementation audit reconfirm the selected product and $3.39/hour conversion. Source files and conversion checks are saved in HostFleet’s November 9 audit ledger; no account or rendered UI observation is implied.
-- **October 21, 2026 — Novita retained billing evidence:** [public legacy GPU catalog](https://api-server.novita.ai/api/v1/market/products), [marketplace](https://novita.ai/gpus-console/explore) and its currently referenced first-party script; [instance pricing](https://docs.novita.ai/guides/gpu-instance-pricing.md), [management](https://docs.novita.ai/guides/gpu-instance-quickstart-manage-instances.md), [FAQ](https://docs.novita.ai/guides/gpu-instance-faq.md), [V2 product precision/unit schema](https://docs.novita.ai/api-reference/gpus-v2-list-products.md), and [separate account-balance unit schema](https://docs.novita.ai/api-reference/basic-get-user-balance.md). Public data and code inspection only; no rendered marketplace or authenticated billing observation.
-- **Historical price comparisons:** Verda $4.382/hour is the October 21 guide observation; RunPod Flex $4.79/hour and Lambda PCIe $3.29/hour are October 15 observations from the prior guide. Verda $4.938/hour and RunPod Flex $5.39/hour are the November 9 guide inputs. Differences are not provider-announced change dates; Lambda alone has the explicit effective date above.
-- **October 15, 2026 — other 13 prices:** direct official citations beside each retained rate, backed by HostFleet's saved source ledger. They are not relabeled November 9 prices. Baseten's retained per-minute input is historical pricing evidence, not a fresh extraction from its JavaScript shell.
-- **Retained lifecycle sources:** [Hyperstack states and billing](https://docs.hyperstack.cloud/docs/billing/states-and-billing/) (Aug. 13); [Koyeb scale-to-zero](https://www.koyeb.com/docs/run-and-scale/scale-to-zero) and [autoscaling](https://www.koyeb.com/docs/run-and-scale/autoscaling) (Aug. 28); [Lambda billing](https://docs.lambda.ai/public-cloud/billing/), [lifecycle](https://docs.lambda.ai/public-cloud/on-demand/creating-managing-instances/) and [filesystems](https://docs.lambda.ai/public-cloud/filesystems/) (Sept. 14); [Verda billing](https://docs.verda.com/welcome-to-verda/pricing-and-billing) and [lifecycle](https://docs.verda.com/cpu-and-gpu-instances/shutdown-hibernate-and-delete/) (Sept. 25); [Nebius pricing](https://docs.nebius.com/compute/resources/pricing) and [stop/start](https://docs.nebius.com/compute/virtual-machines/stop-start) (Sept. 10 lifecycle check); [DigitalOcean Droplet billing](https://docs.digitalocean.com/products/droplets/details/pricing/) (Aug. 20). All retained dates are in 2026 and do not inherit today's price-check date.
-
-*Need self-managed H100 capacity? These are labeled affiliate links; source citations above stay direct. <a href="/go/runpod" rel="sponsored nofollow">RunPod signup (affiliate)</a> and <a href="/go/digitalocean-gpu" rel="sponsored nofollow">DigitalOcean GPU signup (affiliate)</a> support HostFleet at no extra cost to you. Recheck the exact card, region, account quote, retained storage and release behavior before purchasing.*
+*Considering self-managed capacity after checking a fresh quote? [RunPod signup (affiliate)](https://hostfleet.net/go/runpod) and [DigitalOcean GPU signup (affiliate)](https://hostfleet.net/go/digitalocean-gpu) are labeled affiliate links that support HostFleet. They are alternatives to evaluate, not evidence of equal hardware, live capacity or the lowest current price.*
