@@ -1,8 +1,8 @@
 ---
-title: "A100 rental prices 2026: hourly rates and monthly billing traps"
-description: "Compare dated A100 rental rates and Vultr’s monthly catalog field versus hour-cap estimates. Exact-SKU quotes matter; totals are not measured invoices."
-pubDate: 2026-07-31
-updatedDate: 2026-11-23
+title: "A100 rental prices 2026: hourly rates and monthly billing conflicts"
+description: "Compare dated A100 rental rates and Vultr’s conflicting monthly billing text. See actual-hour versus capped estimates before treating a quote as a budget."
+pubDate: "2026-07-31"
+updatedDate: "2026-11-28"
 category: "ai-hosting"
 author: Alex Harmon
 draft: false
@@ -10,9 +10,9 @@ draft: false
 
 *Affiliate disclosure: HostFleet may earn a commission through the labeled signup link below. It does not change our analysis. See our [methodology and affiliate policy](https://hostfleet.net/about/).*
 
-**Source-backed A100 rental comparison; totals are calculated estimates, not measured invoices.** This November 22, 2026 refresh checks Vultr's selected A100 API plan and monthly-billing documentation. Its unchanged **$2.397/hour** input gives **$1,725.84 for 720 allocated hours**; the API's **$1,750 monthly field** is a separate catalog value, not a proven charge ceiling. The section below shows why those numbers need different labels. No GPU was rented, stock confirmed, throughput benchmarked or invoice inspected.
+**Source-backed A100 rental comparison; totals are calculated estimates, not measured invoices.** This November 28, 2026 refresh checks Vultr's selected A100 API plan and conflicting monthly-billing documentation. Its unchanged **$2.397/hour** input gives **$1,725.84 for 720 allocated hours**, but a 31-day month has 744 hours. The billing article's body now describes actual calendar hours while its summary still describes a 730-hour GPU cap. Those assumptions differ by **$33.56** for the selected A100 over 31 days. Neither the API's **$1,750 monthly field** nor a documentation branch is a proven charge ceiling. No GPU was rented, stock confirmed, throughput benchmarked or invoice inspected.
 
-> **Vultr selected API plan and billing article checked:** November 22, 2026; direct marketing page returned HTTP 403<br>
+> **Vultr selected API plans and conflicting billing article checked:** November 28, 2026; direct marketing page returned HTTP 403<br>
 > **Verda, RunPod and Lambda's five selected comparison inputs:** November 17, 2026; not rechecked today<br>
 > **Other 15 comparison inputs:** October 18, 2026; not rechecked today<br>
 > **Other billing and cleanup documentation:** retains October 18 or October 25 checks beside each claim<br>
@@ -21,7 +21,7 @@ draft: false
 
 # A100 rental prices in 2026: compare exact products, regions and dates
 
-**In the retained November 17 check, Verda's headline A100 40/80 GB VM rates were $1.716/$2.398 per hour; RunPod's selected Secure PCIe Pod is $2.09/hour and its separate A100 Flex worker tier is $2.99/hour.** All four were higher than this guide's November 10 observations; none was rechecked November 22. Lambda's one-GPU A100 40 GB PCIe and SXM shapes listed **$1.99/GPU-hour**, captured after the previously announced tariff's effective date rather than before it.
+**In the retained November 17 check, Verda's headline A100 40/80 GB VM rates were $1.716/$2.398 per hour; RunPod's selected Secure PCIe Pod is $2.09/hour and its separate A100 Flex worker tier is $2.99/hour.** All four were higher than this guide's November 10 observations; none was rechecked November 28. Lambda's one-GPU A100 40 GB PCIe and SXM shapes listed **$1.99/GPU-hour**, captured after the previously announced tariff's effective date rather than before it.
 
 | Selected input | November 10 observation | November 17 observation | 720-hour compute estimate | Increase over prior input |
 |---|---:|---:|---:|---:|
@@ -61,7 +61,7 @@ A VM, Pod, application Instance, serverless worker and managed replica do not bu
 | **Koyeb** | $1.60/hr | $1.6/hr | **$1,152.00** | A100 application Instance; not the separate SXM tier | [Official source](https://www.koyeb.com/pricing), Oct. 18, 2026 |
 | **RunPod Secure Pods** | $2.09/hr | $2.09/hr | **$1,504.80** | Secure Cloud A100 PCIe Pod; disks extra | [Official source](https://www.runpod.io/pricing), Nov. 17, 2026 |
 | **Verda** | $2.398/hr | $2.398/hr | **$1,726.56** | SXM4 VM; 22 CPU, 120 GB RAM; storage extra | [Official source](https://verda.com/pricing), Nov. 17, 2026 |
-| **Vultr Cloud GPU** | $2.397/hr | $2.397/hr | **$1,725.84** | Selected API plan; `ewr` catalog entry, stock unconfirmed | [Official source](https://api.vultr.com/v2/plans?per_page=500), Nov. 22, 2026 |
+| **Vultr Cloud GPU** | $2.397/hr | $2.397/hr | **$1,725.84** | Selected API plan; `ewr` catalog entry, stock unconfirmed | [Official source](https://api.vultr.com/v2/plans?per_page=500), Nov. 28, 2026 |
 | **Modal** | $0.000694/sec | $2.4984/hr | **$1,798.85** | GPU allocation only; CPU and memory extra | [Official source](https://modal.com/pricing), Oct. 18, 2026 |
 | **CoreWeave Inference** | $2.70/hr | $2.7/hr | **$1,944.00** | Inference-platform customers; not a self-service VM | [Official source](https://www.coreweave.com/pricing), Oct. 18, 2026 |
 | **RunPod Serverless Flex** | $2.99/hr | $2.99/hr | **$2,152.80** | Worker-tier rate; not a reserved card | [Official source](https://www.runpod.io/pricing), Nov. 17, 2026 |
@@ -76,47 +76,70 @@ There are **18 product rows above, two Northflank components, and one separately
 
 For hourly inputs, multiply by 720. For per-second inputs, multiply by 3,600 and then 720; for per-minute inputs, multiply by 60 and then 720. Preserve native precision and round only the final money total. All estimates exclude tax, discounts, credits, separately billed resources, additional replicas, account-plan charges and billing-unit rounding. No public catalog row establishes account access, quota or regional stock.
 
-## Vultr: hourly rate, monthly catalog field and billing cap are different inputs
+## Vultr: a monthly model is not necessarily a monthly cap
 
-Vultr is analyzed here as a billing-reconciliation example, not a signup recommendation. Resolve the exact-SKU policy before considering a purchase.
+Vultr is analyzed here as a billing-reconciliation example, not a signup recommendation. **The November 28 public documentation conflicts with itself. Get the exact-SKU answer before using a monthly estimate as a budget.**
 
-**Public API and billing article checked November 22, 2026.** The [plans API](https://api.vultr.com/v2/plans?per_page=500) still lists `vcg-a100-12c-120g-80vram` at **$2.397/hour**, unchanged from the October 18 observation. It now lists `ewr` under `locations`; the old empty list is historical. A listed location is not live stock, account entitlement or a launch quote. The response contains 140 unique plans, matching its total, with no next page. Vultr's [marketing pricing page](https://www.vultr.com/pricing/) returned **HTTP 403**, so this is API evidence, not a fresh marketing-page cross-check.
+### What the public catalog establishes
 
-The selected plan lists 12 vCPUs, 122880 MB RAM and a 1400 GB disk field. Its `monthly_cost` is **$1,750**, `invoice_type` is `hourly`, and `type` is `vdm` with `disk_type=DEDICATEDMETAL`. Do not infer the billing category from the `vcg-` ID prefix. HostFleet's [GPU pricing table](https://hostfleet.net/gpu-pricing/) retains the dataset's older date and its rounded $2.40 display input; this guide uses the API's native $2.397 precision. At 720 hours, multiplying $2.40 instead would overstate this scenario by **$2.16**. The dataset is not updated by this article.
+**API checked November 28, 2026.** The [plans API](https://api.vultr.com/v2/plans?per_page=500) lists `vcg-a100-12c-120g-80vram` at **$2.397/hour**, unchanged from the November 22 and October 18 captures. Its **$1,750 `monthly_cost`** is a catalog field, not a verified maximum charge. The response contains 140 unique plans, matching its total, with no next page. Vultr's [marketing pricing page](https://www.vultr.com/pricing/) returned **HTTP 403** again; the API does not close that cross-check gap.
 
-Vultr's [server-billing article](https://docs.vultr.com/support/platform/billing/how-am-i-billed-for-my-servers), checked November 22 and marked updated October 26, documents **up to 730 hours per month for GPU instances**, versus **672 hours for other server types, including Bare Metal**. It also states a **one-hour minimum billing unit**, billing from deployment including powered-off time, continued billing for stopped-but-not-destroyed servers, and invoices generated on the first. This documents a general policy; it does not resolve this exact plan's category, rounding, or how `monthly_cost` relates to charges.
+The selected plan lists 12 vCPUs, 122880 MB RAM, a 1400 GB disk field and `ewr` under `locations`. Its `invoice_type` is `hourly`, `type` is `vdm` and `disk_type` is `DEDICATEDMETAL`. Neither a `vcg-` ID prefix nor these type fields settle whether a general GPU or Bare Metal billing rule applies to the SKU. Catalog location eligibility is not live stock, account access or a launch quote.
 
-### Calendar-month scenarios: hypotheses, not predicted invoices
+HostFleet's [GPU pricing table](https://hostfleet.net/gpu-pricing/) retains the dataset's older date and rounded **$2.40/hour** display input. This guide uses the API's native **$2.397/hour**. At 720 hours, multiplying the rounded display input would overstate this scenario by **$2.16**. This targeted article refresh does not update the dataset.
 
-Assume one selected A100 instance is allocated without interruption throughout one calendar month. Using the **November 22 API rate**, calculate these separately:
+### The body changed; the displayed update date did not
 
-    documented-GPU hypothesis = $2.397 × min(calendar hours, 730)
-    other-server sensitivity = $2.397 × min(calendar hours, 672)
-    uncapped sensitivity = $2.397 × calendar hours
+The [server-billing article](https://docs.vultr.com/support/platform/billing/how-am-i-billed-for-my-servers), fetched November 28, still displays **“Updated 26 October 2026.”** Its GPU/VX1 body now says:
 
-The second branch is an explicitly counterfactual alternative for sensitivity, **not a claim A100 billing uses 672 hours**. None of the branches is certified for this SKU. Keep the **$1,750 API monthly field** separate rather than using it as an assumed monetary cap.
+> Billed on a 730-hour monthly model, aligned with the industry standard for hourly calculations. You are billed for the actual number of hours in each calendar month, for example 720 hours in a 30-day month or 744 hours in a 31-day month.
 
-| One calendar month | Calendar hours | GPU-documentation hypothesis, 730h cap | Other-server sensitivity, 672h cap | Uncapped sensitivity |
+But the same page's summary says:
+
+> Vultr bills servers hourly, capped at 672 hours a month or 730 for GPU, with invoices generated on the 1st.
+
+A **730-hour model** and a **730-hour cap** give different results in a 744-hour month. Do not silently choose the summary or reinterpret the body as a cap. Our saved November 22 body said “Billed up to 730 hours per month, aligned with the industry-standard monthly cap.” That is historical evidence, superseded as the current-body description by today's capture. The observed wording drift does **not** establish a tariff-change date, policy effective date or invoice change on November 28.
+
+The current body also documents **up to 672 hours for other server types, including Bare Metal**, a **one-hour minimum billing unit**, charges beginning at deployment whether powered on or off, continued billing for stopped-but-not-destroyed servers, and invoices on the first. Those are documented semantics, not measured billing cutoffs or a resolution of the selected plan's category.
+
+### Calendar-month estimates: three hypotheses, not an invoice range
+
+Assume one selected A100 instance remains allocated without interruption throughout one calendar month. With the **November 28 $2.397/hour API input**, keep these calculations separate:
+
+    current-body actual-hour hypothesis = $2.397 × calendar hours
+    current-summary 730h-cap hypothesis = $2.397 × min(calendar hours, 730)
+    other-server 672h-cap sensitivity = $2.397 × min(calendar hours, 672)
+
+The last branch is an explicitly unconfirmed category sensitivity, **not a claim that A100 uses 672 hours**. None of these formulas is certified for the SKU. The **$1,750 monthly catalog field stays separate**.
+
+| One calendar month | Calendar hours | Body: actual-hour hypothesis | Summary: 730h-cap hypothesis | Other-server: 672h sensitivity |
 |---|---:|---:|---:|---:|
 | 28 days | 672 | $1,610.78 | $1,610.78 | $1,610.78 |
-| 29 days | 696 | $1,668.31 | $1,610.78 | $1,668.31 |
-| 30 days | 720 | $1,725.84 | $1,610.78 | $1,725.84 |
-| 31 days | 744 | $1,749.81 | $1,610.78 | $1,783.37 |
+| 29 days | 696 | $1,668.31 | $1,668.31 | $1,610.78 |
+| 30 days | 720 | $1,725.84 | $1,725.84 | $1,610.78 |
+| 31 days | 744 | $1,783.37 | $1,749.81 | $1,610.78 |
 
-**All table totals are derived November 22 from the API input and the labeled assumptions**, rounded only at the final cent. They exclude taxes, discounts, additional storage, snapshots, bandwidth overage and partial-hour rounding. They do not cover cross-month lifetimes, deletion/re-creation, or multiple instances. These alternatives are **not an interval bounding the invoice**. The 730-hour calculation differs from the API monthly field by **$0.19**; that small difference is not proof of a provider rounding rule.
+**Derived November 28 from the linked API and the labeled assumptions.** Preserve native precision and round only final money totals. For 31 days, the body branch exceeds the summary branch by **14 billable hours**, or **$33.558 before rounding ($33.56)**. It exceeds the separate monthly catalog field by **$33.368 ($33.37)**. Conversely, 730 times the raw hourly rate falls **$0.19** below that catalog field. A near match is not proof of a provider rounding rule.
 
-A separate catalog example shows why guessing from a close match is unsafe. The **L40S** plan `vcg-l40s-16c-180g-48vram` lists **$1.671/hour** and **$1,122.91 monthly**, also checked November 22 via the same API. Its hourly input times 672 is **$1,122.912**, but times 730 is **$1,219.83**—**$96.92** above the monthly field. That row has `type=vcg`, `disk_type=CLOUDGPU` and an empty locations list. Those fields do not explain away the discrepancy or prove the L40S uses the other-server billing branch. This is a billing-reconciliation example, not an A100 substitute or equal-performance comparison.
+The table excludes taxes, discounts, storage/snapshots, bandwidth overage and billing-unit rounding. It does not cover cross-month lifetimes, deletion/re-creation or multiple instances. These alternatives are **not bounds on the invoice**, and choosing the largest compute scenario does not create an enforced spending cap.
 
-### Get the plan-specific answer before turning an estimate into a budget
+### The L40S cross-check exposes the same trap
 
-Ask for a read-only quote or written billing clarification tied to the **exact plan ID, account and region**:
+The **November 28 API** lists `vcg-l40s-16c-180g-48vram` at **$1.671/hour** and **$1,122.91 monthly**, unchanged from November 22. It now lists `atl`; the prior empty locations list is historical. This remains catalog evidence, not capacity. Its `type=vcg` and `disk_type=CLOUDGPU` do not certify a billing branch.
 
-1. Which hour cap applies to this GPU SKU, and is it an hours cap or monetary cap?
-2. How does `monthly_cost` affect hourly charges, including the native unit precision and invoice rounding?
-3. Does the cap reset per calendar month and per instance, and what changes when an instance is recreated or crosses a month boundary?
-4. Which retained disks, IPs, snapshots and transfer remain chargeable after compute cleanup?
+Multiplying the native hourly rate by 672 gives **$1,122.912**, close to the catalog monthly value. But 730 hours gives **$1,219.83** and 744 hours gives **$1,243.224**, respectively **$96.92** and **$120.314 ($120.31)** above the monthly field. Under the conflicting body-versus-summary formulas, the 31-day difference is **$23.394 ($23.39)**. These derived comparisons illustrate why a catalog coincidence cannot settle billing; they do not make L40S an equal-performance A100 substitute.
 
-The documented stopped-instance rule is a reason to plan provider-side destruction after preserving needed data, not a measured promise about exact meter cutoff. Save the resource ID, quote and lifecycle events; reconcile attributable usage and invoice lines separately. No account quote, paid test, teardown SLA or settled invoice was inspected. Public arithmetic cannot settle the monthly-policy conflict.
+### Ask for a plan-specific answer before paying
+
+Get a read-only quote or written clarification tied to the **exact plan ID, account and region**:
+
+1. Does this SKU follow the GPU or other-server/Bare Metal category, and is 730 a divisor or a maximum number of billed hours?
+2. In a 31-day month, are 744 hours charged or capped, and which text supersedes the conflicting summary/body?
+3. How does `monthly_cost` affect actual charges? Confirm native precision, minimum unit, partial-hour rounding and any monetary cap separately.
+4. What resets per calendar month or per instance, and what changes after deletion/re-creation or a month boundary?
+5. What written policy and effective date apply, and which disks, IPs, snapshots or transfer charges survive compute cleanup?
+
+The documented stopped-instance rule calls for planning provider-side destruction after preserving needed data, not treating guest shutdown as release. Save exact resource IDs, source captures, written quote and lifecycle events, then reconcile attributable usage and invoice lines. No authenticated quote, paid test, teardown timing or settled invoice was inspected. Until the documentation conflict is resolved for the SKU, keep the monthly estimate conditional.
 
 ## Verda: exact SKU and region matter
 
@@ -221,7 +244,9 @@ Against this guide's November 10 observations, the headline 720-hour scenarios r
 
 ## Sources and verification scope
 
-**November 22, 2026 — targeted Vultr check:** [public plans API](https://api.vultr.com/v2/plans?per_page=500) for native hourly/monthly fields, exact IDs, plan types and locations; [server billing](https://docs.vultr.com/support/platform/billing/how-am-i-billed-for-my-servers) for general monthly hour caps, minimum unit and deployed-to-destroyed treatment. The marketing page was HTTP 403, not independently corroborating evidence. The A100/L40S catalog values and calendar-month arithmetic are saved with fresh source bodies, UTC retrieval times and hashes. No public field is treated as a settled invoice or capacity check.
+**November 28, 2026 — targeted Vultr recheck:** [public plans API](https://api.vultr.com/v2/plans?per_page=500) for A100/L40S native hourly/monthly fields, plan types and locations; [server billing](https://docs.vultr.com/support/platform/billing/how-am-i-billed-for-my-servers) for the conflicting actual-hour body and 730-cap summary, unchanged displayed update date, minimum unit and deployed-to-destroyed treatment. The marketing page returned HTTP 403. Source bodies, UTC retrieval times, hashes and independent decimal calculations are saved in HostFleet's November 28 draft evidence. No catalog field establishes stock, a settled invoice or a spending cap.
+
+**November 22, 2026 — historical Vultr capture:** the then-current billing body described a 730-hour GPU cap. Its saved body and source metadata support the wording comparison; they do not establish today's policy. The November 28 source supersedes that current-body interpretation. A100/L40S hourly and monthly inputs remain unchanged; L40S catalog locations changed from empty to `atl`. Neither observation establishes the effective instant of a tariff or capacity change.
 
 **November 17, 2026 — five selected inputs:** [Verda pricing](https://verda.com/pricing) and [public instance catalog](https://api.verda.com/v1/instance-types) for two exact on-demand A100 VMs, headline and regional fields; [RunPod pricing](https://www.runpod.io/pricing) for Secure PCIe Pods and the A100 Flex tier; [Lambda instances](https://lambda.ai/instances) for one-GPU PCIe/SXM shapes captured after the previously announced effective instant. Public source inspection only, not rendered-console, authenticated quote or inventory evidence. Source bodies, UTC retrieval times, hashes, calculations and internal-link checks are saved in HostFleet's November 17 A100 evidence ledger.
 
@@ -229,9 +254,9 @@ Against this guide's November 10 observations, the headline 720-hour scenarios r
 
 **November 23, 2026 — Verda citation repair:** the canonical [billing guide](https://docs.verda.com/account/billing/pricing-and-billing/), [shutdown/deletion guide](https://docs.verda.com/instances/shutdown-and-delete/), [CLI cost/status guide](https://docs.verda.com/developer-tools/verda-cli/reference/cost-and-status/) and [audit logs](https://docs.verda.com/account/audit-logs/) each returned HTTP 200 with substantive text. They still describe prepaid 10-minute billing with unused-portion refunds, continued shutdown charges and storage retained by default, cost estimates/hourly burn rates, and action events respectively. These checks corroborate those specific claims; they do not refresh GPU prices, the API contract, storage-restoration policy or the older observations below. Canonical source bodies, UTC retrieval times and hashes are saved separately from the October captures.
 
-**October 25, 2026 retained evidence:** Verda prepayment/refund, shutdown, storage deletion, API field names and partial failures, quote-versus-ledger distinctions. These documentation checks do not inherit the November 22 date. The older lifecycle sources do not establish current account prices.
+**October 25, 2026 retained evidence:** Verda prepayment/refund, shutdown, storage deletion, API field names and partial failures, quote-versus-ledger distinctions. These documentation checks do not inherit the November 28 date. The older lifecycle sources do not establish current account prices.
 
-**October 18, 2026 retained evidence:** the other 15 comparison rates, direct official links beside them, and the separately cited Lambda, RunPod storage, Thunder, CoreWeave and Koyeb lifecycle rules. Vultr's selected API plan had an empty `locations` list on October 18; the November 22 API capture above supersedes that historical field with `ewr`, without confirming capacity. Northflank remains GPU-component-only. Baseten's native per-minute input is retained historical pricing evidence, not a fresh JavaScript-page extraction.
+**October 18, 2026 retained evidence:** the other 15 comparison rates, direct official links beside them, and the separately cited Lambda, RunPod storage, Thunder, CoreWeave and Koyeb lifecycle rules. Vultr's selected API plan had an empty `locations` list on October 18; the November 22 and November 28 API captures supersede that historical field with `ewr`, without confirming capacity. Northflank remains GPU-component-only. Baseten's native per-minute input is retained historical pricing evidence, not a fresh JavaScript-page extraction.
 
 Conversions preserve native rates and round final money totals. Historical ranking and documentation are labeled, not relabeled current. The dataset-wide baseline remains September 24. No paid deployment, performance test, account invoice, storage restoration, exact meter cutoff or spending cap was measured. The next step is a read-only quote, access and cleanup check before a bounded deployment test.
 
