@@ -1,8 +1,8 @@
 ---
-title: "GPU cloud cost calculator: preset, runtime and retained disk"
-description: "Estimate complete GPU VM costs and retained storage. Nebius L40S examples show why 25 minutes of runtime alone cannot establish a total budget."
+title: "GPU cloud cost calculator: complete instances, runtime and storage"
+description: "Estimate GPU cloud costs with full Cloud Run CPU/RAM/GPU rates, aggregate instance time and retained storage. Separate spending controls from exact bill caps."
 pubDate: "2026-08-09"
-updatedDate: "2026-11-27"
+updatedDate: "2026-11-29"
 category: "ai-hosting"
 author: "Alex Harmon"
 draft: false
@@ -10,8 +10,9 @@ draft: false
 
 *Affiliate disclosure: HostFleet may earn a commission through the labeled signup links on this page. That does not change our analysis. See our [methodology and affiliate policy](https://hostfleet.net/about/).*
 
-**Source-backed prices and billing rules; calculated costs are estimates, not measured invoices.** This November 27, 2026 refresh rechecks **Nebius L40S PAYG components, all 12 supported presets, and the Network SSD storage meter**. A 25-minute compute scenario can fit a small target on one preset and miss it on another, even before failure delays. We add retained-disk estimates and separate useful runtime from the billable resource lifetime. DigitalOcean’s on-demand rates and contradictory minimum-billing statements retain November 21 checks. RunPod Secure A100 PCIe and Verda’s `1A100.22V` inputs retain November 18 checks; the other six A100 inputs and Paperspace shutdown controls retain November 11 checks. No GPU was rented, timer tested, account stock confirmed, or invoice measured. Substitute your launch-time quote and expected billable duration into the formulas below.
+**Source-backed prices and billing rules; calculated costs are estimates, not measured invoices.** This November 29, 2026 refresh adds **Cloud Run full-GPU service estimates**: required CPU and memory, zonal redundancy, aggregate instance-seconds, and the difference between spend alerts and spend caps. Twenty-five minutes on the clock is not necessarily 25 billable instance-minutes. Nebius L40S components, presets and retained-disk inputs retain November 27 checks. DigitalOcean’s on-demand rates and contradictory minimum-billing statements retain November 21 checks. RunPod Secure A100 PCIe and Verda’s `1A100.22V` inputs retain November 18 checks; the other six A100 inputs and Paperspace shutdown controls retain November 11 checks. No GPU was rented, timer or cap tested, account stock confirmed, or invoice measured. Substitute your launch-time quote and expected billable duration into the formulas below.
 
+> **Cloud Run full-GPU service component rates, shapes, lifecycle and cost controls checked:** November 29, 2026; displayed Iowa / Default USD table<br>
 > **DigitalOcean RTX 4000 Ada/H100 on-demand rates and GPU billing conflict checked:** November 21, 2026<br>
 > **RunPod Secure A100 PCIe and Verda A100 80 GB headline/regional inputs checked:** November 18, 2026<br>
 > **Other six selected A100 rates and bundles retained:** November 11, 2026; not rechecked here<br>
@@ -23,7 +24,7 @@ draft: false
 > **Currency:** public USD list prices before tax; Nebius USD prices apply outside its Israeli-company pricing scope<br>
 > **Planning conventions:** eight useful hours, a 168-hour week, and a 720-hour sensitivity case—not provider monthly billing promises
 
-# GPU cloud cost calculator: useful work, idle GPUs and retained storage
+# GPU cloud cost calculator: complete resources, billable time and retained storage
 
 An hourly GPU rate is an input, not a budget. Start with:
 
@@ -93,6 +94,57 @@ Assume one named configuration performs eight useful hours, but remains billable
 These are compute-only sensitivities from the November 18 RunPod/Verda inputs and November 11 inputs for the other six rows, not forecasts that each provider will remain allocated by default. They assume the release action fails or is never performed, one configuration stays billable throughout, and the rate does not change. Startup, add-ons, tax, unit rounding and refunds are excluded.
 
 The useful-work range is **$8.72 to $25.44**. The week-long exposure is **$183.12 to $534.24**. In every row, the extra 160 hours cost twenty times the eight useful hours. A cleanup policy can matter much more than a small hourly discount.
+
+## Cloud Run GPU: price the whole instance and sum its lifetime
+
+**Official prices and documentation checked November 29, 2026.** The [Cloud Run pricing page](https://cloud.google.com/run/pricing) contains a **Services (Instance-based billing)** table with **Iowa (`us-central1`) displayed** and a **Default (USD)** column. The inputs below come from that table, not its commitment-discount columns, Jobs, worker pools or standalone Instances. They are public list inputs, not an authenticated quote or proof of regional GPU capacity. Do not extrapolate them to every region.
+
+The [GPU configuration guide](https://docs.cloud.google.com/run/docs/configuring/services/gpu) requires instance-based billing. For a **full L4**, the minimum configuration is **four vCPU and 16 GiB instance memory**, alongside **24 GB GPU VRAM**. For a **full RTX PRO 6000 Blackwell**, it is **20 vCPU and 80 GiB instance memory**, alongside **96 GB GPU VRAM**. Instance RAM does not enlarge VRAM. These examples use one full GPU per instance; they do not price the separately documented fractional RTX option.
+
+### Six native component rates, four complete compute inputs
+
+| Component | Native USD list input | Source / checked |
+|---|---:|---|
+| CPU | $0.000018/vCPU-second | [Cloud Run pricing](https://cloud.google.com/run/pricing), Nov. 29, 2026 |
+| Instance memory | $0.000002/GiB-second | Same source and date |
+| Full L4, non-zonal redundancy | $0.0001867/GPU-second | Same source and date |
+| Full L4, zonal redundancy | $0.0002909/GPU-second | Same source and date |
+| Full RTX PRO 6000, non-zonal redundancy | $0.00036522/GPU-second | Same source and date |
+| Full RTX PRO 6000, zonal redundancy | $0.00056913/GPU-second | Same source and date |
+
+The GPU guide says zonal redundancy is **on by default**. Turning it off removes reserved failover capacity and changes the availability proposition; the lower price is not the identical service at a discount. Record the actual setting before choosing a rate.
+
+    configured rate/second = GPU rate/second
+                           + vCPU count × CPU rate/second
+                           + GiB memory × memory rate/second
+    compute estimate = configured rate/second × aggregate instance-seconds
+
+For example, the minimum non-zonal L4 configuration is `0.0001867 + 4 × 0.000018 + 16 × 0.000002 = $0.0002907/second`. Required CPU and memory make the hourly compute input **$1.046520**, not the GPU-only **$0.672120**.
+
+| Full-GPU configuration | Complete compute input/hour | 900 aggregate seconds | 1,500 aggregate seconds | 3,600 aggregate seconds |
+|---|---:|---:|---:|---:|
+| L4, 4 vCPU, 16 GiB; non-zonal | $1.046520 | $0.261630 | $0.436050 | $1.046520 |
+| L4, 4 vCPU, 16 GiB; zonal | $1.421640 | $0.355410 | $0.592350 | $1.421640 |
+| RTX PRO 6000, 20 vCPU, 80 GiB; non-zonal | $3.186792 | $0.796698 | $1.327830 | $3.186792 |
+| RTX PRO 6000, 20 vCPU, 80 GiB; zonal | $3.920868 | $0.980217 | $1.633695 | $3.920868 |
+
+**Calculated, not measured; all rate inputs are from November 29 sources above.** Assume a constant minimum configuration and sum all billable instance lifetimes at the native per-second rates. These are list-price compute scenarios before free-tier allowances, discounts, credits, tax, billing rounding, builds, registry, network, logs, other resources or failure reserves. Higher CPU/RAM settings change the totals. The hourly column is a conversion, not an hourly billing minimum. Six-decimal display precision describes arithmetic, not invoice precision or measured accuracy.
+
+### Twenty-five wall-clock minutes are not necessarily 1,500 instance-seconds
+
+For one instance billable for exactly 25 minutes, the duration input is 1,500 seconds. If two instances are each billable for those 25 minutes, aggregate time is **3,000 seconds**. At the November 29 non-zonal L4 configuration rate, those scenarios are **$0.436050** and **$0.872100** in compute, respectively. Equal wall time does not establish equal allocation or equal useful work.
+
+Google's [billing settings](https://docs.cloud.google.com/run/docs/configuring/billing-settings) say an instance without a minimum stays idle no longer than **15 minutes after processing a request**. The 900-second column is a sensitivity for that documented post-request idle bound, **not a fixed cooldown or a per-request surcharge**. It excludes preceding startup and request processing, plus shutdown. Further traffic, additional instances and a configured minimum change the lifetime. The GPU guide says GPU billing covers the entire instance lifecycle and minimum instances pay the full rate while idle. Setting `min=0` therefore does not turn the table into request-only billing.
+
+The [maximum-instances guide](https://docs.cloud.google.com/run/docs/configuring/max-instances) also warns that the configured maximum can be briefly exceeded. Service-level and revision-level limits differ, and tagged revisions count toward the service-level maximum only when part of a traffic split. A setting of one is a scaling control, not proof that the total billable time can never exceed one wall-clock timeline.
+
+### Alerts and spend caps are different controls
+
+Google's [budget-alert guide](https://docs.cloud.google.com/billing/docs/how-to/budgets) distinguishes notifications from enforcement. The separate [spend-cap documentation](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps) includes Cloud Run as an eligible service. A spend cap is monthly, scoped to one project and one eligible service, and based on **gross estimated costs before savings and credits**. Reseller accounts are excluded. Verify an actual configured spend cap, not merely a budget email threshold.
+
+A cap still does not certify an exact maximum invoice: enforcement is not instantaneous and overages remain billable. The next monthly period automatically lifts enforced caps and resets the spend amount. Manually lifting a cap does not re-arm it in that period unless its amount is increased. The [Cloud Run billing guide](https://docs.cloud.google.com/run/docs/configuring/billing-settings) describes resource pausing on enforcement, but VPC connector VMs are separately billed Compute Engine resources outside the Cloud Run cap. Do not assume the cap covers the whole deployment or ends an in-flight GPU request at a second-exact threshold.
+
+**Practical use:** the modeled 1,500-second zonal RTX configuration costs **$1.633695 in compute** at the November 29 inputs. Being below a **$2 planning target** does not prove an all-in test fits that target. Obtain the exact account quote, effective configuration and cap scope; inventory ancillary charges and allow for startup, extra allocation and delayed cleanup. Preserve exact service/revision identities, lifecycle observations and attributable billing exports. If the exposure remains unknown, keep the result an estimate rather than claiming a bounded experiment. No Cloud Run deployment, readiness test, cap-enforcement test, cleanup timing or invoice was measured here.
 
 ## Nebius L40S: calculate the complete preset, not just the GPU
 
@@ -423,6 +475,8 @@ For this mixed-date selected A100 set (RunPod/Verda November 18; other six Novem
 - **Choosing RunPod after the calculator?** Read the [RunPod pricing guide](https://hostfleet.net/runpod-pricing-guide-2026/) to select Pods versus Serverless and account for worker-state and retained-storage charges alongside the current A100 input.
 
 ## Source notes
+
+**Cloud Run targeted check, November 29, 2026:** fresh public HTML captures of [pricing](https://cloud.google.com/run/pricing), [GPU configuration](https://docs.cloud.google.com/run/docs/configuring/services/gpu), [billing settings](https://docs.cloud.google.com/run/docs/configuring/billing-settings), [maximum instances](https://docs.cloud.google.com/run/docs/configuring/max-instances), [budget alerts](https://docs.cloud.google.com/billing/docs/how-to/budgets) and [spend caps](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps). The six native prices are extracted from Services (Instance-based billing), displayed Iowa (`us-central1`), Default USD—not a discount column or another product table. Independent decimal calculations agree with HostFleet's November 29 Cloud Run envelope artifact. The four full-GPU configurations and twelve duration scenarios are hypothetical; fractional GPU pricing is outside scope. This adds a verified public price basis, not evidence of a tariff change since an earlier check. No authenticated quote, capacity, deployment, latency, cap enforcement, exact teardown cutoff or invoice was inspected. All other source dates below remain unchanged.
 
 **DigitalOcean targeted check, November 21, 2026:** the [GPU pricing page](https://www.digitalocean.com/pricing/gpu-droplets) and [Droplet billing docs](https://docs.digitalocean.com/products/droplets/details/pricing/) agree on the selected RTX 4000 Ada $0.76/hour and H100 $4.41/hour on-demand rates. They still disagree on the minimum. Both pages say powered-off GPU Droplets remain billed until destruction. Fresh public HTML captures were checked alongside HostFleet’s November 21 cost-floor evidence; no authenticated quote, launch, cleanup test or invoice was obtained. Other DigitalOcean storage, snapshot, alert and invoice claims retain October 16 checks.
 
