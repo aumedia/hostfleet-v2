@@ -1,23 +1,26 @@
 ---
-title: "RunPod pricing 2026: Pods, Flex and higher B200/B300 costs"
-description: "Compare 42 Pod prices and 13 Flex tiers checked November 30, including higher B200/B300 rates, updated break-even math and billable idle tails."
-pubDate: 2026-07-24
-updatedDate: 2026-11-30
-category: ai-hosting
+title: "RunPod pricing 2026: Pods, Flex and startup budgets"
+description: "Compare RunPod Pod and Flex rates, then budget initialization, replacement attempts and idle tails without mistaking worker timeouts for spend caps."
+pubDate: "2026-07-24"
+updatedDate: "2026-12-01"
+category: "ai-hosting"
 author: Alex Harmon
 draft: false
 ---
 
 *Affiliate disclosure: HostFleet may earn a commission through labeled signup links on this page. That does not change the analysis. Read our [methodology and affiliate policy](https://hostfleet.net/about/).*
 
-**Source-backed pricing guide; calculated costs are estimates, not measured bills.** We rechecked all 42 public Pod prices and 13 Serverless Flex tiers on **November 30, 2026**. Billing, worker and Pod documentation retains its **November 19, 2026** check; it was not reverified in this rate-only refresh. We did not rent a GPU, obtain an authenticated quote, confirm capacity, inspect an invoice or benchmark performance.
+**Source-backed pricing guide; calculated costs are estimates, not measured bills.** The complete 42-price Pod and 13-tier Flex card was checked **November 30, 2026**. On **December 1, 2026**, we rechecked 11 selected Secure Pod and 11 selected Flex inputs, all unchanged, plus Serverless pricing, worker lifecycle, endpoint settings and the REST v2 creation reference. Other Pod, storage, account and billing-history documentation retains its **November 19** check. We did not rent a GPU, obtain an authenticated quote, confirm capacity, inspect an invoice or benchmark performance.
+
+**New budget finding:** an initialization timeout limits one worker attempt, not the endpoint's total spend. At December 1's public B300 Flex rate, two assumed fully billed 420-second attempts alone estimate **$3.264333** of compute. The attempt count and billed duration are hypothetical, not observed retries.
 
 > **Rates verified:** November 30, 2026 — all 42 Community/Secure Pod prices and 13 Serverless Flex tiers<br>
-> **Billing documentation checked:** November 19, 2026; source conflicts and retired API-reference paths are noted below<br>
+> **Scoped update:** December 1, 2026 — 22 selected rates unchanged; Serverless lifecycle/settings and initialization replacement contract rechecked<br>
+> **Other documentation:** November 19, 2026; source conflicts and retired API-reference paths are noted below<br>
 > **Assumptions:** public USD list prices before tax; one GPU; 720 allocated hours for compute comparisons; 730 hours only for illustrative storage-month conversion<br>
 > **Dataset scope:** this article's checks do not advance the dataset-wide September 24 verification date.
 
-# RunPod pricing 2026: current Pods, Flex and the cost of staying allocated
+# RunPod pricing 2026: Pods, Flex and startup budgets
 
 **RunPod pricing depends on what stays allocated, not just how long a request takes.** Pods charge for their allocated infrastructure. Serverless Flex charges while workers run, including model loading and idle waiting. Persistent storage can bill after compute stops.
 
@@ -162,34 +165,71 @@ For L4-class capacity, 100 billable Flex worker-hours cost **$75.00**, versus **
 
 Use the [GPU cloud cost calculator](https://hostfleet.net/gpu-cloud-cost-calculator-2026/) to model startup, useful work, waiting, retries, teardown and retained resources. Respect its own input dates; a newly checked rate on this page does not reverify other pages.
 
-## Startup billing: Initializing is not model loading
+## Startup billing: the first-party pages still disagree
 
-The [Serverless pricing guide](https://docs.runpod.io/serverless/pricing.md) and [worker lifecycle guide](https://docs.runpod.io/serverless/workers/overview.md), checked November 19, describe the same boundary: **compute bills while a worker is running**. This is a documented lifecycle boundary, not a measured invoice cutoff.
+The [Serverless pricing guide](https://docs.runpod.io/serverless/pricing.md) and [worker lifecycle guide](https://docs.runpod.io/serverless/workers/overview.md), checked **December 1, 2026**, describe compute billing while a worker is running:
 
-| Worker phase or console state | Documented compute treatment | Practical meaning |
+| Worker phase or console state | Documented lifecycle treatment | Practical meaning |
 |---|---|---|
-| Initializing | Scaled down; not billed | Host normally pulls image or downloads cached models before container startup |
-| Cold start within Running | Billed | Container starts; handler loads its model and becomes ready |
+| Initializing | Scaled down; not billed | Normal host image pulls and cached model downloads precede container startup |
+| Cold start within Running | Billed | Container starts and handler loads its model |
 | Processing within Running | Billed | Worker executes requests |
-| Waiting within Running | Billed | Worker waits for another job during idle timeout |
-| Idle | Already scaled down; not billed | Not the same as waiting during the timeout |
-| Active worker with no job | Keeps running and billing | An empty queue does not make an Active worker free |
+| Waiting within Running | Billed | Worker waits during the idle timeout |
+| Idle | Scaled down; not billed | Different from a Running worker waiting for another job |
+| Active worker with no job | Keeps running and billing | An empty queue does not stop warm capacity charges |
 
-**Important exception:** image pulls are normally outside running compute, but the worker guide says a pull is billed if the worker starts before the image is present on its host. Do not promise universally free image downloads. Loading model weights inside the running handler is also not the same as downloading cached weights while scaled down.
+**This table is a documented lifecycle model, not a measured meter boundary.** The worker guide also says image pulls can bill when a worker starts before the image is present on its host.
 
-### Initialization wording still conflicts across pages
+Meanwhile, the [endpoint settings guide](https://docs.runpod.io/serverless/endpoints/endpoint-configurations.md), checked **December 1**, says workers are billed while initializing and explicitly includes pulling the image and downloading the model in the initialization interval. It does not reconcile that interval with the lifecycle guide's unbilled console **Initializing** state.
 
-The [endpoint settings page](https://docs.runpod.io/serverless/endpoints/endpoint-configurations.md), checked November 19, also says under “Initialization timeout” that workers are billed while they initialize. It does not reconcile that wording with the worker lifecycle table's unbilled **Initializing** state. Treat the running-versus-scaled-down split above as the stated lifecycle model, not proof that every event called “initialization” is free. Capture container start, model loading and worker state separately; the public wording does not establish an invoice cutoff for a particular run.
+Do not label all image downloads free, all downloads billed, or an API `INITIALIZING` status equivalent to the console state. Until worker telemetry and attributable billing resolve the phase mapping, include uncertain startup in a conservative planning scenario. That assumption is not proof of what RunPod will charge.
 
-### A separate rate-table discrepancy remains
+### Use the pricing card, not the configuration examples, for tariffs
 
-Clearer lifecycle language does not resolve every pricing source. The [endpoint-settings per-second table](https://docs.runpod.io/serverless/endpoints/endpoint-configurations.md), checked November 19, still differs from the public hourly card. Its H100 figure of **$0.00116/second** converts to **$4.176/hour**, versus public Flex **$5.89/hour**. Its L40/L40S/6000 Ada figure of **$0.00053/second** converts to **$1.908/hour**, versus public **$1.89/hour**.
+The [endpoint-settings GPU examples](https://docs.runpod.io/serverless/endpoints/endpoint-configurations.md), checked **December 1, 2026**, still conflict with the [public pricing card](https://www.runpod.io/pricing), checked the same day for these selected tiers:
 
-This guide consistently uses the public hourly card because the Serverless pricing documentation points there for compute prices. For the L4-class row, the docs' $0.00019/second yields $0.684/hour rather than the public card's $0.75/hour. Confirm the effective quote for the exact account and endpoint before reconstructing charges. Do not combine one page's per-second input with another page's hourly rate as though they were identical tariffs.
+| Flex capacity point | Settings example per second | Arithmetic hourly equivalent | Public Flex card per hour |
+|---|---:|---:|---:|
+| L4-class | $0.00019 | $0.684 | $0.75 |
+| L40/L40S/6000 Ada | $0.00053 | $1.908 | $1.89 |
+| H100 Pro | $0.00116 | $4.176 | $5.89 |
+| B200 | $0.00240 | $8.64 | $12.19 |
+
+These are incompatible current tariff anchors, not discounts we have validated. This guide uses the public hourly card because the Serverless pricing guide points there for compute rates. Obtain the effective quote for your exact account and GPU tier before reconstructing charges. Do not mix the settings example's per-second rate with the card's hourly rate.
+
+## Initialization timeout limits one attempt, not total spend
+
+The [endpoint settings guide](https://docs.runpod.io/serverless/endpoints/endpoint-configurations.md) and [REST v2 creation reference](https://docs.runpod.io/api-reference-v2/serverless/create-a-serverless-endpoint.md), checked **December 1, 2026**, document:
+
+| Initialization control | Documented behavior | Budget implication |
+|---|---|---|
+| `workers.initTimeout` | Seconds allowed to become ready; range 60–14,400 | Not a total endpoint lifetime |
+| No endpoint setting | `RUNPOD_INIT_TIMEOUT` applies, then 420-second fallback | Read environment as well as endpoint settings |
+| Both settings present | Endpoint initialization setting wins | Environment alone does not establish the effective timeout |
+| Worker misses readiness deadline | Terminated and replaced | One timeout does not establish a finite attempt count |
+| Timeout edited | Applies to workers starting initialization after the change; no rollout | Existing workers are not assumed to acquire the new deadline |
+
+The settings guide says sending `null` on update clears the endpoint setting and restores the fallback chain. A job execution timeout is a different control: it does not cap all startup, replacement workers, idle waiting or storage. Neither does a nominal maximum of one concurrent worker bound how many sequential workers can be created.
+
+### What startup attempts can cost on L4, B200 and B300
+
+**Estimated, not measured.** Source inputs are the [December 1 public Flex card](https://www.runpod.io/pricing): L4-class **$0.75/hour**, B200 **$12.19/hour**, B300 **$13.99/hour**. Assume one GPU per worker, a constant rate and **all illustrated startup seconds billable**, including uncertain phases. The two-attempt column is a hypothetical sensitivity, not observed replacement behavior.
+
+| Flex capacity point | 60 billed seconds | One 420-second attempt | Two 420-second attempts | One 14,400-second attempt |
+|---|---:|---:|---:|---:|
+| L4-class | $0.012500 | $0.087500 | $0.175000 | $3.000000 |
+| B200 | $0.203167 | $1.422167 | $2.844333 | $48.760000 |
+| B300 | $0.233167 | $1.632167 | $3.264333 | $55.960000 |
+
+Calculation: **sum each worker's rounded-up billed seconds × its hourly rate / 3,600**. These integer-second examples add no fractional-second rounding. Storage, work after readiness, idle waiting, cleanup outside these seconds, credits, tax and other charges are excluded. Fewer billable startup seconds lower the estimate; more attempts or overlap raise aggregate exposure. The maximum supported timeout is not a forecast of startup duration.
+
+Add a separately assumed **60 seconds of execution and 10 seconds of idle waiting** after a 420-second startup, and the 490-second compute estimates become **$1.659194 for B200** and **$1.904194 for B300**. With an illustrative **$0.25 other-cost reserve**, B300 totals **$2.154194**, already above a **$2 planning target** before any replacement. The reserve and target are editorial assumptions, not vendor fees, approved test budgets or enforced limits.
+
+**Practical next step:** record the effective initialization setting and environment fallback before launch. Budget aggregate seconds across every worker ID and attempt, including pre-readiness failures. Start an independent observer and cleanup deadline before submitting work; readiness may never arrive. If replacement exposure, ancillary costs or shutdown behavior cannot be bounded, the proposed small-budget trial is not ready to run. No paid trial was performed for this article.
 
 ## Idle tails: console and REST v2 defaults differ
 
-The [endpoint-settings guide](https://docs.runpod.io/serverless/endpoints/endpoint-configurations.md), checked **November 19, 2026**, now distinguishes these creation defaults:
+The [endpoint-settings guide](https://docs.runpod.io/serverless/endpoints/endpoint-configurations.md), checked **December 1, 2026**, distinguishes these creation defaults:
 
 | Setting | Console default | REST v2 default documented in the guide |
 |---|---|---|
@@ -199,7 +239,7 @@ The [endpoint-settings guide](https://docs.runpod.io/serverless/endpoints/endpoi
 
 The console also lists zero Active workers, three maximum workers and one GPU per worker. Do not treat a console default as the configuration of an API-created endpoint: inspect the actual returned settings. The guide says REST v2 requires `type` and `scaling`, and has no endpoint-level job TTL field.
 
-A waiting worker remains Running and billed. At the **November 30 public Flex inputs**, with the November 19 timeout documentation retained, isolated tails cost:
+A waiting worker remains Running and billed. At the **November 30 public Flex inputs**, with the December 1 timeout documentation, isolated tails cost:
 
 | Flex tier | One five-second tail | 1,440 five-second tails | 1,440 ten-second tails |
 |---|---:|---:|---:|
@@ -214,11 +254,13 @@ Queue-based endpoints advertise automatic retries. Turning off client retries do
 
 ## A $0.25 L4 smoke test is a plan, not a hard cap
 
-Using the **November 30** public L4-class Flex rate of **$0.75/hour**, ten cumulative billable worker-minutes cost:
+Using the **December 1** public L4-class Flex rate of **$0.75/hour**, ten cumulative billable worker-minutes cost:
 
     $0.75 × 10/60 = $0.125 of compute
     $0.125 + $0.10 assumed other-cost reserve = $0.225
     $0.25 planning target − $0.225 = $0.025 headroom
+
+Two hypothetical fully billed 420-second startup attempts instead consume **840 aggregate worker-seconds**: **$0.175 compute + $0.10 assumed reserve = $0.275**, already over the $0.25 target. An initialization timeout therefore cannot establish this envelope. Ten billed minutes on Blackwell cost **$2.031667 for B200** or **$2.331667 for B300** compute alone at the December 1 public card; do not transfer the L4 budget unchanged.
 
 The $0.10 reserve is an **unmeasured assumption** for all other charges, storage and cleanup. It is not a quoted fee or a proven upper bound. This envelope only holds if aggregate running time really stays within ten worker-minutes on a supported one-running-worker configuration. Ten wall-clock minutes with two concurrent workers can mean twenty worker-minutes. A nominal max-workers setting alone is not proof of that bound; the worker docs also describe extra workers during spikes.
 
@@ -282,7 +324,7 @@ Dormancy is separate from the configured worker idle timeout. The [endpoint guid
 
 The November 30 card raises B200 and B300 on both Secure Pods and Flex against our November 19 observation; the other 51 checked prices are unchanged. The illustrated compute-only crossovers now span **348.2 to 662.4 aggregate Flex worker-hours** against a Secure Pod held for 720 hours. Higher prices do not move every crossover in the same direction.
 
-Before buying, save the available configuration and account quote. Count startup, execution, waiting and every worker, then check retained storage. After one isolated workload, reconcile billing categories and verify cleanup. A headline hourly price, a completed request and a small prepaid balance each answer a different question.
+Before buying, save the available configuration and account quote. Count startup, execution, waiting and every replacement worker, then check retained storage. A per-worker readiness deadline is not a cumulative spend cap. After one isolated workload, reconcile billing categories and verify cleanup. A headline hourly price, a completed request and a small prepaid balance each answer a different question.
 
 ## Choose the next RunPod decision
 
@@ -292,11 +334,13 @@ Before buying, save the available configuration and account quote. Count startup
 
 ## Sources and verification notes
 
-The public pricing card was freshly retrieved **November 30, 2026**. All documentation evidence below retains its **November 19, 2026** check and was not reverified for this rate-only refresh:
+The complete pricing card was checked **November 30, 2026**. The **December 1** scoped check covered 11 selected Secure Pod and 11 selected Flex rates, all unchanged, not every Community or Flex row. Serverless pricing, worker lifecycle, endpoint settings and the REST v2 creation reference were also retrieved December 1. Pod/storage/account and billing-history sources retain their **November 19** check; historical statements explicitly dated November 19 are not presented as newly verified.
+
+Source coverage:
 
 - [Public pricing card](https://www.runpod.io/pricing): all 42 Pod prices, the matching HTML attributes and structured offers, and all 13 Flex rates and memory labels. Saved November 19 and November 2 cards supply historical comparisons; page metadata is not an individual tariff effective date.
 - [Pods pricing](https://docs.runpod.io/pods/pricing.md), [Pod management](https://docs.runpod.io/pods/manage-pods.md) and [storage types](https://docs.runpod.io/pods/storage/types.md): compute/storage granularity, stop versus termination, persistence and restart capacity risk. Storage examples cover ordinary local and standard network volumes, not every storage product.
-- [Serverless pricing](https://docs.runpod.io/serverless/pricing.md), [worker lifecycle](https://docs.runpod.io/serverless/workers/overview.md) and [endpoint settings](https://docs.runpod.io/serverless/endpoints/endpoint-configurations.md): billed running time, image-pull exception, retries, console/API defaults and the unresolved initialization wording and rate-table differences.
+- [Serverless pricing](https://docs.runpod.io/serverless/pricing.md), [worker lifecycle](https://docs.runpod.io/serverless/workers/overview.md), [endpoint settings](https://docs.runpod.io/serverless/endpoints/endpoint-configurations.md) and [REST v2 creation](https://docs.runpod.io/api-reference-v2/serverless/create-a-serverless-endpoint.md), checked December 1: billed lifetime, rounding, initialization precedence and replacement, update semantics, channel defaults and unresolved image-pull/tariff conflicts.
 - [Account billing](https://docs.runpod.io/accounts-billing/billing.md), [v2 Serverless billing](https://docs.runpod.io/api-reference-v2/billing/get-serverless-billing-history.md), [Pod billing](https://docs.runpod.io/api-reference-v2/billing/get-pod-billing-history.md) and [network-volume billing](https://docs.runpod.io/api-reference-v2/billing/get-network-volume-billing-history.md): prepaid behavior and resource-scoped cost records.
 
 Historical November 2 and November 19 rates come from HostFleet's earlier guide, preserved in the research evidence. HostFleet's `gpu-pricing.json` supplies the selected-product baseline, not the complete card or a universal fresh verification date. Its dataset-wide date remains September 24. Every total, premium, crossover and tail cost above is arithmetic under stated assumptions; no availability, throughput, invoice settlement or exact bill cutoff is implied.
