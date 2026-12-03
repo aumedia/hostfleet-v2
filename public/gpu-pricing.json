@@ -196,8 +196,8 @@
       "vram": "16 GB",
       "prices": {
         "modal": {
-          "hr": 0.59,
-          "raw": "$0.000164/sec"
+          "hr": 0.54,
+          "raw": "$0.000150/sec"
         },
         "baseten": {
           "hr": 0.63,
@@ -271,8 +271,8 @@
           "raw": "$0.75/hr"
         },
         "modal": {
-          "hr": 0.8,
-          "raw": "$0.000222/sec"
+          "hr": 0.74,
+          "raw": "$0.000206/sec"
         },
         "baseten": {
           "hr": 0.85,
@@ -301,8 +301,8 @@
       "vram": "24 GB",
       "prices": {
         "modal": {
-          "hr": 1.1,
-          "raw": "$0.000306/sec",
+          "hr": 0.99,
+          "raw": "$0.000275/sec",
           "note": "A10"
         },
         "baseten": {
@@ -393,7 +393,7 @@
         "novita": {
           "hr": 0.33,
           "raw": "$0.33/GPU/hr",
-          "note": "1x RTX 4090 24GB on-demand product 4090.16c62g.os; 16 vCPU, 62 GB RAM, 60 GB container disk quota; public catalog and first-party price helper source-verified 2026-11-30; availability and invoice unverified"
+          "note": "1x RTX 4090 24GB on-demand product 4090.16c62g; 16 vCPU, 62 GB RAM, 60 GB container disk quota; public catalog and first-party price helper source-verified 2026-12-03; availability and invoice unverified"
         },
         "salad": {
           "hr": 0.16,
@@ -479,9 +479,9 @@
           "note": "1x RTX A6000 PCIe flavor; 28 CPU, 58 GB RAM, and local storage included; CANADA-1"
         },
         "verda": {
-          "hr": 0.9,
-          "raw": "$0.8970/hr",
-          "note": "1x RTX A6000 48 GB on-demand instance; 10 CPU and 60 GB RAM included; storage separate; public list rate source-verified 2026-11-30 with pricing-page/API agreement; live stock and invoice unverified"
+          "hr": 0.93,
+          "raw": "$0.9330/hr",
+          "note": "1x RTX A6000 48 GB on-demand instance; 10 CPU and 60 GB RAM included; storage separate; public on-demand list rate source-verified 2026-12-03 against pricing page and API; live stock and invoice unverified"
         },
         "vultr": {
           "hr": 1.71,
@@ -543,17 +543,17 @@
           "raw": "$1.89/hr"
         },
         "modal": {
-          "hr": 1.95,
-          "raw": "$0.000542/sec"
+          "hr": 1.99,
+          "raw": "$0.000553/sec"
         },
         "replicate": {
           "hr": 3.51,
           "raw": "$0.000975/sec"
         },
         "coreweave_inference": {
-          "hr": 2.25,
-          "raw": "$2.25/GPU/hr",
-          "note": "Inference platform customers only; public 8x L40S on-demand instance is $18.00/hr"
+          "hr": 3.3,
+          "raw": "$3.30/GPU/hr",
+          "note": "NVIDIA L40S; inference platform customers only (single-GPU inference rate). Separate public 8-GPU on-demand instance: $26.40/hr; account access and invoice unverified."
         },
         "nebius": {
           "hr": 1.55,
@@ -625,8 +625,8 @@
           "note": "Serverless Flex hourly list price; source-verified 2026-11-16; one-GPU compute equivalent, not an invoice or stock guarantee"
         },
         "modal": {
-          "hr": 3.03,
-          "raw": "$0.000842/sec"
+          "hr": 3.39,
+          "raw": "$0.000942/sec"
         },
         "fal": {
           "hr": 4.0,
@@ -634,9 +634,9 @@
           "raw": "$4.00/hr"
         },
         "coreweave_inference": {
-          "hr": 2.5,
-          "raw": "$2.50/GPU/hr",
-          "note": "RTX PRO 6000 Blackwell Server Edition; inference platform customers only; public 8x on-demand instance is $20.00/hr"
+          "hr": 5.42,
+          "raw": "$5.42/GPU/hr",
+          "note": "NVIDIA RTX PRO 6000 Blackwell Server Edition (High Memory); inference platform customers only (single-GPU inference rate). Separate public 8-GPU on-demand instance: $43.36/hr; account access and invoice unverified."
         },
         "nebius": {
           "hr": 1.8,
@@ -644,14 +644,14 @@
           "note": "RTX PRO 6000 Server Edition; unified 1gpu-24vcpu-218gb VM rate; us-central1"
         },
         "hyperstack": {
-          "hr": 1.85,
-          "raw": "$1.85/GPU/hr",
-          "note": "RTX PRO 6000 Server Edition; 1x flavor has 28 CPU, 225 GB RAM, and local storage included; CANADA-1"
+          "hr": 2.1,
+          "raw": "$2.10/GPU/hr",
+          "note": "RTX PRO 6000 Server Edition; 1x CANADA-1 flavor n3-RTX-PRO6000-SEx1 lists 28 CPU and 225 GB RAM; marketing maxima 31 pCPU/180 GB differ. Live stock unverified."
         },
         "verda": {
-          "hr": 2.86,
-          "raw": "$2.864/hr",
-          "note": "1x RTX PRO 6000 96 GB on-demand instance; 30 CPU and 90 GB RAM included; non-confidential-compute flavor; storage separate; public list rate source-verified 2026-11-30 with pricing-page/API agreement; live stock and invoice unverified"
+          "hr": 3.04,
+          "raw": "$3.041/hr",
+          "note": "1x RTX PRO 6000 96 GB on-demand instance; 30 CPU and 90 GB RAM included; non-confidential-compute flavor; storage separate; public on-demand list rate source-verified 2026-12-03 against pricing page and API; live stock and invoice unverified"
         },
         "massed": {
           "hr": 2.19,
@@ -681,8 +681,8 @@
       "vram": "40 GB",
       "prices": {
         "modal": {
-          "hr": 2.1,
-          "raw": "$0.000583/sec"
+          "hr": 2.19,
+          "raw": "$0.000608/sec"
         },
         "lambda_cloud": {
           "hr": 1.99,
@@ -690,9 +690,9 @@
           "note": "1x A100 PCIe or A100 SXM; 40 GB; public 1x list price effective 2026-11-16 00:00 UTC, source-verified 2026-11-16; plus applicable tax; live stock and account invoice unverified"
         },
         "verda": {
-          "hr": 1.73,
-          "raw": "$1.733/hr",
-          "note": "1x A100 40 GB SXM4 on-demand instance; 22 CPU and 120 GB RAM included; storage separate; public pricing-page/API rate source-verified 2026-11-19; live stock and invoice unverified"
+          "hr": 1.76,
+          "raw": "$1.759/hr",
+          "note": "1x A100 40 GB SXM4 on-demand instance; 22 CPU and 120 GB RAM included; storage separate; public on-demand list rate source-verified 2026-12-03 against pricing page and API; live stock and invoice unverified"
         },
         "paperspace": {
           "hr": 3.09,
@@ -727,8 +727,8 @@
           "note": "Serverless Flex hourly list price; source-verified 2026-11-16; one-GPU compute equivalent, not an invoice or stock guarantee"
         },
         "modal": {
-          "hr": 2.5,
-          "raw": "$0.000694/sec"
+          "hr": 2.69,
+          "raw": "$0.000747/sec"
         },
         "baseten": {
           "hr": 4.0,
@@ -739,19 +739,19 @@
           "raw": "$0.001400/sec"
         },
         "coreweave_inference": {
-          "hr": 2.7,
-          "raw": "$2.70/GPU/hr",
-          "note": "Inference platform customers only; public 8x A100 80 GB on-demand instance is $21.60/hr"
+          "hr": 4.24,
+          "raw": "$4.24/GPU/hr",
+          "note": "NVIDIA A100; inference platform customers only (single-GPU inference rate). Separate public 8-GPU on-demand instance: $33.92/hr; account access and invoice unverified."
         },
         "hyperstack": {
-          "hr": 1.35,
-          "raw": "$1.35/GPU/hr",
+          "hr": 1.4,
+          "raw": "$1.40/GPU/hr",
           "note": "1x A100 80 GB PCIe flavor; 28 CPU, 120 GB RAM, and local storage included; CANADA-1"
         },
         "verda": {
-          "hr": 2.41,
-          "raw": "$2.410/hr",
-          "note": "1x A100 80 GB SXM4 on-demand instance; 22 CPU and 120 GB RAM included; storage separate; public list rate source-verified 2026-11-30 with pricing-page/API agreement; live stock and invoice unverified"
+          "hr": 2.55,
+          "raw": "$2.545/hr",
+          "note": "1x A100 80 GB SXM4 on-demand instance; 22 CPU and 120 GB RAM included; storage separate; public on-demand list rate source-verified 2026-12-03 against pricing page and API; live stock and invoice unverified"
         },
         "vultr": {
           "hr": 2.4,
@@ -806,8 +806,8 @@
           "note": "Serverless Flex hourly list price; source-verified 2026-11-16; one-GPU compute equivalent, not an invoice or stock guarantee"
         },
         "modal": {
-          "hr": 3.95,
-          "raw": "$0.001097/sec"
+          "hr": 4.29,
+          "raw": "$0.001192/sec"
         },
         "fal": {
           "hr": 4.5,
@@ -828,9 +828,9 @@
           "note": "1x H100 PCIe; H100 SXM is $4.89/GPU/hr; public 1x list price effective 2026-11-16 00:00 UTC, source-verified 2026-11-16; plus applicable tax; live stock and account invoice unverified"
         },
         "coreweave_inference": {
-          "hr": 6.16,
-          "raw": "$6.16/GPU/hr",
-          "note": "Inference platform customers only; public 8x HGX H100 on-demand instance is $49.24/hr"
+          "hr": 8.07,
+          "raw": "$8.07/GPU/hr",
+          "note": "NVIDIA HGX H100; inference platform customers only (single-GPU inference rate). Separate public 8-GPU on-demand instance: $64.56/hr; account access and invoice unverified."
         },
         "nebius": {
           "hr": 4.5,
@@ -838,8 +838,8 @@
           "note": "H100 SXM/NVLink; unified 1gpu-16vcpu-200gb VM rate; eu-north1; effective 2026-10-01"
         },
         "hyperstack": {
-          "hr": 2.5,
-          "raw": "$2.50/GPU/hr",
+          "hr": 2.7,
+          "raw": "$2.70/GPU/hr",
           "note": "1x H100 80 GB PCIe flavor; 28 CPU, 180 GB RAM, and local storage included; CANADA-1"
         },
         "novita": {
@@ -848,9 +848,9 @@
           "note": "1x H100 SXM 80GB on-demand product H100-80GB.22c150g; 22 vCPU, 150 GB RAM, 60 GB container disk quota; public catalog and first-party price helper source-verified 2026-11-30; availability and invoice unverified"
         },
         "verda": {
-          "hr": 5.29,
-          "raw": "$5.293/hr",
-          "note": "1x H100 80 GB SXM5 on-demand instance; selected 30 CPU and 120 GB RAM configuration; another 32 CPU/170 GB RAM configuration has the same price; storage separate; public list rate source-verified 2026-11-30 with pricing-page/API agreement; live stock and invoice unverified"
+          "hr": 5.51,
+          "raw": "$5.508/hr",
+          "note": "1x H100 80 GB SXM5 on-demand instance; selected 30 CPU and 120 GB RAM configuration; another 32 CPU/170 GB RAM configuration has the same price; storage separate; public on-demand list rate source-verified 2026-12-03 against pricing page and API; live stock and invoice unverified"
         },
         "digitalocean_gpu": {
           "hr": 4.41,
@@ -917,8 +917,8 @@
           "note": "Serverless Flex hourly list price; source-verified 2026-11-02; one-GPU compute equivalent, not a full invoice or stock guarantee"
         },
         "modal": {
-          "hr": 4.54,
-          "raw": "$0.001261/sec"
+          "hr": 4.99,
+          "raw": "$0.001386/sec"
         },
         "fal": {
           "hr": 6.0,
@@ -926,9 +926,9 @@
           "raw": "$6.00/hr"
         },
         "coreweave_inference": {
-          "hr": 6.31,
-          "raw": "$6.31/GPU/hr",
-          "note": "Inference platform customers only; public 8x HGX H200 on-demand instance is $50.44/hr"
+          "hr": 8.14,
+          "raw": "$8.14/GPU/hr",
+          "note": "NVIDIA HGX H200; inference platform customers only (single-GPU inference rate). Separate public 8-GPU on-demand instance: $65.12/hr; account access and invoice unverified."
         },
         "nebius": {
           "hr": 5.4,
@@ -936,14 +936,14 @@
           "note": "H200 SXM/NVLink; unified 1gpu-16vcpu-200gb VM rate; public regions include eu-north1, eu-west1, and us-central1; effective 2026-10-01"
         },
         "hyperstack": {
-          "hr": 3.99,
-          "raw": "$3.99/GPU/hr; 8x flavor = $31.92/hr",
+          "hr": 5.0,
+          "raw": "$5.00/GPU/hr; 8x flavor = $40.00/hr",
           "note": "H200 SXM5 is cataloged only as an 8x flavor with 176 CPU, 1800 GB RAM, and local storage included; CANADA-1"
         },
         "verda": {
-          "hr": 6.77,
-          "raw": "$6.768/hr",
-          "note": "1x H200 141 GB SXM5 on-demand instance; 44 CPU and 170 GB RAM included; storage separate; public list rate source-verified 2026-11-30 with pricing-page/API agreement; live stock and invoice unverified"
+          "hr": 7.18,
+          "raw": "$7.184/hr",
+          "note": "1x H200 141 GB SXM5 on-demand instance; 44 CPU and 170 GB RAM included; storage separate; public on-demand list rate source-verified 2026-12-03 against pricing page and API; live stock and invoice unverified"
         },
         "digitalocean_gpu": {
           "hr": 4.47,
@@ -983,8 +983,8 @@
           "note": "Serverless Flex hourly list price; source-verified 2026-11-30; one-GPU compute equivalent, not a full invoice or stock guarantee"
         },
         "modal": {
-          "hr": 6.25,
-          "raw": "$0.001736/sec"
+          "hr": 7.49,
+          "raw": "$0.002081/sec"
         },
         "fal": {
           "hr": 7.99,
@@ -1001,9 +1001,9 @@
           "note": "1x B200 SXM6 instance; public 1x list price effective 2026-11-16 00:00 UTC, source-verified 2026-11-16; plus applicable tax; live stock and account invoice unverified"
         },
         "coreweave_inference": {
-          "hr": 8.6,
-          "raw": "$8.60/GPU/hr",
-          "note": "Inference platform customers only; public 8x HGX B200 on-demand instance is $68.80/hr"
+          "hr": 14.38,
+          "raw": "$14.38/GPU/hr",
+          "note": "NVIDIA HGX B200; inference platform customers only (single-GPU inference rate). Separate public 8-GPU on-demand instance: $115.04/hr; account access and invoice unverified."
         },
         "nebius": {
           "hr": 8.5,
@@ -1011,14 +1011,14 @@
           "note": "B200 SXM/NVLink; unified 1gpu-20vcpu-224gb VM rate; us-central1 or me-west1; effective 2026-10-01"
         },
         "hyperstack": {
-          "hr": 6.0,
-          "raw": "$6.00/GPU/hr; 8x flavor = $48.00/hr",
+          "hr": 7.0,
+          "raw": "$7.00/GPU/hr; 8x flavor = $56.00/hr",
           "note": "B200 SXM6 is cataloged only as an 8x flavor with 252 CPU, 2048 GB RAM, and local storage included; vendor specifies 192 GB VRAM; CANADA-1"
         },
         "verda": {
-          "hr": 9.6,
-          "raw": "$9.603/hr",
-          "note": "1x B200 180 GB SXM6 on-demand instance; 30 CPU and 170 GB RAM included; storage separate; public list rate source-verified 2026-11-30 with pricing-page/API agreement; live stock and invoice unverified"
+          "hr": 10.19,
+          "raw": "$10.19/hr",
+          "note": "1x B200 180 GB SXM6 on-demand instance; 30 CPU and 170 GB RAM included; storage separate; public on-demand list rate source-verified 2026-12-03 against pricing page and API; live stock and invoice unverified"
         },
         "koyeb": {
           "hr": 5.5,
@@ -1067,8 +1067,8 @@
           "note": "Serverless Flex hourly list price; source-verified 2026-11-30; one-GPU compute equivalent, not a full invoice or stock guarantee"
         },
         "modal": {
-          "hr": 7.1,
-          "raw": "$0.001972/sec"
+          "hr": 8.99,
+          "raw": "$0.002497/sec"
         },
         "fal": {
           "hr": 12.99,
@@ -1081,14 +1081,14 @@
           "note": "B300 SXM/NVLink; unified 1gpu-24vcpu-346gb VM rate; uk-south1, eu-west2, and us-north1; effective 2026-10-01"
         },
         "hyperstack": {
-          "hr": 7.4,
-          "raw": "$7.40/GPU/hr; 8x flavor = $59.20/hr",
+          "hr": 10.0,
+          "raw": "$10.00/GPU/hr; 8x flavor = $80.00/hr",
           "note": "B300 SXM6 is cataloged as an 8x flavor with 224 CPU, 1,920 GB RAM, 1,000 GB root disk, and 40,000 GB ephemeral disk included; vendor specifies 288 GB VRAM; CANADA-1"
         },
         "verda": {
-          "hr": 12.53,
-          "raw": "$12.53/hr",
-          "note": "1x B300 268 GB SXM6 on-demand instance; 30 CPU and 255 GB RAM included; vendor lists 268 GB VRAM; storage separate; public list rate source-verified 2026-11-30 with pricing-page/API agreement; live stock and invoice unverified"
+          "hr": 13.31,
+          "raw": "$13.31/hr",
+          "note": "1x B300 268 GB SXM6 on-demand instance; 30 CPU and 255 GB RAM included; vendor lists 268 GB VRAM; storage separate; public on-demand list rate source-verified 2026-12-03 against pricing page and API; live stock and invoice unverified"
         }
       }
     }
