@@ -1,8 +1,8 @@
 ---
-title: "Modal pricing 2026: GPU rates, Sandbox costs and stopping usage"
-description: "Modal GPU rates verified November 2026, Function versus Sandbox estimates, resource floors, termination checks and how to reconcile usage after cleanup."
+title: "Modal pricing 2026: GPU rates, CPU and memory, and Sandbox costs"
+description: "Check all 11 Modal GPU rates, price Functions and Sandboxes, and see how CPU bursts, memory and disk requests change a short L4 run’s budget."
 pubDate: 2026-07-25
-updatedDate: 2026-11-08
+updatedDate: 2026-12-03
 category: ai-hosting
 author: Alex Harmon
 draft: false
@@ -10,15 +10,15 @@ draft: false
 
 *Affiliate disclosure: HostFleet may earn a commission through labeled affiliate links. See our [methodology and affiliate policy](https://hostfleet.net/about/).*
 
-**Source-backed guide, not a benchmark.** Modal's public pricing and the documentation cited below were checked **November 8, 2026**. Cost examples are estimates with stated assumptions. HostFleet did not launch a paid workload, inspect an account invoice, measure shutdown latency, or test GPU availability for this refresh.
+**Source-backed guide, not a benchmark.** Modal’s public rate card and Function resource, scaling, cold-start and placement docs were checked **December 3, 2026**. Other operational references retain their November 8 check dates. Cost examples are estimates with stated assumptions. HostFleet did not launch a paid workload, inspect an account invoice, measure shutdown latency, or test GPU availability for this refresh.
 
-> **Verified:** November 8, 2026 · Public USD list rates · Compute estimates before credits, tax and account-specific discounts
+> **Pricing verified:** December 3, 2026 · Public USD list rates · Compute estimates before credits, tax and account-specific discounts
 
-# Modal pricing 2026: GPU rates, Sandbox costs and stopping usage
+# Modal pricing 2026: GPU rates, CPU and memory, and Sandbox costs
 
 Modal's price depends on more than the GPU. Choose the execution surface, count requested or consumed CPU and memory, add any region multiplier, and budget the complete resource lifetime.
 
-**The short answer:** an L4 costs **$0.000222 per GPU-second**, equivalent to **$0.7992/hour**, before other resources. At the [November 8 rate card](https://modal.com/pricing), one L4 plus one physical CPU core and 8 GiB for 100 allocated hours is about **$91.03 as a Function** or **$113.32 as a Sandbox**, with automatic placement. These are gross resource estimates, not invoices.
+**The short answer:** an L4 costs **$0.000206 per GPU-second**, equivalent to **$0.7416/hour**, before other resources. At the [December 3 rate card](https://modal.com/pricing), one L4 plus one physical CPU core and 8 GiB for 100 allocated hours is about **$85.27 as a Function** or **$107.56 as a Sandbox**, with automatic placement. These are gross resource estimates, not invoices.
 
 The trap for coding-agent teams is treating a Sandbox like a request-driven Function. A command can finish while the Sandbox remains available, and an open tunnel connection can prevent its idle timeout. A large resource request also remains a billing floor while the Sandbox is doing little work.
 
@@ -34,31 +34,33 @@ The trap for coding-agent teams is treating a Sandbox like a request-driven Func
 
 Use the [serverless GPU pricing matrix](https://hostfleet.net/serverless-gpu-pricing-matrix-2026/) to compare deployment shapes, not just nominal hourly rates.
 
-## Modal GPU prices: verified November 8
+## Modal GPU prices: verified December 3
 
-The table uses Modal's cells in HostFleet's `gpu-pricing.json`, rechecked against the [official pricing page](https://modal.com/pricing) on **November 8, 2026**. All 11 raw per-second rates are unchanged. Hourly and 30-day values use those exact source rates, not rounded headline hours.
+All 11 Modal GPU list rates changed since the guide’s November 8 check. **T4, L4 and A10 got cheaper; the other eight got more expensive.** The B200 rose **19.87%** and the B300 rose **26.62%** on the exact per-second basis. Reprice the GPU you use rather than assuming the whole card moved in one direction.
 
-| GPU | VRAM | Published rate | Hourly equivalent | 30-day allocated estimate |
-|---|---:|---:|---:|---:|
-| T4 | 16 GB | $0.000164/sec | $0.5904/hr | $425.09 |
-| L4 | 24 GB | $0.000222/sec | $0.7992/hr | $575.42 |
-| A10 | 24 GB | $0.000306/sec | $1.1016/hr | $793.15 |
-| L40S | 48 GB | $0.000542/sec | $1.9512/hr | $1,404.86 |
-| A100 | 40 GB | $0.000583/sec | $2.0988/hr | $1,511.14 |
-| A100 | 80 GB | $0.000694/sec | $2.4984/hr | $1,798.85 |
-| RTX PRO 6000 | 96 GB | $0.000842/sec | $3.0312/hr | $2,182.46 |
-| H100 | 80 GB | $0.001097/sec | $3.9492/hr | $2,843.42 |
-| H200 | 141 GB | $0.001261/sec | $4.5396/hr | $3,268.51 |
-| B200 | 180 GB | $0.001736/sec | $6.2496/hr | $4,499.71 |
-| B300 | 288 GB | $0.001972/sec | $7.0992/hr | $5,111.42 |
+The table uses Modal’s cells in the live HostFleet pricing dataset, cross-checked against the [official December 3 rate card](https://modal.com/pricing). Hourly equivalents, 30-day estimates and percentage changes use the raw rates, not rounded hourly display values. The H100 and H200 rows correspond to Modal’s SXM listings.
+
+| GPU | VRAM | USD per GPU-second | Hourly equivalent | 30-day allocated estimate | vs. Nov. 8 |
+|---|---:|---:|---:|---:|---:|
+| T4 | 16 GB | $0.000150 | $0.5400 | $388.80 | -8.54% |
+| L4 | 24 GB | $0.000206 | $0.7416 | $533.95 | -7.21% |
+| A10 | 24 GB | $0.000275 | $0.9900 | $712.80 | -10.13% |
+| L40S | 48 GB | $0.000553 | $1.9908 | $1,433.38 | +2.03% |
+| A100 40 GB | 40 GB | $0.000608 | $2.1888 | $1,575.94 | +4.29% |
+| A100 80 GB | 80 GB | $0.000747 | $2.6892 | $1,936.22 | +7.64% |
+| RTX PRO 6000 | 96 GB | $0.000942 | $3.3912 | $2,441.66 | +11.88% |
+| H100 SXM | 80 GB | $0.001192 | $4.2912 | $3,089.66 | +8.66% |
+| H200 SXM | 141 GB | $0.001386 | $4.9896 | $3,592.51 | +9.91% |
+| B200 | 180 GB | $0.002081 | $7.4916 | $5,393.95 | +19.87% |
+| B300 | 288 GB | $0.002497 | $8.9892 | $6,472.22 | +26.62% |
 
 **Assumptions:** one GPU allocated for the full duration; 3,600 seconds/hour and 720 hours/30-day month. CPU, memory, placement, storage, network, workspace charges, tax and credits are excluded. These are arithmetic equivalents, not minimum billing increments or availability guarantees.
 
-For the cross-provider dataset, use the [live GPU pricing table](https://hostfleet.net/gpu-pricing/). Its sitewide verification baseline remains September 24; this provider-only check does not redate other vendors. Catalog pricing does not prove stock, quota, compatibility, throughput or cold-start latency.
+For the cross-provider dataset, use the [live GPU pricing table](https://hostfleet.net/gpu-pricing/). Its sitewide verification baseline remains September 24; the December 3 badge here applies to the scoped Modal checks, not the whole dataset. Catalog pricing does not prove stock, quota, compatibility, throughput or cold-start latency.
 
 ## CPU and memory: Functions and Sandboxes have different rates
 
-[Modal pricing](https://modal.com/pricing), verified **November 8, 2026**, publishes:
+[Modal pricing](https://modal.com/pricing), verified **December 3, 2026**, publishes:
 
 | Resource | Function | Sandbox |
 |---|---:|---:|
@@ -68,33 +70,33 @@ For the cross-provider dataset, use the [live GPU pricing table](https://hostfle
 
 One physical core is equivalent to two vCPUs. Modal describes Sandbox CPU and memory as non-preemptible rates of approximately three times the base rate. **Use the published decimals**, rather than multiplying the rounded Function rate by three. Do not triple the GPU rate.
 
-The [resource guide](https://modal.com/docs/guide/resources.md) says CPU and memory are billed at the higher of request or actual use. Default requests are 0.125 physical cores and 128 MiB, equivalent to 0.125 GiB. A request is a floor, not a limit. Reducing it does not cap a program that bursts to consume more.
+The [resource guide](https://modal.com/docs/guide/resources.md), checked December 3, says CPU and memory are billed at the higher of request or actual use. Default requests are 0.125 physical cores and 128 MiB, equivalent to 0.125 GiB. A request is a floor, not a limit. Reducing it does not cap a program that bursts to consume more.
 
 For Functions, a large ephemeral-disk request can raise the memory billing floor at a 20:1 disk-to-memory ratio. For example, a 500-GiB request implies at least 25 GiB of memory request. The [Sandbox resource guide](https://modal.com/docs/guide/sandbox-resources.md) separately says Sandbox disk size cannot be increased; do not copy the Function's enlarged-disk configuration into a Sandbox sizing plan.
 
 ### One L4, one core, 8 GiB: what 100 hours actually means
 
-Using November 8 public rates and [placement rules](https://modal.com/docs/guide/region-selection.md):
+Using December 3 public rates and [placement rules](https://modal.com/docs/guide/region-selection.md):
 
 | Surface and placement | Hourly resource estimate | 100 allocated hours |
 |---|---:|---:|
-| Function, automatic | $0.9103 | $91.03 |
-| Function, broad region | $1.0468 | $104.68 |
-| Function, narrow region | $1.5930 | $159.30 |
-| Sandbox, automatic | $1.1332 | $113.32 |
-| Sandbox, broad region | $1.3032 | $130.32 |
-| Sandbox, narrow region | $1.9831 | $198.31 |
+| Function, automatic | $0.8527 | $85.27 |
+| Function, broad region | $0.9806 | $98.06 |
+| Function, narrow region | $1.4922 | $149.22 |
+| Sandbox, automatic | $1.0756 | $107.56 |
+| Sandbox, broad region | $1.2369 | $123.69 |
+| Sandbox, narrow region | $1.8823 | $188.23 |
 
 For the Function, the unrounded per-second calculation is:
 
 ```text
-$0.000222 + $0.0000131 + (8 × $0.00000222) = $0.00025286
+$0.000206 + $0.0000131 + (8 × $0.00000222) = $0.00023686
 ```
 
 For the Sandbox it is:
 
 ```text
-$0.000222 + $0.00003942 + (8 × $0.00000667) = $0.00031478
+$0.000206 + $0.00003942 + (8 × $0.00000667) = $0.00029878
 ```
 
 **Assumptions:** those exact resources are billable throughout, with no usage above the request; one GPU; no other billable objects, storage, transfer, plan fee, tax or credit. Actual CPU/memory bursting can raise the charge.
@@ -117,7 +119,7 @@ Apply a region multiplier if selected. For GPU Sandboxes, separately add allocat
 
 ### A ten-minute, two-phase estimate
 
-Assume one CPU-only Sandbox lives for exactly 600 billable seconds: 60 seconds using 4 physical cores and 8 GiB, then 540 seconds using no more than the default request of 0.125 core and 0.125 GiB. Assume automatic placement and no other charges. November 8 Sandbox rates produce:
+Assume one CPU-only Sandbox lives for exactly 600 billable seconds: 60 seconds using 4 physical cores and 8 GiB, then 540 seconds using no more than the default request of 0.125 core and 0.125 GiB. Assume automatic placement and no other charges. December 3 Sandbox CPU and memory rates (unchanged) produce:
 
 | Resource policy | 60-second work phase | 540-second quiet phase | Estimated CPU + memory total |
 |---|---:|---:|---:|
@@ -169,15 +171,34 @@ GPU Sandboxes are supported on the `gvisor` runtime according to the November 8 
 
 ## Functions still have a billable warm tail
 
-The [scaling](https://modal.com/docs/guide/scale.md) and [cold-start](https://modal.com/docs/guide/cold-start.md) guides, rechecked November 8, distinguish a warm floor (`min_containers`), an active buffer (`buffer_containers`) and the maximum idle scale-down window (`scaledown_window`). The default maximum idle window is 60 seconds, configurable from two seconds to 20 minutes; over-provisioned Functions can terminate containers earlier.
+The [scaling](https://modal.com/docs/guide/scale.md) and [cold-start](https://modal.com/docs/guide/cold-start.md) guides, rechecked December 3, distinguish a warm floor (`min_containers`), an active buffer (`buffer_containers`) and the maximum idle scale-down window (`scaledown_window`). The default maximum idle window is 60 seconds, configurable from two seconds to 20 minutes; over-provisioned Functions can terminate containers earlier.
 
-At November 8's L4 rate, a full 60-second allocated idle tail is **$0.01332 for the GPU alone**. A 20-minute tail is **$0.26640**. Neither is a guaranteed per-request surcharge: requests can reuse a container, and the actual tail can be shorter. CPU and memory remain separate.
+At December 3’s L4 rate, a full 60-second allocated idle tail is **$0.01236 for the GPU alone**. A 20-minute tail is **$0.24720**. Modal’s [pricing FAQ](https://modal.com/pricing) explicitly includes load, processing and the retained idle period in billable time. Neither is a guaranteed per-request surcharge: requests can reuse a container, and the actual tail can be shorter. CPU and memory remain separate.
 
-One L4 plus one core and 8 GiB held continuously for 720 hours instead estimates **$655.41 as an automatic-placement Function**, before credits and other charges. The [GPU cloud cost calculator](https://hostfleet.net/gpu-cloud-cost-calculator-2026/) helps separate useful work from retained allocation. Read [Modal for AI inference APIs and jobs](https://hostfleet.net/modal-for-ai-inference-apis-and-jobs/) for the deployment context.
+One L4 plus one core and 8 GiB held continuously for 720 hours instead estimates **$613.94 as an automatic-placement Function**, before credits and other charges. The [GPU cloud cost calculator](https://hostfleet.net/gpu-cloud-cost-calculator-2026/) helps separate useful work from retained allocation. Read [Modal for AI inference APIs and jobs](https://hostfleet.net/modal-for-ai-inference-apis-and-jobs/) for the deployment context.
+
+## Can a cheaper L4 keep a short Function run under $0.25?
+
+Not on its own. An L4 got **7.21% cheaper**, but CPU and RAM still bill at the higher of request or actual use. Modal’s [Function resource guide](https://modal.com/docs/guide/resources.md) documents a default CPU limit of request plus 16 physical cores, so a one-core request can allow up to 17 cores if available. A memory limit can kill a container that exceeds it; that does not make it an App-wide spending control.
+
+These estimates use the [December 3 Function rates](https://modal.com/pricing). Assume each container has one standard-rate L4, automatic placement and a one-core, one-GiB base request, with the same billable shape for 300 or 600 aggregate container-seconds. Each total includes a chosen **$0.10 allowance**, leaving **$0.15** of the **$0.25 planning target** for compute. The allowance is not a forecast or a bound on storage, egress or other charges. Credits, taxes and account adjustments are not modeled.
+
+| Assumed billable shape | 300 aggregate seconds | 600 aggregate seconds |
+|---|---:|---:|
+| 1 core / 1 GiB | $0.166396 | $0.232792 |
+| 17 cores / 1 GiB | $0.229276 | $0.358552 (over) |
+| 1 core / 64 GiB | $0.208354 | $0.316708 (over) |
+| 17 cores / 64 GiB | $0.271234 (over) | $0.442468 (over) |
+| 1 core / 25 GiB floor (500 GiB explicit disk request) | $0.182380 | $0.264760 (over) |
+| 1 core / 153.6 GiB floor (3 TiB explicit disk request) | $0.268028 (over) | $0.436055 (over) |
+
+The December 3 L4 cut saves **$0.0048 per 300 aggregate GPU-seconds** versus November 8. That brings the requested-shape example to **$0.166396** with the allowance, but the 17-core/64-GiB example still reaches **$0.271234**. None of the 12 scenarios crossed the target after repricing. The larger resource shapes are sensitivity checks, not observed usage or promises that Modal will schedule those combinations. The disk examples apply only to **explicit disk requests**: the default 512-GiB quota does not imply a 25.6-GiB memory bill.
+
+**How to use this:** budget each billable interval at the GPU rate plus the CPU and memory rates times their respective billed quantities, then sum across containers. With one GPU per container, two containers each billed for 300 seconds consume 600 GPU-seconds, even if they ran side by side. Include load, idle time and any replacement container that actually runs. Set CPU and memory limits that fit the workload, and separately constrain concurrency and lifetime. Modal’s `max_containers` limits the pool for a specific Function, not total attempts or cumulative billable seconds. Use the budget and reconciliation checks below rather than treating this calculation as an enforced cap.
 
 ## Plans and budgets: gross usage is not net spend
 
-[Modal's plan table](https://modal.com/pricing), checked **November 8, 2026**, lists Starter at **$0/month plus compute**, with **$30/month compute credits**, up to **100 containers** and **10 GPU concurrency**. Team lists **$250/month plus compute**, **$100/month compute credits**, **5,000 containers** and **50 GPU concurrency**. Enterprise is custom. These are infrastructure workspace terms, not model subscription prices.
+[Modal's plan table](https://modal.com/pricing), checked **December 3, 2026**, lists Starter at **$0/month plus compute**, with **$30/month compute credits**, up to **250 containers** and **10 GPU concurrency**. Team lists **$250/month plus compute**, **$100/month compute credits**, **10,000 containers** and **50 GPU concurrency**. Enterprise is custom. These are infrastructure workspace terms, not model subscription prices.
 
 Concurrency limits are not GPU stock or throughput guarantees. Included compute applies to Functions and Sandboxes; it is not a discount to the listed GPU rate. Estimate gross resources before subtracting applicable credits. See the [GPU free-credits guide](https://hostfleet.net/gpu-cloud-free-credits-2026/) for trial controls.
 
@@ -191,9 +212,9 @@ Owners and Managers can change these limits. Environment budgets cannot raise th
 
 ## Volumes: the free inclusion is now explicit
 
-The [November 8 pricing page](https://modal.com/pricing) lists **$0.09/GiB-month** and explicitly says in its FAQ: **“Volumes include up to 1 TiB free.”** This resolves the ambiguity in the older short rate-card footnote; 1 TiB is 1,024 GiB. Verify your Workspace's actual adjustments before assuming the remaining free allowance belongs to one deployment.
+The [December 3 pricing page](https://modal.com/pricing) lists **$0.09/GiB-month** and explicitly says in its FAQ: **“Volumes include up to 1 TiB free.”** This resolves the ambiguity in the older short rate-card footnote; 1 TiB is 1,024 GiB. Verify your Workspace's actual adjustments before assuming the remaining free allowance belongs to one deployment.
 
-For example, at November 8's rate, **1,500 GiB held for a full month** has a gross resource estimate of **$135**. Assuming the full 1,024-GiB inclusion is available and applies, the remainder is **476 × $0.09 = $42.84**. No other adjustments or taxes are included; sharing the allowance changes this estimate.
+For example, at December 3’s rate, **1,500 GiB held for a full month** has a gross resource estimate of **$135**. Assuming the full 1,024-GiB inclusion is available and applies, the remainder is **476 × $0.09 = $42.84**. No other adjustments or taxes are included; sharing the allowance changes this estimate.
 
 The [Volume documentation](https://modal.com/docs/guide/volumes.md) says usage is snapshotted daily and deleted data can remain billable for up to four days. A terminated Sandbox therefore does not prove the storage meter has cleared. Preserve required data and delete only disposable resources; reconcile storage adjustments separately from compute credits.
 
@@ -219,6 +240,6 @@ Before a production decision, profile one representative workload, retain the ex
 
 ## Source notes
 
-All linked Modal pricing and documentation sources were checked **November 8, 2026**. This refresh reuses the live guide's GPU dataset and resource examples, corrects the Volume inclusion explanation from the current FAQ, and adds Sandbox request/limit and lifecycle guidance. Claims are sourced; calculations are estimated. There are no measured performance, teardown, stock or invoice results. Other providers and the dataset-wide verification date were not refreshed.
+Modal’s pricing, resources, scaling, cold-start and region-selection pages were checked **December 3, 2026**. The Sandbox lifecycle, preemption, budget, volume lifecycle and billing references retain their **November 8, 2026** checks. The change column compares the two observed list-rate snapshots; it does not establish when the rates changed. All cost examples are arithmetic, not measured performance, availability, teardown or invoice results. This guide does not advance the global dataset verification date.
 
 *Fixed-capacity alternative after measuring your workload: [RunPod signup (affiliate)](https://hostfleet.net/go/runpod). This is a labeled affiliate link; all source citations above are direct, non-affiliate links.*
