@@ -39,11 +39,52 @@ Before choosing an H100, confirm that 80 GB is appropriate for the weights, quan
 | Lowest complete H100 headline in the retained Nov. 4 set | **Koyeb** | $2.50/hour includes one H100, 15 vCPU, 180 GB RAM, and 320 GB disk | Five-minute default idle period; public-preview and protocol restrictions |
 | Short configured worker tail | **RunPod Serverless Flex** | Console default 5 seconds; REST v2 default 10 seconds | Check scaler compatibility and stored settings; API idle/job counts do not prove the worker is unbilled |
 | Tunable idle retention | **Modal** | Maximum idle window is configurable from two seconds to 20 minutes ([cold-start guide](https://modal.com/docs/guide/cold-start)) | GPU, CPU, and memory can remain billable during retention |
-| Explicit managed zero-replica request policy | **Baseten** | Queue-or-reject behavior and a wake endpoint are documented | Fifteen-minute default scale-down delay and per-minute rounding |
+| Explicit managed zero-replica request policy | **Baseten** | Queue-or-reject behavior and a wake endpoint are documented | Fifteen-minute default scale-down delay; confirm rounding on normal termination |
 | Private managed deployment with a zero minimum | **Replicate** | Default minimum is zero | Idle shutdown is only described as “a few minutes” |
 | Retryable work that fits a consumer GPU | **Salad Lowest** | RTX 4090 $0.16/GPU-hour; RTX 5090 $0.25/GPU-hour, with included vCPU/RAM; checked Nov. 4 | Different hardware from H100; most interruptible tier; job cancellation and group stop acknowledgements do not prove zero workers |
 
 The recommendation depends on product shape, not just the smallest number. Koyeb had the lowest complete H100 bundle in the November 4 comparison; its rate was not rechecked today. Northflank's $2.74/GPU-hour is a component rate, not a complete deployment quote. Public captures conflict on H100 count options: one lists 1/2/4/8, while others show eight only. One- and eight-H100 scenarios therefore cost $2.74 and $21.92/hour GPU-only respectively; neither is confirmed account-orderable. Required CPU and memory are additional. Salad is much cheaper only because it is a different accelerator and interruption model. Cloud Run is also outside this H100 ranking: its current GPU choices are L4 and RTX PRO 6000 Blackwell, and this update does not claim a verified region-specific dollar rate for either.
+
+### Burst or warm? One H100, 1,000 successful short jobs
+
+**Estimated, not benchmarked (December 4, 2026):** For 20 hourly bursts of 50 successful image embeddings on the same Baseten H100, assuming each replica lifetime rounds up, **scale to zero costs $41.17 per 1,000 successes; one warm replica costs $130.10**. Choose zero on compute cost if the first request can wait for startup and provisioning; keep one replica warm if it must be ready.
+
+**Public rate and docs rechecked December 6, 2026:** [Baseten Dedicated Inference](https://docs.baseten.co/deployment/resources#instance-type-reference) lists the H100 (80 GiB) at **$0.10833 per replica-minute** (USD, $6.4998/hour). [Billing](https://docs.baseten.co/organization/billing#replica-lifecycle) covers model load and warm idle, not time at zero or scheduling and image pulls before startup; it explicitly rounds up partial minutes when a replica dies mid-request. [Standard autoscaling](https://docs.baseten.co/deployment/autoscaling) defaults to a 60-second traffic window and a 900-second scale-down delay. The **960-second billed tail below is an assumption**, not a guaranteed sum of those settings.
+
+**Calculator inputs (no prefill):** One identical H100, serving image and input; serial execution at **2 seconds per attempt**. Each burst has 50 successes plus **two failed first attempts**, each immediately retried once on the same replica. That’s 1,040 attempts for 1,000 distinct successes. Use **20 seconds of billed startup** per activation and **960 seconds of billed tail** after the last response, with min/max replicas **0/1** versus **1/1**. With **3,600 seconds between burst starts**, the window has 20 full slots (20 hours), including the final tail. The warm replica starts 20 seconds before the first arrival and is fully stopped at the end of the window.
+
+- **Scale to zero:** `20 × ceil((20 + (50 + 2) × 2 + 960) / 60) = 380 replica-minutes`.
+- **Warm:** `ceil((20 × 3,600 + 20) / 60) = 1,201 replica-minutes`. Multiply each total by $0.10833. At hourly spacing, cutting startup to 10 seconds, cutting the tail to 900 seconds, or removing both retries per burst each lowers scale-to-zero to **$39.00** on its own; warm stays at **$130.10**.
+
+**Break-even:** With the baseline inputs, warm is cheaper at **1,085–1,136 seconds** between bursts, costs the same at **1,137–1,139 seconds**, and scale-to-zero is cheaper at **1,140 seconds (19 minutes) or more**. At **1,084 seconds or less**, model replica reuse instead: the independent-burst estimate needs a gap longer than the 1,084-second billed lifetime. The crossover assumes rounding up each lifetime even on normal scale-down. Baseten’s cited rounding example is for a replica dying mid-request; if fractional minutes are pooled across bursts instead, warm is never strictly cheaper at valid baseline gaps.
+
+The estimate includes host CPU/RAM with the instance, but excludes image builds, separate storage/egress or extra services, orchestration, tax, credits/discounts, restarts, late termination and permanent failures. Unbilled queue/provisioning can still add latency. No GPU was rented or invoice measured. The affiliate disclosure above applies; the calculator link is not an affiliate link.
+
+<a id="gpu-matrix-burst-warm-cta" href="/gpu-cloud-cost-calculator-2026/#use-the-calculator-before-launch">Use these inputs with the GPU cost calculator</a>
+
+<script>
+(() => {
+  const link = document.getElementById("gpu-matrix-burst-warm-cta");
+  if (!link) return;
+  const report = () => {
+    if (typeof window.gtag !== "function") return;
+    const params = {
+      link_id: "matrix_gpu_calculator",
+      page: location.pathname,
+      destination: link.pathname,
+    };
+    if (location.hash === "#hos6-synthetic") {
+      params.debug_mode = true;
+      params.test_traffic = 1;
+    }
+    window.gtag("event", "gpu_matrix_calculator_click", params);
+  };
+  link.addEventListener("click", report);
+  link.addEventListener("auxclick", (event) => {
+    if (event.button === 1) report();
+  });
+})();
+</script>
 
 ## Eight selected H100 price inputs
 
@@ -58,7 +99,7 @@ Per-second prices are multiplied by 3,600 and per-minute prices by 60. The hourl
 | **RunPod Serverless H100 PRO** | $5.89/hr | **$5.89/hr** | Flex worker price, not an exact-card VM reservation | [RunPod pricing](https://www.runpod.io/pricing), Nov. 20, 2026 |
 | **Replicate private Deployment** | $0.001525/sec | **$5.49/hr** | Online managed Deployment instance, including setup and idle time | [Replicate pricing](https://replicate.com/pricing), Nov. 4, 2026 |
 | **CoreWeave Inference** | $6.16/GPU-hr | **$6.16/GPU-hr** | Single-GPU inference-platform rate; account access applies | [CoreWeave pricing](https://www.coreweave.com/pricing), Nov. 4, 2026 |
-| **Baseten Dedicated Inference** | $0.10833/min | **$6.4998/hr** | Managed workload time; partial minutes round up | [Baseten pricing](https://www.baseten.co/pricing/), Nov. 4, 2026 |
+| **Baseten Dedicated Inference** | $0.10833/min | **$6.4998/hr** | Managed workload time; normal scale-down rounding unconfirmed | [Baseten pricing](https://www.baseten.co/pricing/), Nov. 4, 2026; unchanged Dec. 6 |
 
 The range is **$2.50 to $6.4998 per H100 hour equivalent**, using seven November 4 inputs and the November 20 RunPod override; it is not a freshly checked market-wide range. Northflank's normalized per-GPU number does not establish an orderable one-GPU container or an eight-GPU minimum. Host resources, management layer, access model, scaling policy, and included storage differ. The [H100 rental price guide](https://hostfleet.net/h100-rental-price-per-hour-2026/) is the broader comparison for VMs, Pods, hardware variants, and more providers.
 
@@ -296,7 +337,7 @@ The feature is in public preview. Open connections prevent idleness, HTTP/2 cann
 
 Baseten's [autoscaling docs](https://docs.baseten.co/deployment/autoscaling/overview), checked September 1, default to `min_replica: 0`, `max_replica: 1`, a 60-second traffic window, a 900-second scale-down delay, and at most 50% removal per step.
 
-For one H100 replica, `$0.10833 × 15 = $1.62495`, rounded to **$1.6250**. Baseten's [billing docs](https://docs.baseten.co/organization/billing), checked September 1, say image pull before workload start is free, while model loading, engine initialization, serving, and warm idle time are metered by the minute with partial minutes rounded up. The [Baseten pricing guide](https://hostfleet.net/baseten-pricing-guide-2026/) shows how staged multi-replica scale-down expands the tail.
+For one H100 replica, `$0.10833 × 15 = $1.62495`, rounded to **$1.6250**. Baseten’s [replica lifecycle docs](https://docs.baseten.co/organization/billing#replica-lifecycle), rechecked December 6, say image pulls before workload start are unbilled and model load, serving, and warm idle are metered. Autoscaling termination is billed up to termination. The docs explicitly round up partial minutes in the mid-request replica-death example; they do not specify how partial minutes are rounded on normal scale-down. The [Baseten pricing guide](https://hostfleet.net/baseten-pricing-guide-2026/) shows how staged multi-replica scale-down expands the tail.
 
 ### Replicate: zero minimum does not reveal the cooldown
 
@@ -360,7 +401,7 @@ Cloud Run GPU lifecycle claims were checked against official Google documentatio
 - [Cloud Run GPU best practices](https://docs.cloud.google.com/run/docs/configuring/services/gpu-best-practices) and [monitoring](https://docs.cloud.google.com/run/docs/monitoring) — concurrency/autoscaling and observable lifecycle metrics; checked Oct. 4
 - [Cloud Run pricing](https://cloud.google.com/run/pricing) — official price lookup, with no rate extracted or quoted in this update; checked Oct. 4
 
-The full November 4, 2026 price pass covered all eight H100 inputs, Northflank’s GPU/CPU/memory prices and Salad’s two Lowest rates. This refresh replaces only the RunPod H100 PRO Flex input using a **November 20, 2026** capture of its official pricing page. The page’s Flex H100 PRO card states **$5.89/hour**; this is a public source extraction, not an authenticated quote or rendered-console observation. All other price checks retain November 4 dates. Northflank's H100 count rows conflict across November 3 captures; November 4 shows eight only, which does not resolve a universal minimum or prove account orderability. Baseten's H100 per-minute input is present in the pricing page's embedded Dedicated Inference table (the non-JavaScript shell does not render that table). Lifecycle contracts retain the dates beside each source; fetching a URL again is not a new account test, invoice observation or verification of every historical contract. No GPU was provisioned.
+The full November 4, 2026 price pass covered all eight H100 inputs, Northflank’s GPU/CPU/memory prices and Salad’s two Lowest rates. This refresh replaces only the RunPod H100 PRO Flex input using a **November 20, 2026** capture of its official pricing page. The page’s Flex H100 PRO card states **$5.89/hour**; this is a public source extraction, not an authenticated quote or rendered-console observation. The other comparison inputs retain their November 4 observation dates; Baseten’s rate was separately confirmed unchanged on December 6. Northflank's H100 count rows conflict across November 3 captures; November 4 shows eight only, which does not resolve a universal minimum or prove account orderability. Baseten's H100 per-minute input is present in the pricing page's embedded Dedicated Inference table (the non-JavaScript shell does not render that table). Lifecycle contracts retain the dates beside each source; fetching a URL again is not a new account test, invoice observation or verification of every historical contract. No GPU was provisioned.
 
 - [Koyeb pricing](https://www.koyeb.com/pricing) — H100 rate and included resources; checked Nov. 4
 - [Koyeb scale-to-zero](https://www.koyeb.com/docs/run-and-scale/scale-to-zero) — GPU eligibility, preview status, idle conditions, wake path, and protocol boundary; checked Aug. 28
@@ -383,7 +424,7 @@ The full November 4, 2026 price pass covered all eight H100 inputs, Northflank�
 - [Replicate billing](https://replicate.com/docs/topics/billing) and [Deployment configuration](https://replicate.com/docs/topics/deployments/create-a-deployment) — online billing, setup, idle, and configurable minimum; checked Sept. 4
 - [CoreWeave pricing](https://www.coreweave.com/pricing) — H100 inference rate and access boundary; checked Nov. 4
 - [Baseten pricing](https://www.baseten.co/pricing/) — H100 per-minute rate; checked Nov. 4
-- [Baseten autoscaling](https://docs.baseten.co/deployment/autoscaling/overview), [request lifecycle](https://docs.baseten.co/deployment/autoscaling/request-lifecycle), [scaling operations](https://docs.baseten.co/deployment/manage/scaling), and [billing](https://docs.baseten.co/organization/billing) — defaults, zero-replica behavior, the wake endpoint, metered phases, and rounding; scaling operations rechecked Sept. 28
+- [Baseten autoscaling](https://docs.baseten.co/deployment/autoscaling/overview), [request lifecycle](https://docs.baseten.co/deployment/autoscaling/request-lifecycle), [scaling operations](https://docs.baseten.co/deployment/manage/scaling), and [billing](https://docs.baseten.co/organization/billing#replica-lifecycle) — defaults, zero-replica behavior, the wake endpoint, and metered phases; billing rounding is explicit in the mid-request replica-death example. Scaling operations rechecked Sept. 28; billing rechecked Dec. 6.
 - [Salad pricing](https://salad.com/pricing/) and [Container Engine billing](https://docs.salad.com/container-engine/explanation/billing-pricing/billing.md) — RTX 4090/5090 Lowest rates rechecked Nov. 4; included vCPU/RAM, priority distinctions and per-second running meter retain Oct. 23 checks
 - [Salad deployment lifecycle](https://docs.salad.com/container-engine/explanation/container-groups/deployment-lifecycle.md) and [autoscaling settings](https://docs.salad.com/container-engine/reference/autoscaling/settings.md) — running-to-ready initialization, group versus worker status, propagation and desired scaling configuration; checked Oct. 23
 - [Salad Job Queues](https://docs.salad.com/container-engine/explanation/job-processing/job-queues.md) and [Using Queues](https://docs.salad.com/container-engine/how-to-guides/job-processing/using-queues.md) — four attempts, response-size limit, cancelled work, deletion/detachment and stale-worker behavior; checked Oct. 23
