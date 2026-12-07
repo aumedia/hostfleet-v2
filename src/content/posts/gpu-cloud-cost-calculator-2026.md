@@ -1,16 +1,17 @@
 ---
-title: "GPU cloud cost calculator: what idle GPUs and retained storage cost"
-description: "Estimate GPU cloud costs across runtime and retained storage. Compare Hyperstack Stop and Hibernate bills, storage and IP charges, and restore limits."
+title: "GPU cloud cost calculator: retries, idle time and retained storage"
+description: "Estimate cloud GPU costs from billable time, not useful runtime. Model Cloud Run L4 job retries, warm replicas, and disk charges after shutdown."
 pubDate: "2026-08-09"
-updatedDate: "2026-12-04"
+updatedDate: "2026-12-07"
 category: "ai-hosting"
 author: "Alex Harmon"
 draft: false
 ---
 *Affiliate disclosure: HostFleet may earn a commission through the labeled signup links on this page. That does not change our analysis. See our [methodology and affiliate policy](https://hostfleet.net/about/).*
 
-**Source-backed prices and billing rules; calculated costs are estimates, not measured invoices.** This December 4, 2026 refresh updates the Hyperstack A100 rate and shows what you pay when you stop or hibernate a GPU VM. Stop keeps the GPU allocated and billable. Hibernate releases it but leaves a storage bill and can leave an IP and volume bill. Restoring also depends on the same VM flavor being available again. Other providers retain their own check dates. No GPU was rented, account capacity checked, restoration attempted or invoice measured.
+**Source-backed prices and billing rules; calculated costs are estimates, not measured invoices.** This December 7, 2026 refresh shows how to budget a Cloud Run L4 batch job: apply the one-minute floor to each started instance, then sum the attempts. It retains the December 4 Hyperstack Stop-versus-Hibernate comparison and each provider's own check dates. No GPU was rented, account capacity checked, restoration attempted or invoice measured.
 
+> **Cloud Run L4 Jobs component rates, minimum billing, retries and cancellation checked:** December 7, 2026; Iowa / Default USD<br>
 > **Hyperstack on-demand prices, flavors and billing/hibernation checks:** December 4, 2026<br>
 > **Cloud Run full-GPU service component rates, shapes, lifecycle and cost controls checked:** November 29, 2026; displayed Iowa / Default USD table<br>
 > **DigitalOcean RTX 4000 Ada/H100 on-demand rates and GPU billing conflict checked:** November 21, 2026<br>
@@ -37,7 +38,7 @@ Then calculate credits, discounts and taxes separately. Use the provider's nativ
 
 The Nebius worked example shows why the **GPU component is not the VM price**. Nebius lists its L40S GPU component at **$1.35/GPU-hour**, but required CPU and RAM bring its smallest Intel preset to **$1.5484/VM-hour**, before storage. Its smallest AMD preset is a different shape at **$1.8172/VM-hour**. These November 27 inputs are explained and sourced below; neither is a performance-equivalent replacement for an 80 GB A100.
 
-The last A100 input refresh found two increases between November 11 and November 18. **RunPod Secure A100 PCIe was $2.09/hour at that check**, up from $1.79; **Verda’s A100 80 GB headline VM rate is $2.410/hour**, up from $2.316. At 720 billable hours, those differences add **$216.00** and **$67.68**, respectively. Verda’s API separately lists **$2.386/hour** for FIN-01, FIN-02 and FIN-03, so a headline input is not a regional quote. Sources and date: [RunPod pricing](https://www.runpod.io/pricing), [Verda pricing](https://verda.com/pricing), and [Verda instance types](https://api.verda.com/v1/instance-types), November 18, 2026. These are differences between saved observations, not vendor-announced effective dates.
+The November 18 A100 input check found two increases between November 11 and November 18. **RunPod Secure A100 PCIe was $2.09/hour at that check**, up from $1.79; **Verda’s A100 80 GB headline VM rate was $2.410/hour**, up from $2.316. At 720 billable hours, those differences add **$216.00** and **$67.68**, respectively. Verda’s API separately lists **$2.386/hour** for FIN-01, FIN-02 and FIN-03, so a headline input is not a regional quote. Sources and date: [RunPod pricing](https://www.runpod.io/pricing), [Verda pricing](https://verda.com/pricing), and [Verda instance types](https://api.verda.com/v1/instance-types), November 18, 2026. These are differences between saved observations, not vendor-announced effective dates.
 
 Hyperstack’s December 4 A100 PCIe rate is **$1.40/hour**, up from this calculator’s November 11 observation of $1.35/hour. That adds **$36.00** over 720 billable hours. The other five A100 inputs remain historical November 11 observations. Vultr’s exact plan then listed `ewr`; that was catalog visibility, not proof of live stock. Paperspace adds a different issue: an auto-shutdown setting is not a verified spending cap.
 
@@ -145,6 +146,43 @@ Google's [budget-alert guide](https://docs.cloud.google.com/billing/docs/how-to/
 A cap still does not certify an exact maximum invoice: enforcement is not instantaneous and overages remain billable. The next monthly period automatically lifts enforced caps and resets the spend amount. Manually lifting a cap does not re-arm it in that period unless its amount is increased. The [Cloud Run billing guide](https://docs.cloud.google.com/run/docs/configuring/billing-settings) describes resource pausing on enforcement, but VPC connector VMs are separately billed Compute Engine resources outside the Cloud Run cap. Do not assume the cap covers the whole deployment or ends an in-flight GPU request at a second-exact threshold.
 
 **Practical use:** the modeled 1,500-second zonal RTX configuration costs **$1.633695 in compute** at the November 29 inputs. Being below a **$2 planning target** does not prove an all-in test fits that target. Obtain the exact account quote, effective configuration and cap scope; inventory ancillary charges and allow for startup, extra allocation and delayed cleanup. Preserve exact service/revision identities, lifecycle observations and attributable billing exports. If the exposure remains unknown, keep the result an estimate rather than claiming a bounded experiment. No Cloud Run deployment, readiness test, cap-enforcement test, cleanup timing or invoice was measured here.
+
+## Cloud Run GPU Jobs: price every started attempt
+
+**Regular Cloud Run Jobs, Iowa (`us-central1`), checked December 7, 2026.** A batch job has a different cost multiplier from a request-driven service: **task attempts**, not warm replicas. Google bills the lifetime of each started Job instance, with a **one-minute minimum per started instance**. A failed task can therefore still cost money, and a retry that starts another instance can incur another minimum. This section does not price Delayed Jobs, worker pools, fractional GPUs, or service idle tails.
+
+Google's [GPU Jobs configuration](https://docs.cloud.google.com/run/docs/configuring/jobs/gpu) requires at least **4 vCPU and 16 GiB of instance memory** for a full L4. GPU Jobs require non-zonal redundancy: failover is best-effort where capacity is available, not capacity reserved for the job. Iowa appears in the region list, but the list does not establish available quota or stock for your project.
+
+| Regular Jobs component | Iowa default public USD rate | Quantity in this configuration |
+|---|---:|---:|
+| CPU | $0.000018 per vCPU-second | 4 vCPU |
+| Instance memory | $0.000002 per GiB-second | 16 GiB |
+| NVIDIA L4, non-zonal | $0.0001867 per GPU-second | 1 GPU |
+| **Complete compute rate** | **$0.0002907 per billed instance-second ($1.046520/hour)** | **One started instance** |
+
+**Source:** [Google's Cloud Run pricing](https://cloud.google.com/run/pricing), regular **Jobs**, Iowa, **Default (USD)**, December 7, 2026. The L4 line on its own is only **$0.672120/hour**. HostFleet's live pricing JSON does not currently list Cloud Run Jobs, so this is a separately sourced calculator input, not a dataset-wide recheck.
+
+### A ten-minute task limit does not buy ten minutes of GPU time
+
+Google's [task timeout reference](https://docs.cloud.google.com/run/docs/configuring/task-timeout) gives a default of **ten minutes per attempt**, not per execution. Its [retry policy](https://docs.cloud.google.com/run/docs/configuring/max-retries) defaults to **three retries per failed task**: up to four attempts including the original. [Task count](https://docs.cloud.google.com/sdk/gcloud/reference/run/jobs/create) controls how many tasks the execution runs, while [parallelism](https://docs.cloud.google.com/run/docs/configuring/parallelism) controls how many can run at once **within that execution**. Parallelism of one does not prevent a second execution from being launched separately.
+
+    estimated compute = $0.0002907 × Σ max(60, started instance lifetime in seconds)
+
+| Hypothetical execution | Started instances × assumed lifetime | Aggregate billed seconds | Compute estimate |
+|---|---:|---:|---:|
+| One quick failed attempt, no retry | 1 × 10 s | 60 | $0.017442 |
+| Original quick failure plus three started retries | 4 × 10 s | 240 | $0.069768 |
+| One longer attempt, no retry | 1 × 600 s | 600 | $0.174420 |
+| Original longer failure plus three started retries | 4 × 600 s | 2,400 | $0.697680 |
+| Three single-attempt tasks, serial or parallel | 3 × 600 s | 1,800 | $0.523260 |
+
+**Calculated, not measured.** Each modeled attempt starts one instance, and the assumed integer lifetime includes startup and shutdown; **600 seconds is a lifetime input, not a claim that a 600-second task timeout yields exactly 600 billed seconds**. In the last row, changing parallelism from one to three changes overlap, not the estimate, **if** every instance still lives for 600 seconds. Real contention, retries and startup/shutdown can change those lifetimes. Compute uses the December 7 list inputs before discounts, credits, free allowances and tax; registry, network, logs and storage are excluded. At those inputs, one longer attempt is below a **$0.25 planning target**, but four longer attempts are above it in compute alone. Neither row sets an invoice ceiling.
+
+### Before a paid smoke test, check launch and cancellation separately
+
+- **Limit what you start.** For a one-task pilot, read back the actual region, exact image, available non-zonal GPU quota, task count of one, parallelism of one and zero retries. An attempt timeout of 120 seconds is a starting control, not a budget: one instance lasting 120 or 180 seconds would model at **$0.034884** or **$0.052326** in compute, respectively. Disable duplicate triggers for the pilot and check execution history before retrying an ambiguous launch.
+- **Verify that it stopped.** [Cancel the exact execution](https://docs.cloud.google.com/run/docs/execute/jobs) rather than deleting it if you need its history. Google documents the `run.executions.cancel` permission and says canceling does not reverse usage already incurred. The [REST cancel response](https://docs.cloud.google.com/run/docs/reference/rest/v2/projects.locations.jobs.executions/cancel) is an Operation; check both the operation result and the execution's terminal state. Neither alone is a second-exact billing receipt.
+- **Reconcile afterward.** Record execution and task-attempt identities, then compare the attempt history and billable-instance metrics with attributable gross billing-export lines; track credits separately. If the export cannot distinguish a retry or the one-minute floor, leave that behavior unmeasured. HostFleet did not launch, cancel or inspect an invoice for this job.
 
 ## Nebius L40S: calculate the complete preset, not just the GPU
 
@@ -490,9 +528,11 @@ For this mixed-date selected A100 set (Hyperstack December 4; RunPod/Verda Novem
 
 - **Still deciding whether an A100 is the right allocated shape?** Use the [A100 rental price guide](https://hostfleet.net/a100-rental-price-per-hour-2026/) to compare the wider 80 GB market, resource bundles and provider-specific billing traps before treating this calculator input as a recommendation.
 - **Building a request-driven endpoint that should return to zero?** Check the [serverless GPU pricing matrix](https://hostfleet.net/serverless-gpu-pricing-matrix-2026/) for warm-minimum, idle-tail and billing-boundary differences. A VM or Pod hourly estimate is not a serverless endpoint cost model.
-- **Choosing RunPod after the calculator?** Read the [RunPod pricing guide](https://hostfleet.net/runpod-pricing-guide-2026/) to select Pods versus Serverless and account for worker-state and retained-storage charges alongside the current A100 input.
+- **Choosing RunPod after the calculator?** Read the [RunPod pricing guide](https://hostfleet.net/runpod-pricing-guide-2026/) to select Pods versus Serverless and account for worker-state and retained-storage charges alongside the dated A100 input.
 
 ## Source notes
+
+**Cloud Run Jobs targeted check, December 7, 2026:** rechecked the regular Jobs table for Iowa, its GPU shape and the linked task, retry, parallelism and cancellation contracts against live Google sources. Decimal calculations agree with HostFleet’s December 6 L4 Jobs evidence. The separately dated November 29 Services scenarios are not Jobs pricing evidence. No execution, capacity check, cancellation timing or settlement was measured.
 
 **Hyperstack targeted check, December 4, 2026:** rechecked eight tracked on-demand list rates against the official price card and HostFleet’s local and live pricing JSON, plus the flavor catalog, state billing, hibernation, account billing, Pricebook and VM deletion references linked above. The A100 figure is newer than the calculator’s November 11 observation, not a vendor-announced effective date. These are public rates and derived scenarios, not an account quote or evidence of live stock, measured cleanup time, successful restore or actual charges.
 
