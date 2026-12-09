@@ -1,8 +1,8 @@
 ---
 title: "RunPod pricing 2026: Pods, Flex and startup budgets"
-description: "Compare RunPod Pod and Flex rates, then budget initialization, replacement attempts and idle tails without mistaking worker timeouts for spend caps."
+description: "Compare 55 verified RunPod prices and see how a cheaper B300 Secure Pod changes the Flex break-even, without confusing billed worker time with request runtime."
 pubDate: "2026-07-24"
-updatedDate: "2026-12-01"
+updatedDate: "2026-12-09"
 category: "ai-hosting"
 author: Alex Harmon
 draft: false
@@ -10,12 +10,12 @@ draft: false
 
 *Affiliate disclosure: HostFleet may earn a commission through labeled signup links on this page. That does not change the analysis. Read our [methodology and affiliate policy](https://hostfleet.net/about/).*
 
-**Source-backed pricing guide; calculated costs are estimates, not measured bills.** The complete 42-price Pod and 13-tier Flex card was checked **November 30, 2026**. On **December 1, 2026**, we rechecked 11 selected Secure Pod and 11 selected Flex inputs, all unchanged, plus Serverless pricing, worker lifecycle, endpoint settings and the REST v2 creation reference. Other Pod, storage, account and billing-history documentation retains its **November 19** check. We did not rent a GPU, obtain an authenticated quote, confirm capacity, inspect an invoice or benchmark performance.
+**Source-backed pricing guide; costs are estimates, not measured bills.** We checked all 42 Pod prices and 13 Serverless Flex rates on **December 9, 2026**. The B300 Secure Pod lists at **$9.29 per GPU-hour**, down from **$10.49** at our November 30 check. B300 Flex remains **$13.99 per one-GPU worker-hour**. We did not rent a GPU, verify capacity, inspect an invoice or benchmark performance.
 
-**New budget finding:** an initialization timeout limits one worker attempt, not the endpoint's total spend. At December 1's public B300 Flex rate, two assumed fully billed 420-second attempts alone estimate **$3.264333** of compute. The attempt count and billed duration are hypothetical, not observed retries.
+**At 40 billed worker-minutes, the cheaper option flips.** Flex costs **$9.33** in compute, less than the old **$10.49** for one Secure Pod hour but slightly more than the current **$9.29**. Count worker time, not just request runtime.
 
-> **Rates verified:** November 30, 2026 — all 42 Community/Secure Pod prices and 13 Serverless Flex tiers<br>
-> **Scoped update:** December 1, 2026 — 22 selected rates unchanged; Serverless lifecycle/settings and initialization replacement contract rechecked<br>
+> **Rates verified:** December 9, 2026 — 42 Pod prices and 13 Flex tiers<br>
+> **Serverless documentation:** December 9, 2026 — worker lifecycle, startup, endpoint settings and v2 billing schema<br>
 > **Other documentation:** November 19, 2026; source conflicts and retired API-reference paths are noted below<br>
 > **Assumptions:** public USD list prices before tax; one GPU; 720 allocated hours for compute comparisons; 730 hours only for illustrative storage-month conversion<br>
 > **Dataset scope:** this article's checks do not advance the dataset-wide September 24 verification date.
@@ -24,9 +24,7 @@ draft: false
 
 **RunPod pricing depends on what stays allocated, not just how long a request takes.** Pods charge for their allocated infrastructure. Serverless Flex charges while workers run, including model loading and idle waiting. Persistent storage can bill after compute stops.
 
-The November 30 check finds **two higher Secure Pod prices and two higher Flex prices** than our November 19 guide: B200 and B300. All 21 Community prices, the other 19 Secure prices and the other 11 Flex tiers are unchanged. These are differences between saved observations, not vendor-announced effective dates.
-
-For B200, both surfaces rise but the Flex price rises proportionally more, slightly lowering the compute-only crossover. B300 moves slightly the other way. The earlier A100, H100 and L4 changes remain relevant history, not new November 30 movements.
+Only the B300 Secure price changed versus the November 30 card: it fell **11.44%**. The B300 Community price still lists at **$6.94/hour** in a separate supply pool. A Secure Pod price cut does not lower what Flex charges for billed startup, replacement attempts or idle time. These dates mark observations, not vendor-announced effective dates.
 
 ## Which product fits your workload?
 
@@ -42,7 +40,7 @@ Community and Secure are different supply surfaces, not performance-equivalent o
 
 ## Every public Pod price: Community versus Secure
 
-**Verified November 30, 2026, from the [official pricing card](https://www.runpod.io/pricing).** Explicit Community/Secure HTML attributes agree numerically with the embedded structured offers for all 21 products. The visible default is Secure. Prices are on-demand list inputs, not account quotes or capacity guarantees.
+**Verified December 8, 2026, from the [official pricing card](https://www.runpod.io/pricing).** Explicit Community/Secure HTML attributes agree numerically with the embedded structured offers for all 21 products. The visible default is Secure. Prices are on-demand list inputs, not account quotes or capacity guarantees.
 
 | GPU product | Community/hr | Secure/hr | Secure premium/hr | Premium over 720 hours | Premium vs Community |
 |---|---:|---:|---:|---:|---:|
@@ -66,7 +64,7 @@ Community and Secure are different supply surfaces, not performance-equivalent o
 | H100 SXM | $2.69 | $4.39 | $1.70 | $1,224.00 | 63.2% |
 | H200 | $3.59 | $5.29 | $1.70 | $1,224.00 | 47.4% |
 | B200 | $5.98 | $8.99 | $3.01 | $2,167.20 | 50.3% |
-| B300 | $6.94 | $10.49 | $3.55 | $2,556.00 | 51.2% |
+| B300 | $6.94 | $9.29 | $2.35 | $1,692.00 | 33.9% |
 
 **Estimate assumptions:** one GPU allocated for all 720 hours, excluding tax, storage, credits, discounts and other charges. Percentage premium divides the rate difference by Community price. Equal GPU names do not establish equal resources, stock or throughput.
 
@@ -88,7 +86,7 @@ For A100 PCIe, Secure compute is **$2.09 × 720 = $1,504.80**, compared with **$
 | RTX A6000 | $0.59 | $0.69 | 16.95% | $72.00 |
 | RTX Pro 6000 | $2.49 | $2.69 | 8.03% | $144.00 |
 
-At the November 19 check, the other 12 Secure prices and all Community prices matched the November 2 baseline. B200 and B300 subsequently differ at our November 30 observation, as shown below. Compare exact variants and other providers in the [A100 rental guide](https://hostfleet.net/a100-rental-price-per-hour-2026/) and [H100 rental guide](https://hostfleet.net/h100-rental-price-per-hour-2026/); those pages retain their own verification dates.
+At the November 19 check, the other 12 Secure prices and all Community prices matched the November 2 baseline. B200 and B300 later differed at our November 30 check, as shown below. Compare exact variants and other providers in the [A100 rental guide](https://hostfleet.net/a100-rental-price-per-hour-2026/) and [H100 rental guide](https://hostfleet.net/h100-rental-price-per-hour-2026/); those pages retain their own verification dates.
 
 ### B200 and B300: the November 30 budget correction
 
@@ -101,13 +99,25 @@ At the November 19 check, the other 12 Secure prices and all Community prices ma
 | Serverless Flex / B300 | $11.99 | $13.99 | 16.68% | $200.00 |
 | Serverless Flex / B200 | $10.79 | $12.19 | 12.97% | $140.00 |
 
-At 100 aggregate billed hours, B200 now estimates **$899 on Secure Pods** or **$1,219 on Flex**; B300 estimates **$1,049** or **$1,399**, respectively. These use the November 30 card and exclude storage, tax, credits, discounts and every other charge. Twelve aggregate billed minutes instead give B200 **$1.798 / $2.438** and B300 **$2.098 / $2.798**, Pod/Flex respectively. Those are arithmetic sensitivities, not proof a job can start, finish and release resources inside twelve minutes.
+On the historical November 30 card, at 100 aggregate billed hours, B200 estimated **$899 on Secure Pods** or **$1,219 on Flex**; B300 was estimated at **$1,049 on Secure Pods** or **$1,399 on Flex**. These use the November 30 card and exclude storage, tax, credits, discounts and every other charge. Twelve aggregate billed minutes instead gave B200 **$1.798 / $2.438** and B300 **$2.098 / $2.798**, Pod/Flex respectively. Those are arithmetic sensitivities, not proof a job can start, finish and release resources inside twelve minutes.
+
+### B300 today: model the hours you actually allocate
+
+**Compute-only estimates using the December 9 public card.** Compare one Secure Pod held for an hour with B300 Flex time summed across one-GPU workers. The crossover is **$9.29 ÷ $13.99 × 60 = 39.84 billable worker-minutes**, down from **44.99 minutes** at the November 30 Pod rate.
+
+| Aggregate Flex worker time | Flex compute | One Secure Pod for one hour |
+|---|---:|---:|
+| 35 minutes | $8.16 | $9.29 |
+| 40 minutes | $9.33 | $9.29 |
+| 45 minutes | $10.49 | $9.29 |
+
+For example, 38 aggregate worker-minutes of useful work plus two billable minutes of model loading or idle time lands in the 40-minute case. Two one-GPU workers running for 20 minutes each also add up to 40 worker-minutes. If you can release the Pod sooner, use its shorter allocation in the formula; this is not a one-hour minimum. The comparison excludes storage, transfer, taxes, credits and any retries outside the illustrated worker time. It does not assume equal throughput. A four-cent margin is a reason to check storage costs, runtime and your account quote, not enough to pick a platform on its own.
 
 ## Every public Serverless Flex tier
 
-**Rates and memory labels verified November 30, 2026**, on the [official pricing page](https://www.runpod.io/pricing). These are Flex prices, not Active-worker discounts. PRO badges are shown as Pro in the labels below; pooled tiers are not exact-card reservations.
+**Rates and memory labels verified December 8, 2026**, on the [official pricing page](https://www.runpod.io/pricing). These are Flex prices, not Active-worker discounts. PRO badges are shown as Pro in the labels below; pooled tiers are not exact-card reservations.
 
-| Flex tier | Memory label | November 19/hr | November 30/hr | Observed change |
+| Flex tier | Memory label | November 19/hr | December 8/hr | Observed change |
 |---|---:|---:|---:|---:|
 | A4000, A4500, RTX 4000, RTX 2000 | 16 GB | $0.58 | $0.58 | Unchanged |
 | L4, A5000, 3090, MIG 24GB | 24 GB | $0.75 | $0.75 | Unchanged |
@@ -125,7 +135,7 @@ At 100 aggregate billed hours, B200 now estimates **$899 on Secure Pods** or **$
 
 Only B200 and B300 are higher than the November 19 observation; all 13 memory labels match. Historical columns are our saved observations, not announced tariff dates.
 
-The [Serverless pricing guide](https://docs.runpod.io/serverless/pricing.md), checked November 19, describes billing from worker start until full stop, rounded up to the nearest second. Dividing an hourly card price by 3,600 is arithmetic, not an independently quoted per-second tariff.
+The [Serverless pricing guide](https://docs.runpod.io/serverless/pricing.md), checked December 9, describes billing from worker start until full stop, rounded up to the nearest second. Dividing an hourly card price by 3,600 is arithmetic, not an independently quoted per-second tariff.
 
 A pooled L4/A5000/3090/MIG tier does not promise an L4 for every request. The [endpoint guide](https://docs.runpod.io/serverless/endpoints/endpoint-configurations.md), checked November 19, allows three GPU priorities and describes distribution across priorities with five or more workers. Record the actual GPU before comparing performance.
 
@@ -139,7 +149,7 @@ How many **aggregate Flex worker-hours** cost the same as one Secure Pod held fo
     Flex break-even worker-hours = Pod compute ÷ Flex rate
     Share of 720 hours = Secure Pod rate ÷ Flex rate
 
-**All price inputs: official rate card, verified November 30, 2026.**
+**All price inputs: official rate card, verified December 8, 2026.**
 
 | Capacity point | Secure Pod/hr | Flex/hr | Pod for 720 hours | Flex compute-only break-even |
 |---|---:|---:|---:|---:|
@@ -153,40 +163,40 @@ How many **aggregate Flex worker-hours** cost the same as one Secure Pod held fo
 | H100 PCIe / relevant Flex tier | $2.89 | $5.89 | $2,080.80 | 353.3 hours (49.1%) |
 | H200 / relevant Flex tier | $5.29 | $6.99 | $3,808.80 | 544.9 hours (75.7%) |
 | B200 / relevant Flex tier | $8.99 | $12.19 | $6,472.80 | 531.0 hours (73.7%) |
-| B300 / relevant Flex tier | $10.49 | $13.99 | $7,552.80 | 539.9 hours (75.0%) |
+| B300 / relevant Flex tier | $9.29 | $13.99 | $6,688.80 | 478.1 hours (66.4%) |
 
 **Assumptions:** one GPU per worker; no storage, tax, credits, discounts or additional charges; no performance equivalence between a pooled Flex tier and a Pod. Ten workers running for one elapsed hour consume ten worker-hours. Active workers need a separate quote.
 
 In the earlier November 2–19 comparison, the A100 PCIe crossover rose from **473.8 to 503.3 aggregate worker-hours** because the Secure Pod increased proportionally more than Flex. In that earlier comparison, H100 PCIe moved the other way: its Pod stays at $2.89/hour while Flex rises to $5.89/hour, lowering crossover from **386.0 to 353.3 hours**. Neither result proves which option finishes your workload faster.
 
-Using the November 30 card, B200 moves from **533.2 to 531.0 aggregate Flex worker-hours**, while B300 moves from **539.8 to 539.9 hours**. Small crossover changes do not mean small budget changes: the 720-hour Secure allocation rises by **$720 for B200** and **$1,080 for B300**. These are compute-only comparisons, not throughput equivalence.
+Compared with November 30, the B300 crossover drops from **539.9 to 478.1 aggregate Flex worker-hours** for a 720-hour Secure Pod. That Pod now estimates **$6,688.80** in compute, **$864.00 less** than the old input. B200 still crosses at **531.0 hours**.
 
 For L4-class capacity, 100 billable Flex worker-hours cost **$75.00**, versus **$496.80** for the Secure L4 Pod held for 720 hours. Release the Pod after the same 100 allocated hours and compute would instead be **$69.00**. The apparent saving depends on avoiding unnecessary allocation, not just using “serverless.”
 
 Use the [GPU cloud cost calculator](https://hostfleet.net/gpu-cloud-cost-calculator-2026/) to model startup, useful work, waiting, retries, teardown and retained resources. Respect its own input dates; a newly checked rate on this page does not reverify other pages.
 
-## Startup billing: the first-party pages still disagree
+## Startup billing: running time versus host preparation
 
-The [Serverless pricing guide](https://docs.runpod.io/serverless/pricing.md) and [worker lifecycle guide](https://docs.runpod.io/serverless/workers/overview.md), checked **December 1, 2026**, describe compute billing while a worker is running:
+The [Serverless pricing guide](https://docs.runpod.io/serverless/pricing.md) and [worker lifecycle guide](https://docs.runpod.io/serverless/workers/overview.md), checked **December 9, 2026**, describe compute billing while a worker is running:
 
 | Worker phase or console state | Documented lifecycle treatment | Practical meaning |
 |---|---|---|
 | Initializing | Scaled down; not billed | Normal host image pulls and cached model downloads precede container startup |
-| Cold start within Running | Billed | Container starts and handler loads its model |
+| Cold start within Running | Billed | Container starts and the handler loads its model, including any in-worker model download |
 | Processing within Running | Billed | Worker executes requests |
 | Waiting within Running | Billed | Worker waits during the idle timeout |
 | Idle | Scaled down; not billed | Different from a Running worker waiting for another job |
 | Active worker with no job | Keeps running and billing | An empty queue does not stop warm capacity charges |
 
-**This table is a documented lifecycle model, not a measured meter boundary.** The worker guide also says image pulls can bill when a worker starts before the image is present on its host.
+**This table describes the documented lifecycle, not a measured billing cutoff.** Host-side image pulls and model-cache downloads normally happen before Running and are not billed. The worker guide documents an exception: if the worker starts before the image is present on the host, the pull happens during cold start and is billed.
 
-Meanwhile, the [endpoint settings guide](https://docs.runpod.io/serverless/endpoints/endpoint-configurations.md), checked **December 1**, says workers are billed while initializing and explicitly includes pulling the image and downloading the model in the initialization interval. It does not reconcile that interval with the lifecycle guide's unbilled console **Initializing** state.
+The [endpoint settings guide](https://docs.runpod.io/serverless/endpoints/endpoint-configurations.md), checked **December 9, 2026**, defines its initialization timeout from **Running** to **ready**. Model downloads performed by the worker during cold start count toward that timeout, and the settings guide points to the pricing breakdown for billing. The December 1 wording was broader; do not use it to classify current host-side preparation as billable.
 
-Do not label all image downloads free, all downloads billed, or an API `INITIALIZING` status equivalent to the console state. Until worker telemetry and attributable billing resolve the phase mapping, include uncertain startup in a conservative planning scenario. That assumption is not proof of what RunPod will charge.
+Do not infer a billing phase from an API `INITIALIZING` label alone. Without per-worker phase timestamps, budget conservatively for uncertain startup seconds. That is a planning assumption, not an observed invoice boundary.
 
 ### Use the pricing card, not the configuration examples, for tariffs
 
-The [endpoint-settings GPU examples](https://docs.runpod.io/serverless/endpoints/endpoint-configurations.md), checked **December 1, 2026**, still conflict with the [public pricing card](https://www.runpod.io/pricing), checked the same day for these selected tiers:
+The [endpoint-settings GPU examples](https://docs.runpod.io/serverless/endpoints/endpoint-configurations.md) and the [public pricing card](https://www.runpod.io/pricing), both checked **December 9, 2026**, disagree on these rates:
 
 | Flex capacity point | Settings example per second | Arithmetic hourly equivalent | Public Flex card per hour |
 |---|---:|---:|---:|
@@ -199,7 +209,7 @@ These are incompatible current tariff anchors, not discounts we have validated. 
 
 ## Initialization timeout limits one attempt, not total spend
 
-The [endpoint settings guide](https://docs.runpod.io/serverless/endpoints/endpoint-configurations.md) and [REST v2 creation reference](https://docs.runpod.io/api-reference-v2/serverless/create-a-serverless-endpoint.md), checked **December 1, 2026**, document:
+The [endpoint settings guide](https://docs.runpod.io/serverless/endpoints/endpoint-configurations.md) and [REST v2 creation reference](https://docs.runpod.io/api-reference-v2/serverless/create-a-serverless-endpoint.md), checked **December 9, 2026**, document:
 
 | Initialization control | Documented behavior | Budget implication |
 |---|---|---|
@@ -239,7 +249,7 @@ The [endpoint-settings guide](https://docs.runpod.io/serverless/endpoints/endpoi
 
 The console also lists zero Active workers, three maximum workers and one GPU per worker. Do not treat a console default as the configuration of an API-created endpoint: inspect the actual returned settings. The guide says REST v2 requires `type` and `scaling`, and has no endpoint-level job TTL field.
 
-A waiting worker remains Running and billed. At the **November 30 public Flex inputs**, with the December 1 timeout documentation, isolated tails cost:
+A waiting worker remains Running and billed. At the **December 9 public Flex inputs**, with the December 9 timeout documentation, isolated tails cost:
 
 | Flex tier | One five-second tail | 1,440 five-second tails | 1,440 ten-second tails |
 |---|---:|---:|---:|
@@ -292,16 +302,16 @@ For **100 GB** retained for a full nominal month, the cited rates imply **$10 ru
 
 These are capacity-rate estimates excluding compute, tax, credits and other charges, not measured bills or storage-performance comparisons. A 730-hour divisor is an exposed planning assumption, not a newly verified provider proration rule. Back up critical data externally: RunPod's [Pods pricing guidance](https://docs.runpod.io/pods/pricing.md), checked November 19, says it is not designed for long-term cloud storage.
 
-For Serverless, the separate [pricing guide](https://docs.runpod.io/serverless/pricing.md), checked November 19, describes container disk at **approximately $0.10/GB-month in five-minute intervals**, plus independently persistent network volumes. Zero running compute is not proof of a zero endpoint/storage bill.
+For Serverless, the separate [pricing guide](https://docs.runpod.io/serverless/pricing.md), checked December 9, describes container disk at **approximately $0.10/GB-month in five-minute intervals**, plus independently persistent network volumes. Zero running compute is not proof of a zero endpoint/storage bill.
 
 ## Reconcile cost using the current billing contract
 
-The [v2 Serverless billing reference](https://docs.runpod.io/api-reference-v2/billing/get-serverless-billing-history.md), checked **November 19, 2026**, documents `GET https://api.runpod.io/v2/billing/serverless`. Filter by `serverlessId` and use explicit UTC `startTime`/`endTime` with `bucketSize=hour` for an isolated endpoint audit.
+The [v2 Serverless billing reference](https://docs.runpod.io/api-reference-v2/billing/get-serverless-billing-history.md), checked **December 9, 2026**, documents `GET https://api.runpod.io/v2/billing/serverless`. Filter by `serverlessId` and use explicit UTC `startTime`/`endTime` with `bucketSize=hour` for an isolated endpoint audit.
 
 1. **Capture identity and the quote.** Save endpoint ID, actual GPU, GPU count, Active/max workers, idle timeout, FlashBoot, storage and all attempts.
 2. **Collect every intersecting bucket.** The API rounds the start down and end up to bucket boundaries. Read the resolved window in `metadata.query`; records use half-open `[startTime, endTime)` ranges. Do not mix explicit dates with `lastN`, which can include an unfinished current bucket.
 3. **Reconcile categories and totals.** Preserve GPU, CPU, disk and total amounts, original precision, endpoint IDs, record counts and metadata totals. `feeAmount` is deprecated and always zero; platform charges are included in GPU/CPU amounts, not another fee to add.
-4. **Keep billed-time claims separate.** This schema documents money, not `timeBilledMs`. Dollars divided by a matching effective rate give derived rate-equivalent seconds, not independently observed worker lifetime. Request `delayTime + executionTime` does not prove total billed lifetime or isolate model loading from waiting.
+4. **Read time and disk size separately.** The current schema requires `timeBilledMs`: aggregate billed worker time in milliseconds for the endpoint and bucket. Divide by 60,000 for aggregate worker-minutes; overlapping workers add time. It also requires `diskSpaceBilledGb`: the largest billed worker disk size in GB for that endpoint and bucket, not summed disk usage or GB-hours. Neither field identifies individual workers or splits time into startup, execution and waiting. Request `delayTime + executionTime` cannot supply that breakdown either.
 5. **Verify cleanup and finality independently.** Confirm the intended endpoint and its workers are gone and inspect persistent storage. A canceled job or empty queue does not establish teardown. Repeated unchanged cost records alone do not prove invoice-final settlement; the reference does not promise a settlement delay.
 
 Our older v1 endpoint-billing and endpoint-deletion documentation paths now resolve to a general API overview rather than the old operation contracts. A successful page fetch is not evidence that their former billed-time fields or HTTP 204 delete contract remain current. This refresh therefore does not present those old schemas as today's documented interface. Use the current API reference and account-visible controls for cleanup; we did not execute a deletion or query account billing.
@@ -322,7 +332,7 @@ Dormancy is separate from the configured worker idle timeout. The [endpoint guid
 
 **Pods fit sustained allocation when the exact configuration suits your job. Flex fits real gaps between running workers. Active workers buy warm capacity with a continuing bill.** None is a benchmark winner by name alone.
 
-The November 30 card raises B200 and B300 on both Secure Pods and Flex against our November 19 observation; the other 51 checked prices are unchanged. The illustrated compute-only crossovers now span **348.2 to 662.4 aggregate Flex worker-hours** against a Secure Pod held for 720 hours. Higher prices do not move every crossover in the same direction.
+At December 9 list prices, the B300 Secure price cut lowers the one-hour crossover to **39.84 aggregate Flex worker-minutes**. Below that, Flex has the lower compute estimate in this scenario; above it, the one-hour Secure Pod does. Recalculate with your actual quote and total billable resource time.
 
 Before buying, save the available configuration and account quote. Count startup, execution, waiting and every replacement worker, then check retained storage. A per-worker readiness deadline is not a cumulative spend cap. After one isolated workload, reconcile billing categories and verify cleanup. A headline hourly price, a completed request and a small prepaid balance each answer a different question.
 
@@ -334,14 +344,14 @@ Before buying, save the available configuration and account quote. Count startup
 
 ## Sources and verification notes
 
-The complete pricing card was checked **November 30, 2026**. The **December 1** scoped check covered 11 selected Secure Pod and 11 selected Flex rates, all unchanged, not every Community or Flex row. Serverless pricing, worker lifecycle, endpoint settings and the REST v2 creation reference were also retrieved December 1. Pod/storage/account and billing-history sources retain their **November 19** check; historical statements explicitly dated November 19 are not presented as newly verified.
+The complete pricing card was rechecked **December 9, 2026** and matched the December 8 capture, including the B300 Secure table, embedded offer and FAQ. Only B300 Secure changed from the November 30 baseline. Serverless startup, endpoint settings and the v2 Serverless billing schema were rechecked December 9. Pod, network-volume, account billing and storage references retain their November 19 checks.
 
 Source coverage:
 
-- [Public pricing card](https://www.runpod.io/pricing): all 42 Pod prices, the matching HTML attributes and structured offers, and all 13 Flex rates and memory labels. Saved November 19 and November 2 cards supply historical comparisons; page metadata is not an individual tariff effective date.
+- [Public pricing card](https://www.runpod.io/pricing): all 42 Pod prices, the matching HTML attributes and structured offers, and all 13 Flex rates and memory labels. Saved November 30, November 19 and November 2 cards supply historical comparisons; page metadata is not an individual tariff effective date.
 - [Pods pricing](https://docs.runpod.io/pods/pricing.md), [Pod management](https://docs.runpod.io/pods/manage-pods.md) and [storage types](https://docs.runpod.io/pods/storage/types.md): compute/storage granularity, stop versus termination, persistence and restart capacity risk. Storage examples cover ordinary local and standard network volumes, not every storage product.
-- [Serverless pricing](https://docs.runpod.io/serverless/pricing.md), [worker lifecycle](https://docs.runpod.io/serverless/workers/overview.md), [endpoint settings](https://docs.runpod.io/serverless/endpoints/endpoint-configurations.md) and [REST v2 creation](https://docs.runpod.io/api-reference-v2/serverless/create-a-serverless-endpoint.md), checked December 1: billed lifetime, rounding, initialization precedence and replacement, update semantics, channel defaults and unresolved image-pull/tariff conflicts.
-- [Account billing](https://docs.runpod.io/accounts-billing/billing.md), [v2 Serverless billing](https://docs.runpod.io/api-reference-v2/billing/get-serverless-billing-history.md), [Pod billing](https://docs.runpod.io/api-reference-v2/billing/get-pod-billing-history.md) and [network-volume billing](https://docs.runpod.io/api-reference-v2/billing/get-network-volume-billing-history.md): prepaid behavior and resource-scoped cost records.
+- [Serverless pricing](https://docs.runpod.io/serverless/pricing.md), [worker lifecycle](https://docs.runpod.io/serverless/workers/overview.md), [endpoint settings](https://docs.runpod.io/serverless/endpoints/endpoint-configurations.md) and [REST v2 creation](https://docs.runpod.io/api-reference-v2/serverless/create-a-serverless-endpoint.md), checked December 9: billed worker lifetime, host-side preparation versus in-worker downloads, image-pull exception, initialization timeout and precedence, replacement, update semantics and channel defaults. Configuration tariff examples still differ from the live card.
+- [v2 Serverless billing](https://docs.runpod.io/api-reference-v2/billing/get-serverless-billing-history.md), checked December 9: bucketed costs, aggregate worker milliseconds and maximum billed disk size; no per-phase telemetry or settlement guarantee. [Account billing](https://docs.runpod.io/accounts-billing/billing.md), [Pod billing](https://docs.runpod.io/api-reference-v2/billing/get-pod-billing-history.md) and [network-volume billing](https://docs.runpod.io/api-reference-v2/billing/get-network-volume-billing-history.md) cover prepaid behavior and separate resource costs.
 
 Historical November 2 and November 19 rates come from HostFleet's earlier guide, preserved in the research evidence. HostFleet's `gpu-pricing.json` supplies the selected-product baseline, not the complete card or a universal fresh verification date. Its dataset-wide date remains September 24. Every total, premium, crossover and tail cost above is arithmetic under stated assumptions; no availability, throughput, invoice settlement or exact bill cutoff is implied.
 
