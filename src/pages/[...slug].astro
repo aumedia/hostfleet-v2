@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import Layout from "../layouts/Layout.astro";
+import GpuTrialSelector from "../components/GpuTrialSelector.astro";
 
 export async function getStaticPaths() {
   const posts = (await getCollection("posts")).filter((p) => !p.data.draft);
@@ -91,7 +92,7 @@ const articleSchema = {
         <p>Claims should be labeled as sourced, measured, or estimated. Source links go directly to the evidence.</p>
         <a href="/about/">Methodology →</a>
       </aside>
-      <div class="article-body"><Content /></div>
+      <div class="article-body">{post.id === "gpu-cloud-free-credits-2026" && <GpuTrialSelector />}<Content /></div>
     </div>
   </article>
   <section class="related-section page-shell">

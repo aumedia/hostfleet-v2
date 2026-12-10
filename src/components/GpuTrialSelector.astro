@@ -1,0 +1,49 @@
+---
+---
+<section class="trial-choice" aria-labelledby="trial-choice-title">
+  <h2 id="trial-choice-title">Choose a trial by GPU access and billing risk</h2>
+  <p>GPU access means a documented route, not a promise of capacity or quota. Provider terms checked December 10, 2026; no account or invoice was tested.</p>
+  <div id="trial-controls" hidden>
+    <label for="gpu-needed">Do you need a GPU now?</label>
+    <select id="gpu-needed"><option value="">Choose one</option><option value="yes">Yes</option><option value="no">No</option></select>
+    <label for="billable-ok">Do you accept a billable account or upgrade?</label>
+    <select id="billable-ok"><option value="">Choose one</option><option value="yes">Yes</option><option value="no">No</option></select>
+    <label for="zero-needed">Do you require documented protection from usage charges?</label>
+    <select id="zero-needed"><option value="">Choose one</option><option value="yes">Yes</option><option value="no">No</option></select>
+    <p id="trial-status" role="status" aria-live="polite">Choose an answer for each question to see your result.</p>
+  </div>
+  <div id="trial-results">
+    <div data-result="TRIAL"><h3>No GPU needed now: Google Cloud Free Trial</h3><p>Stay on the non-billable <a href="https://docs.cloud.google.com/free/docs/free-cloud-features#during-free-trial">Google Cloud Free Trial</a> without upgrading. GPU VMs are not available in the trial. A willingness to pay does not change this choice.</p></div>
+    <div data-result="BILL"><h3>GPU needed; billing accepted: billable options</h3><p><a href="https://modal.com/pricing">Modal Starter</a> provides a monthly credit and <a href="https://modal.com/docs/guide/gpu">a direct GPU route</a> requiring a payment method; <a href="https://modal.com/docs/guide/billing">charges can apply</a>. Check the <a href="https://modal.com/docs/guide/budgets">workspace budget and spend limit</a>; neither a credit nor a gross budget proves a zero bill. <a href="https://docs.cloud.google.com/free/docs/free-cloud-features#during-free-trial">Google Cloud</a> GPU VMs require a manual Paid upgrade, and uncovered usage can be charged. Neither route guarantees allocation.</p></div>
+    <div data-result="NONE"><h3>No verified offer</h3><p>No offer among these five has a documented GPU route that meets the selected billing boundary. A requirement for protection from charges takes precedence even if billing is acceptable. <a href="https://docs.cloud.google.com/free/docs/free-cloud-features#during-free-trial">Google Cloud</a> blocks GPU VMs before upgrade; Modal is <a href="https://modal.com/docs/guide/billing">billable</a> and its <a href="https://modal.com/docs/guide/budgets">budget controls</a> do not establish a zero bill. Trial GPU eligibility is unverified for <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-free-tier-usage.html">AWS</a>, <a href="https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0044p">Azure</a> and <a href="https://www.oracle.com/cloud/free/faq.html">Oracle</a>.</p></div>
+  </div>
+</section>
+<script is:inline>
+  (() => {
+    const controls = document.getElementById('trial-controls');
+    const selects = ['gpu-needed', 'billable-ok', 'zero-needed'].map(id => document.getElementById(id));
+    const panels = [...document.querySelectorAll('#trial-results [data-result]')];
+    const status = document.getElementById('trial-status');
+    if (!controls || selects.some(x => !x) || !status || panels.length !== 3) return;
+    function update() {
+      const [g, a, z] = selects.map(x => x.value);
+      const result = g && a && z ? (g === 'no' ? 'TRIAL' : a === 'yes' && z === 'no' ? 'BILL' : 'NONE') : '';
+      panels.forEach(panel => { panel.hidden = panel.dataset.result !== result; });
+      status.textContent = result ? `Result: ${result === 'TRIAL' ? 'Google Cloud Free Trial, without GPU' : result === 'BILL' ? 'Billable GPU options' : 'No verified offer'}. Details follow.` : 'Choose an answer for each question to see your result.';
+    }
+    selects.forEach(select => select.addEventListener('change', update));
+    update();
+    controls.hidden = false;
+  })();
+</script>
+<style>
+  .trial-choice { margin: 0 0 2rem; padding: 1.25rem; border: 1px solid #cbd6c3; border-radius: 14px; background: #f4f8ef; }
+  .trial-choice h2 { margin: 0 0 .75rem; color: #162036; font-size: 1.5rem; line-height: 1.2; }
+  .trial-choice h3 { margin: 1rem 0 .35rem; color: #162036; font-size: 1.08rem; line-height: 1.3; }
+  .trial-choice p { margin: .55rem 0; line-height: 1.6; }
+  .trial-choice a { color: #075b7d; text-decoration: underline; text-underline-offset: 3px; }
+  .trial-choice label { display: block; margin-top: .9rem; font-weight: 700; }
+  .trial-choice select { display: block; width: 100%; max-width: 24rem; min-height: 44px; margin-top: .25rem; padding: .5rem; color: #162036; background: white; border: 1px solid #718276; border-radius: 6px; font: inherit; }
+  .trial-choice :focus-visible { outline: 3px solid #075b7d; outline-offset: 3px; }
+  [hidden] { display: none !important; }
+</style>
