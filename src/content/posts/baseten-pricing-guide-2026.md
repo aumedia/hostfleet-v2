@@ -1,23 +1,26 @@
 ---
-title: "Baseten pricing 2026: GPU rates, warm costs and stopping spend"
-description: "Baseten GPU rates checked November 2026, warm-replica estimates, billing API checks, and how deactivation differs from scale-to-zero and deletion."
+title: "Baseten pricing 2026: GPU rates, replica minutes and stopping spend"
+description: "Six Baseten GPU rates verified December 2026, plus warm-replica costs, partial-minute billing scenarios, and how to check deployment usage before scaling up."
 pubDate: 2026-07-26
-updatedDate: 2026-11-07
-category: ai-hosting
+updatedDate: "2026-12-11"
+category: "ai-hosting"
 author: Alex Harmon
 draft: false
 ---
-**Source-backed pricing guide; estimates are labeled.** Baseten's six tracked GPU rates, exact instance shapes, billing, autoscaling, request behavior, and deployment lifecycle documentation were checked on **November 7, 2026**. Rates are corroborated by the official instance reference: the public pricing page returned HTTP 200 but only a JavaScript shell, so we could not independently read its rate card. HostFleet has not run a paid Baseten experiment, authenticated to its billing API, or benchmarked throughput, availability, startup, or teardown. The commands below are documented procedures, not account-tested results. See the [HostFleet methodology](https://hostfleet.net/about/).
+**Source-backed pricing guide; estimates are labeled.** HostFleet rechecked Baseten's six tracked GPU rates on **December 11, 2026**, and synchronous request behavior on **December 10, 2026**. The public Dedicated Inference pricing table confirms five rates; Baseten's [instance type reference](https://docs.baseten.co/deployment/resources#instance-type-reference) confirms the Dedicated Inference T4 rate and five exact shapes. Billing, the billing API, and standard autoscaling settings were checked December 9. Other lifecycle checks retain their November 7 date. HostFleet did not run a paid test, authenticate to the billing API, or measure availability, latency, or teardown. See the [HostFleet methodology](https://hostfleet.net/about/).
 
-> **Six GPU rates and lifecycle documentation checked:** November 7, 2026
-> **Rate evidence:** official instance reference; public pricing-page rate card not readable in this check
+> **Rates checked:** December 11, 2026
+> **Synchronous request lifecycle checked:** December 10, 2026
+> **Billing and standard autoscaling checked:** December 9, 2026
+> **Other lifecycle and CLI docs checked:** November 7, 2026
+> **Rate evidence:** public Dedicated Inference pricing table; five exact shapes cross-checked in the instance reference
 > **Evidence mode:** sourced behavior with transparent arithmetic; no paid test
 
-# Baseten pricing 2026: GPU rates, warm costs and stopping spend
+# Baseten pricing 2026: GPU rates, replica minutes and stopping spend
 
 Baseten's per-minute GPU prices are clear. The harder part is deciding what replica policy those prices will fund.
 
-A deployment with **min_replica: 0** can eventually reach zero running-replica charges, but the next synchronous request must either wait for capacity or retry while a replica starts. A deployment with one warm replica avoids the scale-from-zero path but creates a fixed 30-day floor from about **$454 on T4** to **$7,185 on B200**. A two-replica redundancy floor doubles those estimates before traffic-driven scaling or image builds.
+A deployment with **min_replica: 0** can eventually reach zero running-replica charges, but by default the next synchronous request waits for a replica, up to the parking timeout. A deployment with one warm replica avoids the scale-from-zero path but creates a fixed 30-day floor from about **$454 on T4** to **$7,185 on B200**. A two-replica redundancy floor doubles those estimates before traffic-driven scaling or image builds.
 
 The other easily missed cost is the descent from a burst. Baseten's documented standard defaults wait 15 minutes and remove at most 50% of running replicas at each step, resetting the timer after every removal. Once the autoscaler's windowed average has fallen below the scale-down threshold, an eight-replica deployment can retain **225 replica-minutes** across the eight-to-four, four-to-two, two-to-one, and one-to-zero stages. At the current H100 list rate, that staged reserve is about **$24.37**.
 
@@ -29,31 +32,31 @@ For the cross-provider view, use [HostFleet's serverless GPU pricing matrix](htt
 
 | Deployment choice | Cost boundary | Operational consequence |
 |---|---|---|
-| **min_replica: 0**, no traffic | No running-replica charge after scale-down finishes | The next synchronous request waits or receives 529, depending on the backpressure policy |
+| **min_replica: 0**, no traffic | No running-replica charge after scale-down finishes | By default, the next synchronous request waits for capacity and can fail with 500 if its parking timeout expires |
 | **min_replica: 1** | One instance rate runs continuously | Avoids scale-from-zero, but replicas added during scale-out still cold-start |
 | **min_replica: 2** | Two instance rates run continuously | Adds a warm redundancy floor at twice the one-replica cost |
 | Replicas above the floor after a burst | Every replica remains billable until its termination step | The 50% removal cap can create several full delay periods |
 | Image build | Separate billable builder workload after it comes up | Repeated heavy or failed builds can add cost before a model serves traffic |
 | Workspace budget reached | Dedicated deployments continue running | The budget is an alert for Dedicated Inference, not a GPU kill switch |
 
-The practical budgeting unit is **replica-minutes**, not successful prediction seconds.
+The practical budgeting unit is **replica-minutes**, not successful prediction seconds. If short workloads frequently start and stop, the other variable is where the meter rounds: the same runtime can produce a different estimate if each lifetime rounds separately.
 
-## Six current Baseten GPU rates
+## Six Baseten GPU rates checked December 11, 2026
 
-The six rate cells below come from HostFleet's live GPU pricing dataset and were rechecked against [Baseten's official instance reference](https://docs.baseten.co/deployment/resources) on **November 7, 2026**. All six raw per-minute rates are unchanged. Baseten's [billing documentation](https://docs.baseten.co/organization/billing) points to that reference for instance pricing. The [public pricing page](https://www.baseten.co/pricing/) returned a JavaScript-only shell in this check, not readable rate evidence. HostFleet's dataset-wide date remains September 24: this is a Baseten-only verification, not a refresh of every provider. Use raw per-minute rates for arithmetic; the dataset's displayed hourly values are rounded.
+On **December 11, 2026**, [Baseten's public Dedicated Inference pricing table](https://www.baseten.co/pricing/) confirmed the tracked L4, A10G, A100, H100 and B200 rates. The public page lists T4 under Training Compute, not Dedicated Inference. The [official instance type reference](https://docs.baseten.co/deployment/resources#instance-type-reference) lists the Dedicated Inference T4 SKU `T4x4x16` at $0.01052/min and confirms rates and CPU/RAM allocations for five exact SKUs. The pricing table still lists the 80 GiB A100, but the current instance-price table does not list the previously documented `A100:12x144` SKU. Confirm the exact A100 offer and CPU/RAM in your account before budgeting for it.
 
-These are **one-GPU instance prices with the listed CPU and RAM included**, not GPU-only component prices. The exact SKUs and GiB allocations come from Baseten's instance reference. Hourly equivalents use the raw rate times 60, before cent rounding.
+These are Baseten Dedicated Inference rates, not GPU-only components to add to a separate host bill. VRAM is accelerator memory; it is not host RAM. Hourly equivalents below are the raw rates multiplied by 60, not a separate hourly tariff.
 
 | GPU | Exact instance SKU | vCPU / RAM | VRAM | Public USD/min | USD/hour equivalent |
 |---|---|---|---|---:|---:|
 | T4 | `T4x4x16` | 4 / 16 GiB | 16 GiB | $0.01052/min | $0.6312/hr |
 | L4 | `L4:4x16` | 4 / 16 GiB | 24 GiB | $0.01414/min | $0.8484/hr |
 | A10G | `A10Gx4x16` | 4 / 16 GiB | 24 GiB | $0.02012/min | $1.2072/hr |
-| A100 | `A100:12x144` | 12 / 144 GiB | 80 GiB | $0.06667/min | $4.0002/hr |
+| A100 | Not listed in current instance-price table | Confirm in account | 80 GiB | $0.06667/min | $4.0002/hr |
 | H100 | `H100` | 16 / 118 GiB | 80 GiB | $0.10833/min | $6.4998/hr |
 | B200 | `B200` | 16 / 224 GiB | 180 GiB | $0.16633/min | $9.9798/hr |
 
-Baseten meters partial minutes by rounding up. Larger CPU/RAM shapes can cost more; a fractional H100 MIG is not a whole H100. This table covers the six tracked dataset cells, not every instance in Baseten's catalog. A list price does not establish GPU stock, account access, throughput, or cold-start duration.
+Baseten documents rounding up partial minutes when a replica dies mid-request; normal scale-down rounding is not specified in the same billing reference. Larger CPU/RAM shapes can cost more; a fractional H100 MIG is not a whole H100. This table covers the six tracked dataset cells, not every instance in Baseten's catalog. The exact B200 SKU follows the instance reference (180 GiB VRAM); the public pricing table labels B200 as 192 GiB at the same rate. Confirm the offered memory before sizing a model against either figure. A list price does not establish GPU stock, account access, throughput, or cold-start duration.
 
 ## What one or two warm replicas cost for 30 days
 
@@ -68,7 +71,7 @@ A warm floor is the cleanest recurring estimate because it does not depend on re
 | H100 | $4,679.86 | $9,359.71 |
 | B200 | $7,185.46 | $14,370.91 |
 
-**Estimate assumptions:** public USD per-minute rates verified November 7; 43,200 minutes per replica for a 30-day month; one Baseten instance per replica; no traffic-driven replicas, image builds, model distribution surcharge, negotiated discount, credit, tax, or partial-month usage. Totals are rounded to cents only after multiplication.
+**Estimate assumptions:** public USD per-minute rates verified December 11; 43,200 minutes per replica for a 30-day month; one Baseten instance per replica; no traffic-driven replicas, image builds, model distribution surcharge, negotiated discount, credit, tax, or partial-month usage. Totals are rounded to cents only after multiplication.
 
 This table does not say that two replicas are always necessary. Baseten's autoscaling guidance says one or more warm replicas avoid scale-from-zero, while two or more provide replica redundancy. The right floor depends on the service-level requirement. A development endpoint may accept zero. A latency-sensitive production endpoint may justify one. A service that must retain a warm replica while another fails or restarts may require two.
 
@@ -76,7 +79,7 @@ The [GPU cloud cost calculator](https://hostfleet.net/gpu-cloud-cost-calculator-
 
 ## Baseten bills the workload lifecycle, not just inference
 
-Baseten's [billing documentation](https://docs.baseten.co/organization/billing), checked November 7, says Dedicated Inference is metered by the minute while a workload runs on a node.
+Baseten's [billing documentation](https://docs.baseten.co/organization/billing), checked December 9, says Dedicated Inference is metered by the minute while a workload runs on a node.
 
 | Lifecycle phase | Billed? | Planning implication |
 |---|---|---|
@@ -98,7 +101,7 @@ Baseten says deployment usage updates hourly. That is useful for reconciliation,
 
 ## How to check a dedicated deployment's bill
 
-**Billing API contract verified November 7, 2026; walkthrough not account-tested.** A forecast is not a meter reading. Baseten's [billing usage summary API](https://docs.baseten.co/reference/management-api/billing/gets-billing-usage-summary-for-a-date-range) exposes a per-deployment breakdown for dedicated usage, including billed minutes and compute cost. Use it to check the hardware charge without confusing credits with GPU efficiency.
+**Billing API contract verified December 9, 2026; walkthrough not account-tested.** A forecast is not a meter reading. Baseten's [billing usage summary API](https://docs.baseten.co/reference/management-api/billing/gets-billing-usage-summary-for-a-date-range) exposes a per-deployment breakdown for dedicated usage, including billed minutes and compute cost. Use it to check the hardware charge without confusing credits with GPU efficiency.
 
 ### 1. Pin the instance and deployment
 
@@ -136,7 +139,7 @@ Select `dedicated_usage.breakdown[]` by the exact `billable_resource.id` and `ki
 
 The documented amount fields can be numbers or decimal strings. Use decimal arithmetic for reconciliation rather than binary floating-point, and use an account-specific contracted rate if applicable.
 
-**Worked estimate:** assume one `L4:4x16` deployment reports exactly 25 billable minutes, no instance changes, and the November 7 public list rate with no discount. Its expected compute component is:
+**Worked estimate:** assume one `L4:4x16` deployment reports exactly 25 billable minutes, no instance changes, and the December 11 public list rate with no discount. Its expected compute component is:
 
 **25 × $0.01414 = $0.3535**, or about **$0.35** rounded to cents.
 
@@ -150,9 +153,24 @@ The documented summary has integer minutes and daily rows. It does not expose pe
 
 For a bounded test, use a separate wall-clock watchdog and the exact-deployment deactivation procedure below. Neither an hourly usage export nor Baseten's workspace budget provides an immediate hard spend cap for dedicated deployments.
 
+## Short runs: check what rounds before pricing a burst
+
+The [replica billing reference](https://docs.baseten.co/organization/billing#replica-lifecycle), checked December 9, says a replica that dies mid-request bills through termination and rounds up partial minutes. It also says a normally autoscaled replica bills through termination, but does not state whether ordinary partial minutes round per lifetime or how they aggregate. Don't apply the crash rule to every clean scale-down by default.
+
+**Compute-only example, not measured:** Suppose one H100 deployment has ten nonoverlapping replica lifetimes, each lasting 16 minutes and 5 seconds from workload start to normal termination, within the same UTC day. This is total replica time, including startup and idle tail, not 16 minutes of predictions. Compare with one uninterrupted 2-hour, 40-minute, 50-second lifetime: both schedules total 9,650 assumed billable seconds.
+
+| Hypothetical rounding model | Ten lifetimes | One uninterrupted lifetime |
+|---|---:|---:|
+| Round each lifetime up to a whole minute | 170 min / $18.42 | 161 min / $17.44 |
+| Pool the deployment's seconds and round once for this window | 161 min / $17.44 | 161 min / $17.44 |
+
+At the **December 11 H100 rate of $0.10833 per replica-minute**, the two models differ by **nine minutes, or about $0.97** before rounding the displayed totals. Neither row is a confirmed rule or an invoice bound. Both exclude builds, surcharges, credits, taxes, overlaps, crashes, and replacement replicas. If you haven't measured the time from workload start to termination, the rounding calculation is less useful than getting that window right: a ready timestamp misses billable initialization, while the last response misses the idle tail.
+
+**Check existing history before paying for a test.** Look for a deployment with one SKU, a UTC day with no unrelated traffic or overlapping replicas, and existing lifecycle records for multiple normal terminations. Export the exact deployment's daily `minutes` and `compute_cost` after the usage refresh. Compare them with both calculations using the recorded lifetimes and your actual rate. A match is evidence for that deployment and day, not a universal billing rule: the API returns deployment totals, not per-replica meter events. If records lack actual workload-start or termination timestamps, or both calculations give the same total, the export cannot distinguish the models. Ask Baseten what it rounds before using a one-minute difference to justify a policy change.
+
 ## Default autoscaling settings create both a floor and a ceiling
 
-Baseten's [autoscaling reference](https://docs.baseten.co/deployment/autoscaling/overview), checked November 7, publishes these standard defaults:
+Baseten's [autoscaling reference](https://docs.baseten.co/deployment/autoscaling/overview), checked December 9, publishes these standard defaults:
 
 | Setting | Standard default | Cost or capacity effect |
 |---|---:|---|
@@ -212,15 +230,11 @@ This is why a burst forecast should separate three buckets: replica-minutes whil
 
 ## Scale-to-zero changes request behavior
 
-Baseten's [request-lifecycle documentation](https://docs.baseten.co/deployment/autoscaling/request-lifecycle) defines two synchronous backpressure policies.
+Baseten's [request-lifecycle documentation](https://docs.baseten.co/deployment/autoscaling/request-lifecycle), rechecked December 10, says the routing layer parks synchronous requests by default when no replica is ready. The parking timeout uses the configured predict-timeout duration, 1,200 seconds by default. If no replica becomes ready in time, Baseten returns HTTP 500. If the request is forwarded in time, a separate predict timeout starts. These are server-side limits, not measured latencies; the caller can time out sooner.
 
-**Queue on full** is the default. At zero replicas, Baseten parks a synchronous request at the routing layer while capacity starts. The parking timeout uses the configured predict-timeout duration, 1,200 seconds by default. If a replica becomes ready, the request is forwarded and a separate 1,200-second predict timeout begins. This is a documented maximum envelope, not a typical latency measurement.
+The same guide documents HTTP 529 for a queue crossing its hard limit, with exponential backoff and jitter for retries. That overload signal is not proof that a deployment is starting from zero. The [model CLI reference](https://docs.baseten.co/reference/cli/baseten/model) lists a backpressure-policy flag, but the current request-lifecycle guide does not establish how a non-default policy behaves at zero replicas. Don't build a cold-start retry strategy around an assumed 529. Async inference follows a separate queue and retry path.
 
-**Reject on full** returns 529 immediately when no replica slot is available. At zero replicas, the first request triggers a background start, but it and later requests keep receiving 529 until a replica is ready. Clients need exponential backoff and jitter. Rejected requests do not reach a replica and do not count as admitted in-flight load for concurrency-based autoscaling.
-
-These backpressure policies apply to synchronous HTTP requests, not WebSocket, gRPC, Chain, or Baseten Inference Stack deployments. The setting is rolling out gradually and may require support enablement. Async inference follows a separate queue and retry path. The public docs describe soft and hard load-shedding thresholds but do not publish universal numeric limits.
-
-The buying implication is direct: minimum replicas of zero save idle compute only when the caller accepts either a parked first request or a retry loop. If neither is acceptable, budget a warm floor.
+Use zero minimum replicas when the caller can tolerate the cold-start wait. Check the first-request latency against the caller's deadline using existing traces if available. If that first request must meet a deadline the cold path cannot reliably satisfy, budget a warm replica.
 
 ## Explicit wake-up moves the wait; it does not erase billing
 
@@ -238,7 +252,7 @@ Pre-waking can move cold-start latency out of the user request path, but startup
 
 ## The workspace budget does not stop Dedicated Inference
 
-Baseten's billing page, rechecked November 7, says a monthly workspace budget sends notifications at 75%, 90%, and 100%. Enabling enforcement rejects Model API requests after the threshold, but enforcement does **not** stop Dedicated Inference deployments or training jobs. They continue running and accruing charges.
+Baseten's billing page, rechecked December 9, says a monthly workspace budget sends notifications at 75%, 90%, and 100%. Enabling enforcement rejects Model API requests after the threshold, but enforcement does **not** stop Dedicated Inference deployments or training jobs. They continue running and accruing charges.
 
 For Dedicated Inference, treat the workspace budget as an alert. The effective controls are:
 
@@ -353,12 +367,13 @@ If the buying question is raw accelerator rental rather than a managed inference
 
 Baseten's public rate card remains clear. The main budgeting mistake is treating the per-minute number as if only successful prediction time counts.
 
-- The six HostFleet dataset rates were unchanged in the November 7 source check.
+- All six tracked rates were confirmed December 11: five by the public Dedicated Inference pricing table and T4 by the instance type reference. The A100 rate is still listed, but the exact previously documented A100 SKU is not in the current instance-price table.
 - One continuously warm replica costs about $454 to $7,185 per 30 days across the six tracked GPUs; a two-replica floor doubles that range.
 - Model loading, engine initialization, warm idle time, and termination delay can all be billable.
 - The standard default can scale to zero but cannot scale beyond one replica until maximum replicas is raised.
 - Once windowed load is below the threshold, an eight-to-zero descent can retain 225 replica-minutes across four default delay stages.
-- Queue on full can park the first synchronous request; Reject on full returns 529 until capacity is ready.
+- By default, a synchronous request can wait for capacity at zero replicas and receive HTTP 500 if the parking timeout expires. The documented HTTP 529 indicates hard-limit queue overload, not a confirmed cold start.
+- Baseten explicitly rounds up partial minutes for mid-request replica failures. For normal scale-down, use rounding scenarios rather than treating a per-lifetime rule as confirmed.
 - The usage API separates deployment compute, distribution surcharges, and category credits; integer minute totals do not prove second-exact lifecycle timing.
 - Scale-to-zero can wake again; deactivation releases replicas and rejects requests.
 - Single-deployment deletion cannot remove an environment-bound or sole deployment; a disposable model needs a whole-model cleanup path.
@@ -369,17 +384,17 @@ Choose the exact instance, set the minimum floor from the latency and redundancy
 
 ## Sources
 
-**Checked November 7, 2026:** six exact GPU SKUs and raw per-minute rates via the official instance reference; workload billing, budgets, autoscaling, request lifecycle, startup phases, wake behavior, deactivation/deletion restrictions, CLI commands, and billing API contract. The public pricing page returned HTTP 200 but a JavaScript shell, not readable rate evidence. No paid run, account-level export, or benchmark was performed.
+**Checked December 11, 2026:** five raw rates in the public Dedicated Inference pricing table and five exact SKUs in the instance type reference, including the sixth tracked rate (T4). **Checked December 10, 2026:** synchronous request lifecycle and the CLI backpressure-policy flag. **Checked December 9, 2026:** billing, budget, billing API, and standard autoscaling documentation. **Checked November 7, 2026:** startup phases, wake behavior, deactivation/deletion restrictions, and cleanup CLI commands. No paid run, account-level export, or benchmark was performed.
 
-- [Baseten instance reference](https://docs.baseten.co/deployment/resources) — exact SKU allocations, rates, instance-type precedence, and hardware-change copies
-- [Baseten pricing](https://www.baseten.co/pricing/) — public pricing entry point; rate card not readable in this capture
+- [Baseten instance reference](https://docs.baseten.co/deployment/resources) — Dedicated Inference T4 rate and current exact SKU allocations, instance-type precedence, and hardware-change copies
+- [Baseten pricing](https://www.baseten.co/pricing/) — public Dedicated Inference pricing table, including the 80 GiB A100 row
 - [Baseten billing and usage](https://docs.baseten.co/organization/billing) — workload metering, builds, usage refresh, credits, and budget scope
 - [Baseten billing usage summary API](https://docs.baseten.co/reference/management-api/billing/gets-billing-usage-summary-for-a-date-range) — UTC-day normalization, date bounds, resource IDs, minutes, compute, surcharges, and credits
 - [Baseten autoscaling overview](https://docs.baseten.co/deployment/autoscaling/overview) — standard and engine-specific defaults, staged scale-down, and scaling inputs
 - [Baseten startup times](https://docs.baseten.co/deployment/autoscaling/startup-times.md) — startup phases and measurement guidance
-- [Baseten request lifecycle](https://docs.baseten.co/deployment/autoscaling/request-lifecycle) — parking, policy scope, retries, and timeouts
+- [Baseten request lifecycle](https://docs.baseten.co/deployment/autoscaling/request-lifecycle) — default parking, overload responses, retries, and timeouts
 - [Baseten scaling guide](https://docs.baseten.co/deployment/manage/scaling) — asynchronous updates, readback, scale-to-zero, and explicit wake
 - [Baseten deployment lifecycle](https://docs.baseten.co/deployment/manage/lifecycle) — deactivation, status, promotion IDs, and deletion restrictions
-- [Baseten model CLI reference](https://docs.baseten.co/reference/cli/baseten/model) — exact-ID operations, JSON output, and noninteractive confirmation flags
+- [Baseten model CLI reference](https://docs.baseten.co/reference/cli/baseten/model) — backpressure-policy flag, exact-ID operations, JSON output, and noninteractive confirmation flags
 
 HostFleet's live GPU dataset retains its September 24, 2026 dataset-wide date; only the six Baseten cells were rechecked for this guide. Hourly equivalents and scenario totals are derived from the raw per-minute rates, not the rounded hourly display values.
