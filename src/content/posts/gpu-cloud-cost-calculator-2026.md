@@ -1,16 +1,18 @@
 ---
 title: "GPU cloud cost calculator: retries, idle time and retained storage"
-description: "Estimate cloud GPU costs from billable time, not useful runtime. Model Cloud Run L4 job retries, warm replicas, and disk charges after shutdown."
+description: "Estimate cloud GPU costs from billable time, not useful runtime. Model Cloud Run L4 job retries and learn when a billing export can confirm the cost of one execution."
 pubDate: "2026-08-09"
-updatedDate: "2026-12-07"
+updatedDate: "2026-12-12"
 category: "ai-hosting"
 author: "Alex Harmon"
 draft: false
 ---
+
 *Affiliate disclosure: HostFleet may earn a commission through the labeled signup links on this page. That does not change our analysis. See our [methodology and affiliate policy](https://hostfleet.net/about/).*
 
-**Source-backed prices and billing rules; calculated costs are estimates, not measured invoices.** This December 7, 2026 refresh shows how to budget a Cloud Run L4 batch job: apply the one-minute floor to each started instance, then sum the attempts. It retains the December 4 Hyperstack Stop-versus-Hibernate comparison and each provider's own check dates. No GPU was rented, account capacity checked, restoration attempted or invoice measured.
+**Source-backed prices and billing rules; calculated costs are estimates, not measured invoices.** For a Cloud Run L4 batch job, apply the one-minute floor to each started instance, then sum the attempts. The December 12, 2026 update shows how to compare that estimate with an existing billing export without treating job-level metrics as a per-attempt invoice. Pricing and older billing rules retain their individual check dates. No GPU was rented, account capacity checked, restoration attempted or invoice measured.
 
+> **Cloud Run Jobs logging, monitoring and detailed export documentation checked:** December 12, 2026<br>
 > **Cloud Run L4 Jobs component rates, minimum billing, retries and cancellation checked:** December 7, 2026; Iowa / Default USD<br>
 > **Hyperstack on-demand prices, flavors and billing/hibernation checks:** December 4, 2026<br>
 > **Cloud Run full-GPU service component rates, shapes, lifecycle and cost controls checked:** November 29, 2026; displayed Iowa / Default USD table<br>
@@ -182,7 +184,25 @@ Google's [task timeout reference](https://docs.cloud.google.com/run/docs/configu
 
 - **Limit what you start.** For a one-task pilot, read back the actual region, exact image, available non-zonal GPU quota, task count of one, parallelism of one and zero retries. An attempt timeout of 120 seconds is a starting control, not a budget: one instance lasting 120 or 180 seconds would model at **$0.034884** or **$0.052326** in compute, respectively. Disable duplicate triggers for the pilot and check execution history before retrying an ambiguous launch.
 - **Verify that it stopped.** [Cancel the exact execution](https://docs.cloud.google.com/run/docs/execute/jobs) rather than deleting it if you need its history. Google documents the `run.executions.cancel` permission and says canceling does not reverse usage already incurred. The [REST cancel response](https://docs.cloud.google.com/run/docs/reference/rest/v2/projects.locations.jobs.executions/cancel) is an Operation; check both the operation result and the execution's terminal state. Neither alone is a second-exact billing receipt.
-- **Reconcile afterward.** Record execution and task-attempt identities, then compare the attempt history and billable-instance metrics with attributable gross billing-export lines; track credits separately. If the export cannot distinguish a retry or the one-minute floor, leave that behavior unmeasured. HostFleet did not launch, cancel or inspect an invoice for this job.
+- **Plan reconciliation before launch.** Check whether an existing detailed billing export identifies the Job and its compute SKUs. If you cannot match historical records to the Job, a paid test will not fix that attribution gap by itself.
+
+
+### Reconcile one Cloud Run Job execution without running another test
+
+**Documentation checked December 12, 2026.** Start with an existing execution and an authorized [detailed billing export](https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery-tables/detailed-usage). Logs identify attempts, Monitoring describes the Job as a whole, and billing shows what was charged. Those are different records with different levels of detail.
+
+| Record | Match on | What it cannot prove |
+|---|---|---|
+| [Cloud Logging Job entries](https://docs.cloud.google.com/run/docs/logging#log_entry_fields_for_jobs) and execution history | Project, region, Job, execution name, task index and attempt number | A missing application log does not prove an attempt never started. Cross-check execution and task records. |
+| [Cloud Monitoring metric catalog](https://docs.cloud.google.com/monitoring/api/metrics_gcp_p_z#gcp-run) and [Job resource labels](https://docs.cloud.google.com/monitoring/api/resources#tag_cloud_run_job) | Project, region and Job name; use completed-execution and attempt counts to check for other work | The Job resource has no execution ID. Billable-instance time is a delta in seconds for the Job, not a per-attempt billing line. |
+| Detailed billing export | Overlapping hourly usage windows, verified Cloud Run resource identifier, region and exact L4, vCPU and RAM SKU IDs and units | The public export schema does not document a Job execution or attempt join key. Verify what the identifier actually represents in your export. |
+
+1. **Check for overlap.** Preserve the execution and attempt records, then check whether another execution of the same Job shared the relevant window. Use raw Monitoring deltas, not the sum of a dashboard's per-second rates. Google lists 60-second sampling and up to another 120 seconds for metric visibility; the metric's generic rounding description does not override the Jobs pricing minimum.
+2. **Read every overlapping billing window.** For an execution from 12:59:50 to 13:00:20 UTC, inspect both the 12:00 and 13:00 usage hours. Do not divide a row by the fraction of that hour the attempt occupied. If another execution shares the same resource and billing windows and you cannot separate them, report a Job-level total rather than assigning it to one run.
+3. **Keep list price, billed cost and credits separate.** Match all three compute meters and keep unmatched rows for review. Where populated, use the export's list-cost field for the list-price comparison. The billed cost before credits can already reflect negotiated prices; add signed credits to that cost for net usage cost. When a line has several credits, sum them per line before aggregating so you do not count compute cost or quantity twice. Track storage, network, taxes and adjustments separately.
+4. **Report the evidence you have.** Missing expected compute rows mean **pending**, not zero: Google gives [no export delivery or latency guarantee](https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery-tables). Rows with unclear resource IDs or overlapping executions mean **ambiguous**. Only attribute billed compute to one execution when the resource, all three compute SKUs and execution isolation reconcile. Record the export read time and recheck for late rows; this still does not establish a second-exact cancellation cutoff or prove how a retry was rounded.
+
+This is a read-only reconciliation procedure, not a test result. HostFleet did not query a billing account or launch a Job for this update.
 
 ## Nebius L40S: calculate the complete preset, not just the GPU
 
@@ -531,6 +551,8 @@ For this mixed-date selected A100 set (Hyperstack December 4; RunPod/Verda Novem
 - **Choosing RunPod after the calculator?** Read the [RunPod pricing guide](https://hostfleet.net/runpod-pricing-guide-2026/) to select Pods versus Serverless and account for worker-state and retained-storage charges alongside the dated A100 input.
 
 ## Source notes
+
+**Cloud Run Jobs attribution, December 12, 2026:** rechecked the official logging, Monitoring resource and metric references, and the detailed export schema and delivery documentation linked above. The hour-boundary example is illustrative. December 7 pricing inputs and all other dated rate checks are unchanged.
 
 **Cloud Run Jobs targeted check, December 7, 2026:** rechecked the regular Jobs table for Iowa, its GPU shape and the linked task, retry, parallelism and cancellation contracts against live Google sources. Decimal calculations agree with HostFleet’s December 6 L4 Jobs evidence. The separately dated November 29 Services scenarios are not Jobs pricing evidence. No execution, capacity check, cancellation timing or settlement was measured.
 
