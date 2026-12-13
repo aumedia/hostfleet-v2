@@ -1,8 +1,8 @@
 ---
 title: "Serverless GPU pricing 2026: H100 rates, startup and idle costs"
-description: "Compare dated H100 serverless rates and learn to reconcile Northflank GPU-hours across billing periods without mistaking missing usage for zero."
+description: "Compare dated H100 prices and see what an idle Azure Container Apps T4 replica costs, including active CPU and memory charges."
 pubDate: 2026-04-21
-updatedDate: "2026-12-12"
+updatedDate: "2026-12-13"
 category: "ai-hosting"
 author: Alex Harmon
 draft: false
@@ -10,6 +10,7 @@ draft: false
 
 *Affiliate disclosure: HostFleet may earn a commission if you sign up through links on this page. That never changes the analysis. Read the live [HostFleet about page](https://hostfleet.net/about/) for methodology and affiliate-policy context.*
 
+> **Azure Container Apps T4, West Europe:** December 13, 2026 retail meter and lifecycle check; estimates exclude credits and non-compute charges<br>
 > **RunPod H100 PRO Flex rate checked:** November 20, 2026<br>
 > **Northflank GPU, CPU and memory list rates rechecked:** December 11, 2026; **hourly usage references checked:** December 10, 2026<br>
 > **Price dates:** November 4 comparison set, with subsequent rate checks noted by product; Modal rechecked December 12; CoreWeave updated December 11<br>
@@ -21,7 +22,7 @@ draft: false
 
 # Serverless GPU pricing in 2026: rates, idle costs and shutdown traps
 
-Serverless GPU pricing is not just an hourly-rate comparison. The bill depends on model startup, retained idle capacity, retries and whether workers have actually stopped. **This is an official-source comparison with calculated estimates, not a cold-start, throughput or invoice benchmark.** This refresh checks Northflank’s five GPU rates and shows how to reconcile one service across hourly billing records without confusing a missing line item with zero usage. No GPU was provisioned and no account billing data was accessed.
+Serverless GPU pricing is not just an hourly-rate comparison. The bill depends on model startup, retained idle capacity, retries and whether workers have actually stopped. **This is an official-source comparison with calculated estimates, not a cold-start, throughput or invoice benchmark.** This refresh adds Azure Container Apps: a West Europe T4 replica can cost an estimated $2.13 per allocated hour before credits, even between requests. The dated Northflank reconciliation below shows how to distinguish a missing usage line from zero usage. No GPU was provisioned and no account billing data was accessed.
 
 The tables separate seven application-level H100 products and Northflank's H100 component input from Salad's consumer GPUs. Their headline rates are not interchangeable: Koyeb bundles an application instance, Northflank publishes a GPU component, Modal meters surrounding CPU and memory separately, and Baseten and Replicate sell managed deployment capacity.
 
@@ -29,7 +30,7 @@ The tables separate seven application-level H100 products and Northflank's H100 
 
 Salad's prices were rechecked November 4; its October 23 lifecycle checks remain separately dated: RTX 4090 Lowest **$0.16/GPU-hour** and RTX 5090 Lowest **$0.25/GPU-hour**. Cancelling a dispatched job does not stop its work, a stopped group can still have running instances, and exhausted prepaid credit is not a hard spending cap.
 
-HostFleet's [live GPU pricing table](https://hostfleet.net/gpu-pricing/) covers 21 providers. Its dataset-wide verification date remains **September 24, 2026**. The mixed-date shortlist below builds on the November 4 price pass, with newer checks noted beside the relevant rows. It is not a fresh all-provider cheapest-price audit. Northflank’s December 9 public H100 row lists one, two, four and eight GPUs; December 10 and 11 captures show eight only. Account availability is unverified. Public list prices are not purchase quotes.
+HostFleet's [live GPU pricing table](https://hostfleet.net/gpu-pricing/) covers 21 providers. Its dataset-wide verification date remains **September 24, 2026**. The mixed-date shortlist below builds on the November 4 price pass, with newer checks noted beside the relevant rows. It is not a fresh all-provider cheapest-price audit. Northflank’s December 9 public H100 row lists one, two, four and eight GPUs; December 10 and 11 captures show eight only. Account availability is unverified. Public list prices are not purchase quotes. The Azure T4 calculation uses a separate Microsoft retail capture, not a row added to HostFleet’s dataset or the H100 ranking.
 
 Before choosing an H100, confirm that 80 GB is appropriate for the weights, quantization, runtime overhead, KV cache, context, and concurrency. The [open-model VRAM guide](https://hostfleet.net/what-gpu-to-run-llama-70b/) is the sizing step; this page starts after the hardware requirement is known.
 
@@ -136,6 +137,7 @@ The useful question is not whether a product can display zero replicas. It is wh
 | **Northflank managed GPU service** | Automatic zero is not established; manual zero is documented | 5-minute moving downscale window, not a fixed billed tail | **$0.2283 / $1.8267 GPU-only for conditional 1 / selected observed 8 H100s for an assumed five minutes**, Dec. 11 rate; account count unverified | CPU and memory are additional; zero makes the service unavailable; aggregate GPU-hours do not identify a per-replica cutoff |
 | **Fal custom deployment** | Yes with the documented zero default | 60-second idle window plus up to 5 seconds termination grace | **$0.08125** if both intervals are fully consumed at the Nov. 4 H100 rate | SETUP, IDLE, RUNNING, DRAINING, and TERMINATING bill |
 | **CoreWeave Inference** | Not evaluated in this lifecycle refresh | Not evaluated | Not estimated | The price row is retained without inventing a zero-capacity policy |
+| **Azure Container Apps serverless GPU (T4/A100)** | Yes with zero minimum and a working scale trigger | No fixed billed HTTP tail established; the KEDA example is not a GPU billing clock | **$0.1773** for an assumed 300 active-rate seconds on one West Europe T4 replica (Dec. 13) | GPU, active vCPU and active memory meters; idle GPU replicas do not qualify for the reduced idle rate |
 | **Cloud Run GPU service (L4 or RTX PRO 6000)** | Yes with `min=0`; request-driven wake | No fixed default quoted; at most 15 minutes idle after a request without a minimum | **Up to 900 billed post-request instance-seconds** as a bound, not a dollar quote | GPU, CPU and memory bill for the instance lifecycle; GPU sticker price alone is incomplete |
 
 These are arithmetic planning values, not measured charges. RunPod lifecycle and REST v2 contracts were rechecked November 3 and the Modal cold-start guide December 12 (Modal scaling and billing guides October 15); Koyeb August 28; Northflank October 14; Baseten September 1; Replicate September 4; and Fal September 8. Rate dates are shown in the H100 table, including the December 11 Northflank recheck and December 6 Baseten confirmation, plus the December 12 Modal rate recheck. The Northflank five-minute amounts are conditional allocation scenarios, not proven minimum charges, documented maximums or measured bills.
@@ -206,6 +208,26 @@ Check the exact region, GPU, CPU and RAM configuration in [Google's Cloud Run pr
 For capacity planning, Google's [GPU best practices](https://docs.cloud.google.com/run/docs/configuring/services/gpu-best-practices) say GPU utilization is **not** an autoscaling input. Set concurrency for the serving engine rather than assuming an overloaded GPU automatically adds instances. Record instance time, startup and request latency, and GPU metrics from [Cloud Run monitoring](https://docs.cloud.google.com/run/docs/monitoring); reconcile them to a billing export before presenting a measured cost or cold-start figure. Google's instance-start statement is not a model-ready latency guarantee: image and model loading and readiness still matter.
 
 **Decision:** Cloud Run is worth testing if a request-driven service, managed autoscaling and zero minimum fit the workload. If the purchase hinges on a price comparison, first capture the official price for the exact region, GPU, CPU, RAM and redundancy configuration. If it hinges on a latency SLO, test model readiness and the variable idle tail in an isolated project; this article supplies neither a benchmark nor an invoice result.
+
+## Azure Container Apps GPU: an idle replica is not a discounted replica
+
+**Checked December 13, 2026.** The general [Container Apps pricing page](https://azure.microsoft.com/en-us/pricing/details/container-apps/) describes reduced idle pricing for some Consumption replicas. The GPU-specific exception in [Microsoft’s billing documentation](https://learn.microsoft.com/en-us/azure/container-apps/billing) is what matters here: **serverless GPU apps are billed at the active rate even while their replicas sit idle.** Once a revision has zero replicas, that revision incurs no resource-consumption charge. That does not erase charges from another revision, requests, or services such as storage, a registry, or log ingestion.
+
+For a **West Europe T4** estimate, use the [serverless GPU profile and region list](https://learn.microsoft.com/en-us/azure/container-apps/gpu-serverless-overview) and [profile sizing reference](https://learn.microsoft.com/en-us/azure/container-apps/workload-profiles-manage-cli) first. Microsoft lists West Europe for T4, not serverless A100; adding the T4 profile there requires a new workload-profiles environment. A Consumption-only environment does not support serverless GPU. Confirm the Consumption GPU workload profile and [managed-environment quota](https://learn.microsoft.com/en-us/azure/container-apps/quotas) before treating the catalog listing as deployable. Neither the listing nor this price check confirms capacity for your subscription.
+
+| Dec. 13 West Europe PAYG retail meter (USD) | Unit rate | Assumed allocation |
+|---|---:|---:|
+| Standard NC T4 v3 GPU Usage | $0.000095/GPU-second | 1 T4 |
+| Standard vCPU Active Usage | $0.000034/vCPU-second | 8 vCPU |
+| Standard Memory Active Usage | $0.000004/GiB-second | 56 GiB |
+
+Source: [Microsoft Retail Prices API, Azure Container Apps in West Europe](https://prices.azure.com/api/retail/prices?$filter=serviceName%20eq%20%27Azure%20Container%20Apps%27%20and%20armRegionName%20eq%20%27westeurope%27) ([API reference](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices)). These are Standard Consumption meters, not Dedicated GPU or savings-plan prices. The separate A100 meter in that API response does not override the supported-region table; it is not a West Europe A100 deployment quote.
+
+At the listed T4 profile size and these unit rates, the estimate is **$0.000591 per replica-second**, or **$2.1276 per continuously allocated hour**: $0.000095 + 8 × $0.000034 + 56 × $0.000004. Pricing the GPU alone gives $0.342/hour and leaves out the active host resources. Multiply the full rate by the sum of replica-seconds, not by elapsed time if replicas overlap. For one replica at this rate, an assumed five-minute tail adds **$0.1773**; a warm minimum that keeps one replica allocated for 720 hours gives **$1,531.87** in this scenario. These are gross compute-only estimates before any applicable free grants, discounts or tax, not quoted bills. Check your allocation and settled meters before using the rate to forecast cash spend.
+
+**Do not budget a fixed five-minute tail from the docs.** The [scaling guide](https://learn.microsoft.com/en-us/azure/container-apps/scale-app) shows 300 seconds in its KEDA behavior and queue example. That is not a measured HTTP GPU replica tail, an upper bound on billed time, or a meter cutoff. If you already have an isolated service and billing records, compare a zero-minimum window with a warm-minimum window using the same traffic and observation period. Count pre-warm in the warm case. Use the [revision-scoped replica list](https://learn.microsoft.com/en-us/cli/azure/containerapp/replica?view=azure-cli-latest) to log replica identity, last response time, last presence, first absence, and any failed poll; use the billing export separately to reconcile GPU, vCPU and memory quantities.
+
+For example, if one T4 replica is last seen 285 seconds after the final response and first absent at 300 seconds, a clean observation sequence brackets *visibility* at 285–300 replica-seconds. At the scenario rate, that would be **$0.1684–$0.1773 if the meters followed the same interval**. Those are synthetic timestamps, not observed Azure usage. Add overlapping replica intervals separately; missed short-lived replicas and failed polls can invalidate the bracket. If a warm replica is still visible when observation ends, report only the time observed, not an invented stop time. A configured replica maximum is not a spending cap. If you cannot match settled meters to the workload, report the lifecycle observations without claiming a measured cost.
 
 ## Northflank: price the whole service, then check its GPU-hours
 
@@ -386,6 +408,8 @@ Apply promotional credit only after the base lifecycle is understood. The [GPU c
 
 Northflank adds a separate allocation and attribution lesson: its H100 public count listings conflict, so neither a universal eight-GPU minimum nor one-GPU account availability is established. At the December 11 component rate, conditional one- and selected observed eight-H100 scenarios are $2.74 and $21.92/hour GPU-only, before required CPU and memory. A per-GPU component is not a one-GPU deployment quote, and returned end-of-hour labels and complete service-level pages help reconcile aggregate usage, but cannot identify a particular replica’s idle tail. Manual zero makes the service unavailable; automatic request waking is not established by the checked documentation.
 
+Azure Container Apps adds an important exception to generic Consumption pricing: a retained GPU replica stays at the active rate. West Europe T4 is an option if the workload fits and the profile and quota are available; use the complete active compute rate and leave the HTTP idle tail unpriced until you have attributable observations.
+
 Cloud Run illustrates the same principle: a zero minimum does not make instance time free between requests, and its L4/RTX products cannot be inserted into an H100 rate ranking without a like-for-like hardware and price basis. The defensible buying order is hardware fit, complete product price, wake behavior, billable lifecycle, and then measured workload evidence. The smallest hourly number matters only after the endpoint can become ready, serve correctly, and stop charging in the way the forecast assumes.
 
 ## Continue the deployment decision
@@ -396,6 +420,8 @@ Cloud Run illustrates the same principle: a zero minimum does not make instance 
 
 ## Sources
 
+- Azure Container Apps, checked Dec. 13: [billing](https://learn.microsoft.com/en-us/azure/container-apps/billing), [pricing](https://azure.microsoft.com/en-us/pricing/details/container-apps/), [serverless GPU eligibility](https://learn.microsoft.com/en-us/azure/container-apps/gpu-serverless-overview), [profile sizing](https://learn.microsoft.com/en-us/azure/container-apps/workload-profiles-manage-cli), [quota](https://learn.microsoft.com/en-us/azure/container-apps/quotas), [scaling behavior](https://learn.microsoft.com/en-us/azure/container-apps/scale-app), [replica list](https://learn.microsoft.com/en-us/cli/azure/containerapp/replica?view=azure-cli-latest) and [West Europe retail meter capture](https://prices.azure.com/api/retail/prices?$filter=serviceName%20eq%20%27Azure%20Container%20Apps%27%20and%20armRegionName%20eq%20%27westeurope%27). No Azure resources were provisioned or invoice records accessed.
+
 Cloud Run GPU lifecycle claims were checked against official Google documentation on **October 4, 2026**. No Cloud Run dollar rate or measured lifecycle result is asserted. Cloud Run remains unpriced here. The H100 table retains the separate verification dates for each provider.
 
 - [Cloud Run GPU configuration](https://docs.cloud.google.com/run/docs/configuring/services/gpu) — GPU options, instance billing, minimum-instance charges and redundancy setting; checked Oct. 4
@@ -403,7 +429,7 @@ Cloud Run GPU lifecycle claims were checked against official Google documentatio
 - [Cloud Run GPU best practices](https://docs.cloud.google.com/run/docs/configuring/services/gpu-best-practices) and [monitoring](https://docs.cloud.google.com/run/docs/monitoring) — concurrency/autoscaling and observable lifecycle metrics; checked Oct. 4
 - [Cloud Run pricing](https://cloud.google.com/run/pricing) — official price lookup, with no rate extracted or quoted in this update; checked Oct. 4
 
-This comparison combines the original **November 4, 2026** price pass with the **November 20** RunPod Flex check, **December 6** Baseten confirmation the **December 10** Northflank API check, and **December 11** pricing rechecks. Northflank’s public H100 count differed between December 9 and the December 10–11 captures; what an account can order remains unverified. Other lifecycle contracts retain their stated dates. Reaching a URL again does not verify every historical claim or constitute an account test.
+This comparison combines the original **November 4, 2026** price pass with the **November 20** RunPod Flex check, **December 6** Baseten confirmation, the **December 10** Northflank API check, and the scoped **December 11–12** rechecks listed above. Northflank’s public H100 count differed between December 9 and the December 10–11 captures; what an account can order remains unverified. Other lifecycle contracts retain their stated dates. Reaching a URL again does not verify every historical claim or constitute an account test.
 
 - [Koyeb pricing](https://www.koyeb.com/pricing) — H100 rate and included resources; checked Nov. 4
 - [Koyeb scale-to-zero](https://www.koyeb.com/docs/run-and-scale/scale-to-zero) — GPU eligibility, preview status, idle conditions, wake path, and protocol boundary; checked Aug. 28
