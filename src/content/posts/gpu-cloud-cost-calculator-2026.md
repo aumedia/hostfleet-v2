@@ -1,8 +1,8 @@
 ---
 title: "GPU cloud cost calculator: retries, idle time and retained storage"
-description: "Estimate cloud GPU costs from billable time, not useful runtime. Model Cloud Run L4 job retries and learn when a billing export can confirm the cost of one execution."
+description: "Estimate GPU cloud costs from billable time, not runtime. Compare Scaleway L4 Standby and power-off costs, retained resources, and Cloud Run job retries."
 pubDate: "2026-08-09"
-updatedDate: "2026-12-12"
+updatedDate: "2026-12-14"
 category: "ai-hosting"
 author: "Alex Harmon"
 draft: false
@@ -10,8 +10,9 @@ draft: false
 
 *Affiliate disclosure: HostFleet may earn a commission through the labeled signup links on this page. That does not change our analysis. See our [methodology and affiliate policy](https://hostfleet.net/about/).*
 
-**Source-backed prices and billing rules; calculated costs are estimates, not measured invoices.** For a Cloud Run L4 batch job, apply the one-minute floor to each started instance, then sum the attempts. The December 12, 2026 update shows how to compare that estimate with an existing billing export without treating job-level metrics as a per-attempt invoice. Pricing and older billing rules retain their individual check dates. No GPU was rented, account capacity checked, restoration attempted or invoice measured.
+**Source-backed prices and billing rules; calculated costs are estimates, not measured invoices.** For Scaleway’s PAR-1 L4, putting the VM in Standby keeps compute billing; powering it off to Stopped pauses compute billing, but not retained storage and reserved flexible IPv4. The December 14, 2026 refresh shows how to budget that difference using the exact euro-denominated tariff. The Cloud Run Jobs examples still show how to apply the per-instance minimum and reconcile retries against an existing billing export. Each price and billing rule retains its own check date. No GPU was rented, account capacity checked, restoration attempted or invoice measured.
 
+> **Scaleway PAR-1 L4 catalog, tariff and lifecycle documentation checked:** December 14, 2026; EUR before tax<br>
 > **Cloud Run Jobs logging, monitoring and detailed export documentation checked:** December 12, 2026<br>
 > **Cloud Run L4 Jobs component rates, minimum billing, retries and cancellation checked:** December 7, 2026; Iowa / Default USD<br>
 > **Hyperstack on-demand prices, flavors and billing/hibernation checks:** December 4, 2026<br>
@@ -24,7 +25,7 @@ draft: false
 > **Nebius L40S components, 12 presets, billing rules and Network SSD rate checked:** November 27, 2026<br>
 > **Other cited release, storage and billing rules retained:** October 16, 2026; except DigitalOcean GPU compute billing (November 21) and Hyperstack (December 4)<br>
 > **Dataset-wide verification baseline:** September 24, 2026; this targeted refresh does not advance that date<br>
-> **Currency:** public USD list prices before tax; Nebius USD prices apply outside its Israeli-company pricing scope<br>
+> **Currency:** public list prices before tax; Scaleway stays in EUR, all other examples use USD, and Nebius USD prices apply outside its Israeli-company pricing scope<br>
 > **Planning conventions:** eight useful hours, a 168-hour week, and a 720-hour sensitivity case—not provider monthly billing promises
 
 # GPU cloud cost calculator: complete resources, billable time and retained storage
@@ -302,12 +303,13 @@ Before a paid test, save the account-visible exact preset, region and currency q
 
 ## Stop is not a universal billing boundary
 
-Hyperstack's row was checked **December 4, 2026**; Paperspace's row was checked **November 11, 2026**; Thunder's row retains its **October 24, 2026** check. The remaining rules in this table retain their linked official-documentation checks from **October 16, 2026**. Nebius's separately dated rule appears above. They establish documented state treatment, not exact asynchronous ledger timestamps.
+Scaleway’s row was checked **December 14, 2026**. Hyperstack's row was checked **December 4, 2026**; Paperspace's row was checked **November 11, 2026**; Thunder's row retains its **October 24, 2026** check. The remaining rules in this table retain their linked official-documentation checks from **October 16, 2026**. Nebius's separately dated rule appears above. They establish documented state treatment, not exact asynchronous ledger timestamps.
 
 | Product | Documented compute-release action | Remaining cost or operational boundary |
 |---|---|---|
 | [Thunder](https://www.thundercompute.com/docs/guides/stopping-instances.md) | Delete the instance; no native Stop feature | Snapshot/delete/restore workflow; retained snapshots bill separately; checked Oct. 24, 2026 |
 | [Hyperstack](https://docs.hyperstack.cloud/docs/billing/states-and-billing/) | Hibernate or delete; **Stop/SHUTOFF remains billed** | Hibernate retains billable root data, any retained IP and attached volumes; checked Dec. 4, 2026 |
+| [Scaleway](https://www.scaleway.com/en/docs/instances/reference-content/instance-states/) | Power off to **Stopped**; **Standby remains billed** | Retained volumes and reserved flexible IPv4 can remain billable; checked Dec. 14, 2026 |
 | [Jarvis Labs](https://docs.jarvislabs.ai/faqs/) | Pause or delete releases GPU resources | Paused data bills separately; released GPU capacity is not guaranteed on resume |
 | [RunPod](https://docs.runpod.io/pods/manage-pods) | Stop releases GPU; termination deletes the Pod | Container disk is cleared on stop; local volume survives stop, not termination; separate network volume survives either |
 | [Koyeb](https://www.koyeb.com/docs/run-and-scale/scale-to-zero) | Eligible GPU Service can set minimum Instances to zero | Public preview; default idle period is five minutes, and idle/wake conditions apply |
@@ -318,6 +320,23 @@ Hyperstack's row was checked **December 4, 2026**; Paperspace's row was checked 
 For a Koyeb A100, one nominal five-minute default idle tail is `1.60 × 5/60 = $0.1333`, before useful work, startup, additional Instances or other costs. It is not a per-request fee or a measured cold-start result. Use the [serverless GPU matrix](https://hostfleet.net/serverless-gpu-pricing-matrix-2026/) when request wake-up and warm minimums determine the architecture.
 
 Verda's [billing documentation](https://docs.verda.com/welcome-to-verda/pricing-and-billing), checked October 16, describes prepaid **10-minute increments**, with an unused terminated portion refunded within the next billing period. Using the **November 18 headline $2.410/hour** input with that older billing rule, one nominal block is **$0.401667** (rounded to six decimals). That is cash-flow arithmetic, not a nonrefundable minimum-charge claim. Shutting down instead of deleting leaves another **$385.60** of estimated compute in the 160-hour failure case.
+
+## Scaleway L4: Standby and Stopped have different costs
+
+**PAR-1 public tariff and lifecycle checked December 14, 2026.** The [GPU price card](https://www.scaleway.com/en/pricing/gpu/) displays **€0.79/hour** before tax for the L4-1-24G. The same page’s structured price for `/instance/server/l4_1_24g/fr-par-1` is **€0.013125/minute**, equivalent to **€0.7875/hour**; the storefront marks its hourly and monthly entries as approximations. The [PAR-1 Instance catalog](https://api.scaleway.com/instance/v1/zones/fr-par-1/products/servers?page=1&page_size=100) lists one NVIDIA L4 with 24 GiB VRAM, 8 vCPU and 48 GiB RAM. Its legacy hourly and monthly fields both return zero, which conflicts with the public tariff and should not be used as a free quote. The catalog identifies the shape, not live capacity or account eligibility. This EUR example sits outside HostFleet’s USD comparison table.
+
+**Model a one-hour window, not a one-hour minimum.** The [Instance pricing guide](https://www.scaleway.com/en/docs/instances/reference-content/understanding-instance-pricing/) describes billing in hourly terms; the storefront’s per-minute rate is a price input, not proof of partial-minute rounding or when an asynchronous stop lands in the ledger. The estimates below start from assumed **billable compute minutes**, not useful runtime. They exclude attached storage, reserved IPs, transfers, taxes, and any extra time from provisioning or delayed shutdown.
+
+| What happens in the 60-minute window? | Assumed billed compute | Estimated compute, EUR before tax |
+|---|---:|---:|
+| Power-off has completed after 10 billed minutes; VM stays Stopped | 10 min | €0.13125 |
+| VM enters Standby after 10 minutes and stays there | 60 min | €0.78750 |
+| Power-off has completed after 30 billed minutes; VM stays Stopped | 30 min | €0.39375 |
+| VM stays Running throughout | 60 min | €0.78750 |
+
+In the 10-minute case, leaving the machine in Standby adds **€0.65625 in compute** versus a completed power-off. [Standby](https://www.scaleway.com/en/docs/instances/how-to/use-standby-mode/) preserves the allocation and keeps compute, storage and flexible IP billing running. The [power-off procedure](https://www.scaleway.com/en/docs/instances/how-to/power-off-instance/) separately instructs you to shut down the guest and then power off the Instance; the operation can take time. Check that the control plane reports **Stopped**. That is evidence of the documented compute-release state, not the exact invoice timestamp.
+
+**Stopping compute is only one part of cleanup.** Add each retained volume’s rate × retention duration and any reserved flexible IPv4’s rate × reservation duration, using the account’s quoted units. The [console deletion guide](https://www.scaleway.com/en/docs/instances/how-to/delete-instance/) says it keeps Block Storage by default, while the option to delete associated flexible IPs is preselected. Check the actual options and verify the volume and IP inventory independently after deletion; don’t infer that a missing VM means its add-ons are gone. Before a paid test, confirm the exact zone quote and quota, meter rounding, and permissions to remove disposable add-ons. If you already have usage records, match them to the Instance, volume and IP IDs before comparing them with this estimate.
 
 ## Hyperstack: Stop keeps the GPU bill; Hibernate trades it for storage costs
 
@@ -552,6 +571,8 @@ For this mixed-date selected A100 set (Hyperstack December 4; RunPod/Verda Novem
 
 ## Source notes
 
+**Scaleway targeted check, December 14, 2026:** rechecked the public GPU price card, exact structured PAR-1 price, public Instance catalog and lifecycle references linked above against HostFleet’s December 13 saved capture and offline arithmetic. Neither the price precision nor the documented states establish real invoice rounding, stop latency or stock. No other rates were refreshed.
+
 **Cloud Run Jobs attribution, December 12, 2026:** rechecked the official logging, Monitoring resource and metric references, and the detailed export schema and delivery documentation linked above. The hour-boundary example is illustrative. December 7 pricing inputs and all other dated rate checks are unchanged.
 
 **Cloud Run Jobs targeted check, December 7, 2026:** rechecked the regular Jobs table for Iowa, its GPU shape and the linked task, retry, parallelism and cancellation contracts against live Google sources. Decimal calculations agree with HostFleet’s December 6 L4 Jobs evidence. The separately dated November 29 Services scenarios are not Jobs pricing evidence. No execution, capacity check, cancellation timing or settlement was measured.
@@ -566,6 +587,6 @@ For this mixed-date selected A100 set (Hyperstack December 4; RunPod/Verda Novem
 
 **Thunder's four one-GPU rates and included resources, snapshot pricing and cited lifecycle/billing contracts retain October 24, 2026 checks; only its selected A100 base rate and bundle were rechecked November 11.** The [visible pricing table](https://www.thundercompute.com/pricing), [pricing API](https://api.thundercompute.com:8443/v1/pricing) and [current specs API](https://api.thundercompute.com:8443/v2/specs) agree on the selected base shapes. The four GPU prices match the Thunder entries in HostFleet's dataset. New integrations should use current mode-less specs; Thunder's [create-instance contract](https://www.thundercompute.com/docs/api-reference/instances/create-instance.md) says the legacy `mode` field does not select execution mode. Snapshot-size billing, restoring-state compute, partial-minute rounding and exact meter timestamps remain unresolved in the checked public contracts.
 
-**The Paperspace Machines pricing, auto-shutdown, states, deactivation, public-IP and Machine API sources were checked November 11, 2026. The timer-update contract remains contradictory and no timer or paid test was run. Apart from Hyperstack rechecked December 4 and DigitalOcean GPU compute billing rechecked November 21, all remaining release, storage, snapshot, spending-alert and invoice-attribution rules retain October 16 checks and were not rechecked in this refresh.** Their prices and examples remain explicitly dated. A newer check date on this article does not make those older inputs current purchase quotes. The wider HostFleet dataset retains its **September 24** full-table baseline. Conversions and scenarios are derived under the assumptions beside each example. No authenticated billing export, paid experiment, second-level meter cutoff, restoration success rate, workload performance or live inventory was measured.
+**The Paperspace Machines pricing, auto-shutdown, states, deactivation, public-IP and Machine API sources were checked November 11, 2026. The timer-update contract remains contradictory and no timer or paid test was run. Apart from the separately dated Scaleway, Nebius, Hyperstack, Paperspace, Thunder and DigitalOcean checks above, the remaining release, storage, snapshot, spending-alert and invoice-attribution rules retain October 16 checks and were not rechecked in this refresh.** Their prices and examples remain explicitly dated. A newer check date on this article does not make those older inputs current purchase quotes. The wider HostFleet dataset retains its **September 24** full-table baseline. Conversions and scenarios are derived under the assumptions beside each example. No authenticated billing export, paid experiment, second-level meter cutoff, restoration success rate, workload performance or live inventory was measured.
 
 *Comparing an allocated Pod with a GPU Droplet? These are labeled affiliate links: <a href="/go/runpod" rel="sponsored nofollow">RunPod signup (affiliate)</a> and <a href="/go/digitalocean-gpu" rel="sponsored nofollow">DigitalOcean GPU signup (affiliate)</a>. HostFleet may earn a commission at no extra cost to you. Check the launch-time card, region, quote, storage and cleanup behavior before buying; every evidence citation above remains direct.*
