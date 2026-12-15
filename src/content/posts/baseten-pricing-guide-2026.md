@@ -1,15 +1,15 @@
 ---
 title: "Baseten pricing 2026: GPU rates, replica minutes and stopping spend"
-description: "Six Baseten GPU rates verified December 2026, plus warm-replica costs, partial-minute billing scenarios, and how to check deployment usage before scaling up."
+description: "Six Baseten GPU rates verified December 2026. Compare conflicting B200 VRAM listings, warm-replica costs, and how to reconcile billed deployment minutes."
 pubDate: 2026-07-26
-updatedDate: "2026-12-11"
+updatedDate: "2026-12-15"
 category: "ai-hosting"
 author: Alex Harmon
 draft: false
 ---
-**Source-backed pricing guide; estimates are labeled.** HostFleet rechecked Baseten's six tracked GPU rates on **December 11, 2026**, and synchronous request behavior on **December 10, 2026**. The public Dedicated Inference pricing table confirms five rates; Baseten's [instance type reference](https://docs.baseten.co/deployment/resources#instance-type-reference) confirms the Dedicated Inference T4 rate and five exact shapes. Billing, the billing API, and standard autoscaling settings were checked December 9. Other lifecycle checks retain their November 7 date. HostFleet did not run a paid test, authenticate to the billing API, or measure availability, latency, or teardown. See the [HostFleet methodology](https://hostfleet.net/about/).
+**Source-backed pricing guide; estimates are labeled.** HostFleet rechecked Baseten's six tracked GPU rates on **December 15, 2026**, and synchronous request behavior on **December 10, 2026**. The public Dedicated Inference pricing table confirms five rates; Baseten's [instance type reference](https://docs.baseten.co/deployment/resources#instance-type-reference) confirms the Dedicated Inference T4 rate and five exact shapes. Billing, the billing API, and standard autoscaling settings were checked December 9. Other lifecycle checks retain their November 7 date. HostFleet did not run a paid test, authenticate to the billing API, or measure availability, latency, or teardown. See the [HostFleet methodology](https://hostfleet.net/about/).
 
-> **Rates checked:** December 11, 2026
+> **Rates and public GPU memory listings checked:** December 15, 2026
 > **Synchronous request lifecycle checked:** December 10, 2026
 > **Billing and standard autoscaling checked:** December 9, 2026
 > **Other lifecycle and CLI docs checked:** November 7, 2026
@@ -41,9 +41,9 @@ For the cross-provider view, use [HostFleet's serverless GPU pricing matrix](htt
 
 The practical budgeting unit is **replica-minutes**, not successful prediction seconds. If short workloads frequently start and stop, the other variable is where the meter rounds: the same runtime can produce a different estimate if each lifetime rounds separately.
 
-## Six Baseten GPU rates checked December 11, 2026
+## Six Baseten GPU rates checked December 15, 2026
 
-On **December 11, 2026**, [Baseten's public Dedicated Inference pricing table](https://www.baseten.co/pricing/) confirmed the tracked L4, A10G, A100, H100 and B200 rates. The public page lists T4 under Training Compute, not Dedicated Inference. The [official instance type reference](https://docs.baseten.co/deployment/resources#instance-type-reference) lists the Dedicated Inference T4 SKU `T4x4x16` at $0.01052/min and confirms rates and CPU/RAM allocations for five exact SKUs. The pricing table still lists the 80 GiB A100, but the current instance-price table does not list the previously documented `A100:12x144` SKU. Confirm the exact A100 offer and CPU/RAM in your account before budgeting for it.
+On **December 15, 2026**, [Baseten's public Dedicated Inference pricing table](https://www.baseten.co/pricing/) confirmed the tracked L4, A10G, A100, H100 and B200 rates. The public page lists T4 under Training Compute, not Dedicated Inference. The [official instance type reference](https://docs.baseten.co/deployment/resources#instance-type-reference) lists the Dedicated Inference T4 SKU `T4x4x16` at $0.01052/min and confirms rates and CPU/RAM allocations for five exact SKUs. The pricing table still lists the 80 GiB A100, but the current instance-price table does not list the previously documented `A100:12x144` SKU. Confirm the exact A100 offer and CPU/RAM in your account before budgeting for it.
 
 These are Baseten Dedicated Inference rates, not GPU-only components to add to a separate host bill. VRAM is accelerator memory; it is not host RAM. Hourly equivalents below are the raw rates multiplied by 60, not a separate hourly tariff.
 
@@ -54,9 +54,15 @@ These are Baseten Dedicated Inference rates, not GPU-only components to add to a
 | A10G | `A10Gx4x16` | 4 / 16 GiB | 24 GiB | $0.02012/min | $1.2072/hr |
 | A100 | Not listed in current instance-price table | Confirm in account | 80 GiB | $0.06667/min | $4.0002/hr |
 | H100 | `H100` | 16 / 118 GiB | 80 GiB | $0.10833/min | $6.4998/hr |
-| B200 | `B200` | 16 / 224 GiB | 180 GiB | $0.16633/min | $9.9798/hr |
+| B200 | `B200` | 16 / 224 GiB | 180 GiB (instance docs); 192 GiB (pricing page) | $0.16633/min | $9.9798/hr |
 
-Baseten documents rounding up partial minutes when a replica dies mid-request; normal scale-down rounding is not specified in the same billing reference. Larger CPU/RAM shapes can cost more; a fractional H100 MIG is not a whole H100. This table covers the six tracked dataset cells, not every instance in Baseten's catalog. The exact B200 SKU follows the instance reference (180 GiB VRAM); the public pricing table labels B200 as 192 GiB at the same rate. Confirm the offered memory before sizing a model against either figure. A list price does not establish GPU stock, account access, throughput, or cold-start duration.
+Baseten documents rounding up partial minutes when a replica dies mid-request; normal scale-down rounding is not specified in the same billing reference. Larger CPU/RAM shapes can cost more; a fractional H100 MIG is not a whole H100. This table covers the six tracked dataset cells, not every instance in Baseten's catalog. The B200 sources agree on price, not on memory. Do not treat either figure as a measured capacity guarantee. A list price does not establish GPU stock, account access, throughput, or cold-start duration.
+
+### Where the B200 memory listings disagree
+
+The [Dedicated Inference price card](https://www.baseten.co/pricing/) gives the B200 **192 GiB VRAM**; the [instance type reference](https://docs.baseten.co/deployment/resources#instance-type-reference) gives the `B200` shape **180 GiB VRAM** with 16 vCPU and 224 GiB of host RAM. Both still list **$0.16633 per replica-minute** as of December 15, 2026. HostFleet’s December 10 and December 14 price-card captures show the advertised label moving from 180 to 192 GiB without a tariff change. The same captures show the A10G description moving from “24 GiB VM” to “24 GiB VRAM,” also without a rate change. These are changes to public listings, not evidence that a device or configuration changed.
+
+**Budget with the verified rate; size with the exact deployment.** At the listed rate, one continuously allocated B200 replica for 30 days is an estimated **$7,185.46** in compute before builds, surcharges, credits or tax. That estimate is the same under either memory label. If the deployment choice depends on the extra 12 GiB, confirm the exact instance and units in the account selector or with Baseten before committing to a warm floor. On an existing deployment, check device-visible memory and peak allocation under representative context lengths and concurrency; model weights alone do not account for the KV cache or runtime buffers. If the account and deployed device have not been checked, treat usable capacity as unverified, not as 192 GiB.
 
 ## What one or two warm replicas cost for 30 days
 
@@ -71,7 +77,7 @@ A warm floor is the cleanest recurring estimate because it does not depend on re
 | H100 | $4,679.86 | $9,359.71 |
 | B200 | $7,185.46 | $14,370.91 |
 
-**Estimate assumptions:** public USD per-minute rates verified December 11; 43,200 minutes per replica for a 30-day month; one Baseten instance per replica; no traffic-driven replicas, image builds, model distribution surcharge, negotiated discount, credit, tax, or partial-month usage. Totals are rounded to cents only after multiplication.
+**Estimate assumptions:** public USD per-minute rates verified December 15; 43,200 minutes per replica for a 30-day month; one Baseten instance per replica; no traffic-driven replicas, image builds, model distribution surcharge, negotiated discount, credit, tax, or partial-month usage. Totals are rounded to cents only after multiplication.
 
 This table does not say that two replicas are always necessary. Baseten's autoscaling guidance says one or more warm replicas avoid scale-from-zero, while two or more provide replica redundancy. The right floor depends on the service-level requirement. A development endpoint may accept zero. A latency-sensitive production endpoint may justify one. A service that must retain a warm replica while another fails or restarts may require two.
 
@@ -139,7 +145,7 @@ Select `dedicated_usage.breakdown[]` by the exact `billable_resource.id` and `ki
 
 The documented amount fields can be numbers or decimal strings. Use decimal arithmetic for reconciliation rather than binary floating-point, and use an account-specific contracted rate if applicable.
 
-**Worked estimate:** assume one `L4:4x16` deployment reports exactly 25 billable minutes, no instance changes, and the December 11 public list rate with no discount. Its expected compute component is:
+**Worked estimate:** assume one `L4:4x16` deployment reports exactly 25 billable minutes, no instance changes, and the December 15 public list rate with no discount. Its expected compute component is:
 
 **25 × $0.01414 = $0.3535**, or about **$0.35** rounded to cents.
 
@@ -164,7 +170,7 @@ The [replica billing reference](https://docs.baseten.co/organization/billing#rep
 | Round each lifetime up to a whole minute | 170 min / $18.42 | 161 min / $17.44 |
 | Pool the deployment's seconds and round once for this window | 161 min / $17.44 | 161 min / $17.44 |
 
-At the **December 11 H100 rate of $0.10833 per replica-minute**, the two models differ by **nine minutes, or about $0.97** before rounding the displayed totals. Neither row is a confirmed rule or an invoice bound. Both exclude builds, surcharges, credits, taxes, overlaps, crashes, and replacement replicas. If you haven't measured the time from workload start to termination, the rounding calculation is less useful than getting that window right: a ready timestamp misses billable initialization, while the last response misses the idle tail.
+At the **December 15 H100 rate of $0.10833 per replica-minute**, the two models differ by **nine minutes, or about $0.97** before rounding the displayed totals. Neither row is a confirmed rule or an invoice bound. Both exclude builds, surcharges, credits, taxes, overlaps, crashes, and replacement replicas. If you haven't measured the time from workload start to termination, the rounding calculation is less useful than getting that window right: a ready timestamp misses billable initialization, while the last response misses the idle tail.
 
 **Check existing history before paying for a test.** Look for a deployment with one SKU, a UTC day with no unrelated traffic or overlapping replicas, and existing lifecycle records for multiple normal terminations. Export the exact deployment's daily `minutes` and `compute_cost` after the usage refresh. Compare them with both calculations using the recorded lifetimes and your actual rate. A match is evidence for that deployment and day, not a universal billing rule: the API returns deployment totals, not per-replica meter events. If records lack actual workload-start or termination timestamps, or both calculations give the same total, the export cannot distinguish the models. Ask Baseten what it rounds before using a one-minute difference to justify a policy change.
 
@@ -367,7 +373,7 @@ If the buying question is raw accelerator rental rather than a managed inference
 
 Baseten's public rate card remains clear. The main budgeting mistake is treating the per-minute number as if only successful prediction time counts.
 
-- All six tracked rates were confirmed December 11: five by the public Dedicated Inference pricing table and T4 by the instance type reference. The A100 rate is still listed, but the exact previously documented A100 SKU is not in the current instance-price table.
+- All six tracked rates were confirmed December 15: five by the public Dedicated Inference pricing table and T4 by the instance type reference. The A100 rate is still listed, but the exact previously documented A100 SKU is not in the current instance-price table.
 - One continuously warm replica costs about $454 to $7,185 per 30 days across the six tracked GPUs; a two-replica floor doubles that range.
 - Model loading, engine initialization, warm idle time, and termination delay can all be billable.
 - The standard default can scale to zero but cannot scale beyond one replica until maximum replicas is raised.
@@ -384,7 +390,7 @@ Choose the exact instance, set the minimum floor from the latency and redundancy
 
 ## Sources
 
-**Checked December 11, 2026:** five raw rates in the public Dedicated Inference pricing table and five exact SKUs in the instance type reference, including the sixth tracked rate (T4). **Checked December 10, 2026:** synchronous request lifecycle and the CLI backpressure-policy flag. **Checked December 9, 2026:** billing, budget, billing API, and standard autoscaling documentation. **Checked November 7, 2026:** startup phases, wake behavior, deactivation/deletion restrictions, and cleanup CLI commands. No paid run, account-level export, or benchmark was performed.
+**Checked December 15, 2026:** the conflicting B200 public VRAM listings, five raw rates in the public Dedicated Inference pricing table and five exact SKUs in the instance type reference, including the sixth tracked rate (T4). **Checked December 10, 2026:** synchronous request lifecycle and the CLI backpressure-policy flag. **Checked December 9, 2026:** billing, budget, billing API, and standard autoscaling documentation. **Checked November 7, 2026:** startup phases, wake behavior, deactivation/deletion restrictions, and cleanup CLI commands. No paid run, account-level export, or benchmark was performed.
 
 - [Baseten instance reference](https://docs.baseten.co/deployment/resources) — Dedicated Inference T4 rate and current exact SKU allocations, instance-type precedence, and hardware-change copies
 - [Baseten pricing](https://www.baseten.co/pricing/) — public Dedicated Inference pricing table, including the 80 GiB A100 row
