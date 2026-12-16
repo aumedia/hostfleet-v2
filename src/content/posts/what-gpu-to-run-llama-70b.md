@@ -1,16 +1,17 @@
 ---
 title: "What GPU do you need to run Llama 70B? VRAM and complete VM costs"
-description: "Size Llama 70B GPU memory, context and KV cache, then price Nebius L40S presets without confusing host RAM with VRAM or GPU-only rates with VM costs."
+description: "Size Llama 70B for real context and concurrency. Compare conflicting B200 memory listings, calculate BF16 headroom, and separate GPU prices from VM costs."
 pubDate: 2026-07-29
-updatedDate: 2026-11-23
+updatedDate: 2026-12-16
 category: "ai-hosting"
 author: Alex Harmon
 draft: false
 ---
 
-**Source-backed deployment guide; calculations are labeled.** The November 23 refresh adds Nebius L40S complete-VM estimates and distinguishes host RAM from GPU VRAM. Nebius now documents its B300 at **270 GB**, so this guide uses that provider-specific specification instead of the older 288 GB label; it does not infer that every B300 offering has the same exposed memory. The memory model uses Meta's Llama architecture paper and Llama 3.3 model card plus inference-runtime documentation. The selected cloud-rate ladder began with a September 16 source check; Nebius's B300 price was updated from its October 1 effective-date notice, and Koyeb's H200/B200 list rates and public catalog-access flags were checked October 6. HostFleet did not benchmark tokens per second, latency, model quality, cloud capacity, account entitlement, or cold starts. Read the [HostFleet methodology and affiliate policy](https://hostfleet.net/about/) for how sourced and measured claims are separated.
+**Source-backed deployment guide; calculations are labeled.** The December 16 refresh uses a conflicting Baseten B200 specification to show why the exact GPU SKU and the memory your runtime can use matter more than the GPU name. The November 23 Nebius L40S estimates still distinguish host RAM from GPU VRAM. Nebius now documents its B300 at **270 GB**, so this guide uses that provider-specific specification instead of the older 288 GB label; it does not infer that every B300 offering has the same exposed memory. The memory model uses Meta's Llama architecture paper and Llama 3.3 model card plus inference-runtime documentation. The selected cloud-rate ladder began with a September 16 source check; Nebius's B300 price was updated from its October 1 effective-date notice, and Koyeb's H200/B200 list rates and public catalog-access flags were checked October 6. HostFleet did not benchmark tokens per second, latency, model quality, cloud capacity, account entitlement, or cold starts. Read the [HostFleet methodology and affiliate policy](https://hostfleet.net/about/) for how sourced and measured claims are separated.
 
 **Selected GPU rates:** Massed Compute, Hyperstack, and Nebius RTX PRO 6000 last checked September 16; Nebius B300 effective October 1; Koyeb H200/B200 rechecked October 6, 2026<br>
+**Baseten dedicated B200 rate and published VRAM conflict checked:** December 16, 2026; no hardware or billing test<br>
 **Nebius L40S component rates, all 12 presets, and B300 memory specification checked:** November 23, 2026; source inspection, not deployment measurement<br>
 **Full GPU dataset last verified:** September 24, 2026 (later targeted provider patches do not move this date)<br>
 **Koyeb public catalog status observed:** October 6, 2026<br>
@@ -33,7 +34,7 @@ The September refresh also makes the 48 GB cost boundary less abstract. Massed C
 | 4-bit, one short sequence | **48 GB** | About 35 GB of raw weights leaves limited room for quantization overhead, runtime allocations, and cache |
 | 4-bit, 32K context or several active short sequences | **80–96 GB** | A BF16 KV cache is about 10 GiB per full 32K sequence before runtime overhead |
 | 8-bit, one short sequence | **80 GB lab floor; 96 GB safer** | Raw 8-bit weights are about 70 GB, so an 80 GB card has little operating headroom |
-| BF16/FP16, short-to-moderate context | **180 GB** | Raw weights are about 140 GB; a 141 GB H200 is not a practical fit |
+| BF16/FP16, short-to-moderate context | **180 GB** | Raw weights are about 130.4 GiB; the cache and runtime still need room |
 | BF16/FP16 near 128K, or more concurrency | **270 GB or multiple GPUs** | One full BF16 128K KV cache is about 40 GiB before runtime allocations |
 
 These are **capacity starting points**, not speed recommendations. A newer GPU can be faster than an older card with the same VRAM, and an engine may not support every quantization or accelerator equally well. Confirm software compatibility and measure the exact deployment before buying reserved capacity.
@@ -99,7 +100,7 @@ vLLM documents an FP8 KV-cache option that can reduce the cache footprint and al
 
 Weights plus theoretical cache still do not equal a deployable configuration. The engine needs memory for kernels, CUDA graphs, temporary tensors, communication buffers, and its own allocator. The exact requirement changes with engine version, maximum sequence count, batch policy, tensor parallelism, and quantization backend.
 
-This is why an H200 with 141 GB of VRAM is not an honest BF16 Llama 70B recommendation. The raw-weight estimate already consumes roughly 140 decimal GB. There is effectively no room for the serving process or a useful cache.
+A 141 GB H200 is not a safe default for this BF16 workload. Even if the exact device exposed 141 GiB, the roughly 130.4 GiB raw-weight estimate plus one filled 32K BF16 cache would leave only about 0.6 GiB before runtime overhead. A shorter context or different cache format changes the calculation; it does not make the nominal GPU label a fit guarantee.
 
 ## Why context and concurrency change the recommendation
 
@@ -121,11 +122,27 @@ If 8-bit quality is a requirement rather than a habit, compare an 80 GB lab run 
 
 ### BF16 on 180 GB: credible, but not unlimited
 
-A 180 GB B200 leaves roughly 40 GB above the simple 140 GB raw-weight estimate. That makes it the first credible current single-GPU capacity tier for BF16 Llama 70B, but it does not guarantee the model plus a full 128K BF16 cache will fit. That cache alone is about 40 GiB, leaving no honest allowance for the runtime.
+A B200 in the 180 GB class is a plausible single-GPU starting point for BF16 Llama 70B. For the sizing calculation, convert the 140 decimal GB raw-weight estimate to about 130.4 GiB before adding the cache. One filled 128K sequence takes that subtotal to 170.4 GiB, before runtime overhead. Whether the remainder is usable depends on the exact hosted SKU and engine.
 
 For a short or moderate context, 180 GB is a defensible first test. For 128K, multiple simultaneous sequences, or generous allocator headroom, a 270 GB B300 or a supported multi-GPU topology is the safer planning tier.
 
 Multi-GPU changes the operational problem. Tensor parallelism adds topology, communication, placement, and failure-recovery constraints. Capacity may fit across two cards while latency or cost becomes unacceptable. Benchmark the exact topology rather than treating total VRAM as one pooled card.
+
+## Baseten B200: the price agrees, the memory does not
+
+**Sources checked December 16, 2026.** [Baseten's Dedicated Inference pricing page](https://www.baseten.co/pricing/) lists the B200 at **192 GiB VRAM**. Its [instance reference](https://docs.baseten.co/deployment/resources.md#instance-type-reference) lists the single-GPU `B200` at **180 GiB VRAM**, with 16 vCPUs and 224 GiB of **host** RAM. Both give **$0.16633 per minute** (about **$9.98/hour**) for dedicated inference, not training. Both memory listings say GiB, so converting one to decimal GB would not resolve the discrepancy.
+
+The difference matters when a second request arrives. The table uses the guide's rounded 70B BF16 weight estimate (140 decimal GB ≈ 130.4 GiB), a BF16 KV cache, fully occupied sequences and no shared prefixes. It assumes the full stated memory is available and subtracts **no runtime overhead**. Negative headroom means the subtotal already exceeds that hypothetical limit.
+
+| Concurrent context, including generated tokens | Weights + KV cache | Headroom if 180 GiB | Headroom if 192 GiB |
+|---|---:|---:|---:|
+| One filled 128K sequence | 170.4 GiB | 9.6 GiB | 21.6 GiB |
+| One filled 128K + one filled 32K sequence | 180.4 GiB | −0.4 GiB | 11.6 GiB |
+| Two filled 128K sequences | 210.4 GiB | −30.4 GiB | −18.4 GiB |
+
+At 180 GiB, the mixed 128K + 32K workload fails this planning check. At 192 GiB, it merits a test, not a production commitment: the remaining 11.6 GiB still has to cover the engine, allocator and temporary buffers. If the workload only works at the higher listing, lower the context or concurrent sequence limit, evaluate a supported smaller weight or cache format, or choose a larger verified configuration.
+
+**Check before deploying.** Use Baseten's [workspace instance-type listing](https://docs.baseten.co/deployment/resources.md#list-the-instance-types-available-to-your-workspace) to match the exact `B200` ID and one-device count. Compare the GPU's `gpu_memory_limit_mib` with 184,320 MiB (180 GiB) or 196,608 MiB (192 GiB). That is a workspace-advertised limit, not measured allocatable VRAM. If you have an authorized test budget, confirm device-visible memory and measure the exact engine under the intended load before committing. At the public tariff, **15 billed replica-minutes** would be about **$2.49 in compute** (15 × $0.16633), not a 15-minute wall-clock guarantee or a spend cap. The [Baseten pricing guide](https://hostfleet.net/baseten-pricing-guide-2026/) covers billed replica time and cleanup. No instance was rented for this check.
 
 ## Nebius L40S: more host RAM does not buy more GPU memory
 
@@ -278,6 +295,8 @@ The key correction is that weights are only the first line. For the Llama 3 70B 
 Choose the smallest tier that preserves headroom for the intended context and sequence count, then prove it with the exact artifact and runtime. That is less satisfying than a universal GPU name, but it is the difference between a model that loads and a service that stays up.
 
 ## Sources
+
+**December 16, 2026 targeted check:** Baseten’s public pricing page and deployment resource reference agreed on the dedicated single-B200 rate and disagreed on VRAM. The sizing table is arithmetic, not a hardware test. No other rates or catalog entries were revalidated in this refresh.
 
 **November 23, 2026 targeted check:** [Nebius price overview](https://nebius.com/prices), [Compute pricing](https://docs.nebius.com/compute/resources/pricing) and [VM types](https://docs.nebius.com/compute/virtual-machines/types) returned HTTP 200 with substantive rate and preset tables. The new L40S ladder uses these native inputs; the GPU specification lists 48 GB per L40S and 270 GB for Nebius B300. B300 capacity statements above use that current specification, while its $9.50 tariff and 720-hour arithmetic retain the October 1 rate input. Other provider prices, model/runtime claims and lifecycle checks retain their separately stated dates. No broader revalidation or paid test is implied.
 
