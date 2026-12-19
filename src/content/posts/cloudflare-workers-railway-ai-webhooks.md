@@ -1,15 +1,16 @@
 ---
-title: "Cloudflare Workers + Railway for AI webhooks (July 2026): keep ingress thin and move slow jobs to a worker"
-description: "A source-backed deployment guide for handling AI webhooks with Cloudflare Workers at the public edge and Railway for durable job processing, retries, private services, and slow agent work."
+title: "Cloudflare Workers + Railway for AI webhooks: deployment and retry costs"
+description: "Deploy AI webhooks with a durable handoff and estimate Cloudflare Queues retry charges without mistaking queue overage for total inference cost."
 pubDate: 2026-07-22
-updatedDate: 2026-07-22
-category: deploy-ai-apps
+updatedDate: "2026-12-19"
+category: "deploy-ai-apps"
 author: Alex Harmon
 draft: false
 ---
-*Affiliate disclosure: HostFleet may earn a commission if you sign up through links on this page. That never changes the recommendation. Read the live [HostFleet about page](https://hostfleet.net/about/) for methodology and affiliate-policy context. This is a source-backed deployment guide. Platform behavior is based on current Cloudflare and Railway documentation; the architecture recommendations are HostFleet's operational judgment, not a benchmark.*
 
-**Last updated:** July 22, 2026
+*Affiliate disclosure: HostFleet may earn a commission if you sign up through links on this page. That never changes the recommendation. Read the live [HostFleet about page](https://hostfleet.net/about/) for methodology and affiliate-policy context. This is a source-backed deployment guide. Platform behavior is based on the dated Cloudflare and Railway documentation checks below; the architecture recommendations are HostFleet's operational judgment, not a benchmark.*
+
+**Last updated:** December 19, 2026 — Cloudflare Queues pricing, limits, and retry behavior checked. The Railway and other Workers guidance retains its July 22, 2026 research date.
 
 # Cloudflare Workers + Railway for AI webhooks: keep ingress thin and move slow jobs to a worker
 
@@ -76,7 +77,35 @@ That makes `waitUntil()` useful for bounded follow-up such as a non-critical log
 
 An AI webhook often crosses that line quickly. One request can trigger retrieval, a tool call, a model request, and a write back to the source system. Any one of those can be slow or fail transiently. Returning success to the sender before the event is durable turns a temporary failure into a silent loss.
 
-Cloudflare Queues is a legitimate alternative when you want the queue and its consumer to stay on Cloudflare. Cloudflare documents guaranteed delivery, retries, delays, and pull consumers for infrastructure outside Workers. Use that route when Cloudflare is the natural home of the rest of the system. Use the Railway handoff when the durable application and worker already belong on Railway.
+Cloudflare Queues is a legitimate alternative when you want the queue and its consumer to stay on Cloudflare. Cloudflare documents at-least-once delivery by default: a message can be delivered more than once. Queues supports retries, delays, and pull consumers for infrastructure outside Workers. Use that route when Cloudflare is the natural home of the rest of the system. Use the Railway handoff when the durable application and worker already belong on Railway.
+
+## Cloudflare Queues pricing: what a failed webhook job costs to retry
+
+**Source check: December 19, 2026.** If the Worker enqueues directly to Cloudflare instead of posting to Railway ingress, price the queue separately from the downstream work. This is a calculation from Cloudflare’s public documentation, not a hosted test or invoice.
+
+[Cloudflare’s Queues rate card](https://developers.cloudflare.com/queues/platform/pricing/) lists 10,000 operations per day included on Workers Free and 1 million per month included on Workers Paid, with Paid overage at **$0.40 per million operations**. A successful delivery normally costs a write, a read, and a delete **per 64,000-byte chunk**. Each redelivery adds another read per chunk. In a batch of ten one-chunk messages, a retry of the entire batch adds ten reads, not one. Cloudflare counts approximately 100 bytes of internal metadata toward size; leave headroom below the chunk boundary. The [message limit](https://developers.cloudflare.com/queues/platform/limits/) is 128,000 bytes including that metadata.
+
+### Worked estimate: 400,000 messages in one month
+
+Assume batches contain ten messages, the rest of the account uses none of the Paid allowance, and all messages eventually succeed. In the two retry scenarios, one message in each batch fails its first attempt. In the whole-batch case, no individual messages were acknowledged before the failure. Exclude producer duplicates, expirations, pull polling, and dead-letter processing.
+
+| Scenario | Extra message deliveries | Billed-operation count before allowance | Paid Queue overage, estimated |
+|---|---:|---:|---:|
+| Small envelope, no retries | 0 | 1,200,000 | $0.080 |
+| Small envelope, retry only the failed message in each batch | 40,000 | 1,240,000 | $0.096 |
+| Small envelope, redeliver the entire batch after one failure | 400,000 | 1,600,000 | $0.240 |
+| 65,000-byte messages, no retries | 0 | 2,400,000 | $0.560 |
+
+For these cases, multiply the chunk count by three times the message count plus extra deliveries. Subtract the unused allowance (floor the excess at zero), then multiply excess operations by $0.40 per million. Dollar figures are before invoice rounding. They exclude the Workers plan, execution, storage, inference, and any Railway costs. If you have already spent part of your allowance on other queues, use only the remaining allowance in the estimate.
+
+### Keep queue retries from becoming duplicate inference
+
+- **At intake:** after validation, enqueue a stable event ID and a reference to larger inputs stored separately. Return the sender’s expected success response only after enqueue succeeds. Include object storage operations and retention in your own cost estimate.
+- **At consumption:** [acknowledge successful messages individually and retry failures explicitly](https://developers.cloudflare.com/queues/configuration/batching-retries/). Record the result or downstream job ID durably before acknowledging. If the external service supports an idempotency key, reuse the same key on redelivery. A crash after external acceptance but before your local write can otherwise submit a second paid job. If the service has no idempotency key, reconcile ambiguous submissions before replaying them.
+- **For slow inference:** submit asynchronously and track completion separately. Cloudflare’s 15-minute consumer wall-clock limit is per invocation, not a guarantee of how long a job has to finish end to end.
+- **On exhaustion:** configure a [dead-letter queue](https://developers.cloudflare.com/queues/configuration/dead-letter-queues/) if you need to inspect failures; otherwise messages that exhaust retries are deleted. Budget this path separately. The pricing page’s failed-delivery example lists five reads for a message that fails its fourth delivery and goes to a dead-letter queue, but does not explain the extra read in that example. The table above does not model that path. Queue retention is not a permanent replay archive.
+
+The useful tradeoff is not the difference between $0.096 and $0.240 in this scenario. It is the difference between **40,000 and 400,000 extra deliveries**, each of which could reach downstream code. Before using paid inference, try both acknowledgment strategies with a stub: fill a batch of ten, fail one job on its first attempt, and check for eleven deliveries with individual retries versus twenty in the whole-batch scenario. Both should produce ten unique results if deduplication works. Those are expected counts for that test setup, not measured platform results.
 
 ## Build the handoff around idempotency, not optimism
 
@@ -171,6 +200,14 @@ Cloudflare Workers plus Railway is a strong pattern for AI webhooks when you nee
 
 Use the Worker to verify, normalize, and hand off. Use Railway to persist, queue, process, retry, and observe. Keep the two boundaries explicit. That is a little more architecture than a single handler, but far less operational pain than discovering later that a webhook acknowledgement was standing in for a job queue.
 
+## November 30 deployment checkpoint: choose the durable boundary before the platform
+
+Outside the December 19 Queues section, the Cloudflare and Railway behavior described here is a July 22, 2026 research snapshot, not a current service commitment. Recheck the linked platform documentation and your webhook provider's retry contract before implementing a paid or production path. Then route the decision by workload shape:
+
+- **A short, stateless feature that can safely stay inside the request path:** assess [Cloudflare Workers AI for small AI features](https://hostfleet.net/cloudflare-workers-ai-for-small-ai-features/) before introducing a second backend.
+- **An API, queue, worker, and scheduled jobs that belong in one managed stack:** compare the operating model in [Railway vs Fly.io vs Render for AI workflow backends](https://hostfleet.net/railway-vs-fly-io-vs-render-for-ai-workflow-backends/) before committing to Railway by default.
+- **A continuously running consumer, browser task, or agent process:** choose the persistent-runtime path in [Best hosts for long-running agent workers](https://hostfleet.net/best-hosts-for-long-running-agent-workers/) rather than treating an edge acknowledgement as a job system.
+
 ## Sources
 
 - [Cloudflare Workers Context API: `waitUntil()`](https://developers.cloudflare.com/workers/runtime-apis/context/)
@@ -178,5 +215,8 @@ Use the Worker to verify, normalize, and hand off. Use Railway to persist, queue
 - [Railway private networking](https://docs.railway.com/networking/private-networking)
 - [Railway Serverless](https://docs.railway.com/deployments/serverless)
 - [Railway cron jobs](https://docs.railway.com/cron-jobs)
-
-
+- [Cloudflare Queues pricing](https://developers.cloudflare.com/queues/platform/pricing/)
+- [Cloudflare Queues limits](https://developers.cloudflare.com/queues/platform/limits/)
+- [Cloudflare Queues delivery guarantees](https://developers.cloudflare.com/queues/reference/delivery-guarantees/)
+- [Cloudflare Queues batching and retries](https://developers.cloudflare.com/queues/configuration/batching-retries/)
+- [Cloudflare Queues dead-letter queues](https://developers.cloudflare.com/queues/configuration/dead-letter-queues/)
