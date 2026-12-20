@@ -1,8 +1,8 @@
 ---
-title: "GPU cloud cost calculator: retries, idle time and retained storage"
-description: "Estimate GPU cloud costs from billable time, not runtime. Compare Scaleway L4 Standby and power-off costs, retained resources, and Cloud Run job retries."
+title: "GPU cloud cost calculator: whole-machine prices, idle time and storage"
+description: "Estimate cloud GPU costs with the right machine size, billable time, and retained storage. See which Paperspace multi-GPU price rows need a confirmed quote."
 pubDate: "2026-08-09"
-updatedDate: "2026-12-14"
+updatedDate: "2026-12-20"
 category: "ai-hosting"
 author: "Alex Harmon"
 draft: false
@@ -10,8 +10,9 @@ draft: false
 
 *Affiliate disclosure: HostFleet may earn a commission through the labeled signup links on this page. That does not change our analysis. See our [methodology and affiliate policy](https://hostfleet.net/about/).*
 
-**Source-backed prices and billing rules; calculated costs are estimates, not measured invoices.** For Scaleway’s PAR-1 L4, putting the VM in Standby keeps compute billing; powering it off to Stopped pauses compute billing, but not retained storage and reserved flexible IPv4. The December 14, 2026 refresh shows how to budget that difference using the exact euro-denominated tariff. The Cloud Run Jobs examples still show how to apply the per-instance minimum and reconcile retries against an existing billing export. Each price and billing rule retains its own check date. No GPU was rented, account capacity checked, restoration attempted or invoice measured.
+**Source-backed prices and billing rules; calculated costs are estimates, not measured invoices.** For Scaleway’s PAR-1 L4, putting the VM in Standby keeps compute billing; powering it off to Stopped pauses compute billing, but not retained storage and reserved flexible IPv4. The December 14, 2026 refresh shows how to budget that difference using the exact euro-denominated tariff. The Cloud Run Jobs examples still show how to apply the per-instance minimum and reconcile retries against an existing billing export. The December 20 Paperspace check adds a different budgeting rule: verify the GPU count before using a whole-machine price. Each price and billing rule retains its own check date. No GPU was rented, account capacity checked, restoration attempted or invoice measured.
 
+> **Paperspace multi-GPU price card and hardware catalog checked:** December 20, 2026; USD per Machine-hour, capacity not verified<br>
 > **Scaleway PAR-1 L4 catalog, tariff and lifecycle documentation checked:** December 14, 2026; EUR before tax<br>
 > **Cloud Run Jobs logging, monitoring and detailed export documentation checked:** December 12, 2026<br>
 > **Cloud Run L4 Jobs component rates, minimum billing, retries and cancellation checked:** December 7, 2026; Iowa / Default USD<br>
@@ -470,6 +471,19 @@ The API documents `PATCH /v1/machines/{id}/stop`, `GET /v1/machines/{id}` and `D
 
 For a later test, keep an independent control-plane cleanup path outside the guest. Record the immutable Machine ID, observe `off` and operation events, then delete that exact disposable Machine and inspect retained disk, IP and snapshot inventory. The [states reference](https://docs.digitalocean.com/products/paperspace/machines/reference/states-and-error-codes/) describes stuck-transition errors, so a watchdog deadline is not a guaranteed deletion deadline. An HTTP success response, event time or quoted `usageRate` is not a settled invoice cutoff. Reconcile attributable resource charges before labeling any cost measured.
 
+### Paperspace multi-GPU pricing: verify the count before budgeting
+
+**Public documentation checked December 20, 2026.** The [Paperspace pricing table](https://docs.digitalocean.com/products/paperspace/pricing/) says to multiply the single-GPU rate by the GPU count. But two rows labeled ×8 have prices that equal four times the single-GPU rate, and the [Machine types catalog](https://docs.digitalocean.com/products/paperspace/machines/details/machine-types/) lists only two- and four-GPU variants for those models.
+
+| GPU | Single-GPU compute / hr | Price card row labeled ×8 / Machine-hr | Calculated ×8 at the documented multiplier |
+|---|---:|---:|---:|
+| A6000 | $1.89 | $7.56 | $15.12 |
+| V100-32G | $2.30 | $9.20 | $18.40 |
+
+The last column is arithmetic, **not an offered rate**. Neither source establishes that these are discounted eight-GPU Machines or that the price card simply mislabeled a four-GPU row. Leave both entries out of an eight-GPU budget until Paperspace confirms the exact SKU, GPU count, region, currency and rate per Machine-hour. Do not divide either disputed price by eight to compare per-GPU costs.
+
+Other entries do reconcile: the same price card lists **A100 ×8 at $24.72**, **A100-80G ×8 at $25.44**, and **H100 ×8 at $47.60 per Machine-hour**, matching eight times their respective single-GPU rates of $3.09, $3.18 and $5.95. For example, two billed hours on one H100 ×8 Machine would cost **$95.20 in compute** at that list rate; do not multiply by eight again. That excludes retained disk, optional IP charges, tax and any effects of billing granularity. These are public prices, not quotes for your account or proof that a Machine is available in your region.
+
 ## DigitalOcean: a snapshot can break a small GPU-test budget
 
 DigitalOcean's [GPU pricing page](https://www.digitalocean.com/pricing/gpu-droplets) and [Droplet billing documentation](https://docs.digitalocean.com/products/droplets/details/pricing/), checked **November 21, 2026**, both list the selected one-GPU **RTX 4000 Ada at $0.76/hour** and **H100 at $4.41/hour on demand**. These are whole selected Droplet compute rates, not a GPU component to which mandatory CPU and RAM must be added again. They are not reserved or Spot rates. The RTX 4000 Ada card lists eight vCPUs, 32 GiB RAM and a **500 GiB boot disk**, with no scratch allocation shown. This is a separate small-GPU retention example, not an A100 substitute or a claim that 20 GB VRAM fits your workload. The H100 is included below only to show how the minimum scales with the native rate; the two GPUs are not equal-throughput alternatives.
@@ -571,6 +585,8 @@ For this mixed-date selected A100 set (Hyperstack December 4; RunPod/Verda Novem
 
 ## Source notes
 
+**Paperspace multi-GPU targeted check, December 20, 2026:** rechecked the official pricing table and Machine types catalog against HostFleet’s December 19 audit. This check is scoped to the multi-GPU examples above; shutdown, timer and cleanup documentation retains its November 11 check date. No capacity, paid run or invoice was observed.
+
 **Scaleway targeted check, December 14, 2026:** rechecked the public GPU price card, exact structured PAR-1 price, public Instance catalog and lifecycle references linked above against HostFleet’s December 13 saved capture and offline arithmetic. Neither the price precision nor the documented states establish real invoice rounding, stop latency or stock. No other rates were refreshed.
 
 **Cloud Run Jobs attribution, December 12, 2026:** rechecked the official logging, Monitoring resource and metric references, and the detailed export schema and delivery documentation linked above. The hour-boundary example is illustrative. December 7 pricing inputs and all other dated rate checks are unchanged.
@@ -587,6 +603,6 @@ For this mixed-date selected A100 set (Hyperstack December 4; RunPod/Verda Novem
 
 **Thunder's four one-GPU rates and included resources, snapshot pricing and cited lifecycle/billing contracts retain October 24, 2026 checks; only its selected A100 base rate and bundle were rechecked November 11.** The [visible pricing table](https://www.thundercompute.com/pricing), [pricing API](https://api.thundercompute.com:8443/v1/pricing) and [current specs API](https://api.thundercompute.com:8443/v2/specs) agree on the selected base shapes. The four GPU prices match the Thunder entries in HostFleet's dataset. New integrations should use current mode-less specs; Thunder's [create-instance contract](https://www.thundercompute.com/docs/api-reference/instances/create-instance.md) says the legacy `mode` field does not select execution mode. Snapshot-size billing, restoring-state compute, partial-minute rounding and exact meter timestamps remain unresolved in the checked public contracts.
 
-**The Paperspace Machines pricing, auto-shutdown, states, deactivation, public-IP and Machine API sources were checked November 11, 2026. The timer-update contract remains contradictory and no timer or paid test was run. Apart from the separately dated Scaleway, Nebius, Hyperstack, Paperspace, Thunder and DigitalOcean checks above, the remaining release, storage, snapshot, spending-alert and invoice-attribution rules retain October 16 checks and were not rechecked in this refresh.** Their prices and examples remain explicitly dated. A newer check date on this article does not make those older inputs current purchase quotes. The wider HostFleet dataset retains its **September 24** full-table baseline. Conversions and scenarios are derived under the assumptions beside each example. No authenticated billing export, paid experiment, second-level meter cutoff, restoration success rate, workload performance or live inventory was measured.
+**The earlier Paperspace timer example and its pricing, auto-shutdown, states, deactivation, public-IP and Machine API checks retain their November 11, 2026 date. The timer-update contract remains contradictory and no timer or paid test was run. Apart from the separately dated Scaleway, Nebius, Hyperstack, Paperspace, Thunder and DigitalOcean checks above, the remaining release, storage, snapshot, spending-alert and invoice-attribution rules retain October 16 checks and were not rechecked in this refresh.** Their prices and examples remain explicitly dated. A newer check date on this article does not make those older inputs current purchase quotes. The wider HostFleet dataset retains its **September 24** full-table baseline. Conversions and scenarios are derived under the assumptions beside each example. No authenticated billing export, paid experiment, second-level meter cutoff, restoration success rate, workload performance or live inventory was measured.
 
 *Comparing an allocated Pod with a GPU Droplet? These are labeled affiliate links: <a href="/go/runpod" rel="sponsored nofollow">RunPod signup (affiliate)</a> and <a href="/go/digitalocean-gpu" rel="sponsored nofollow">DigitalOcean GPU signup (affiliate)</a>. HostFleet may earn a commission at no extra cost to you. Check the launch-time card, region, quote, storage and cleanup behavior before buying; every evidence citation above remains direct.*
