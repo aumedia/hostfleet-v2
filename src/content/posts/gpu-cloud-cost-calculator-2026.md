@@ -1,8 +1,8 @@
 ---
 title: "GPU cloud cost calculator: whole-machine prices, idle time and storage"
-description: "Estimate cloud GPU costs with the right machine size, billable time, and retained storage. See which Paperspace multi-GPU price rows need a confirmed quote."
+description: "Estimate GPU cloud costs from billable time, machine size and retained storage. See what a powered-off Paperspace Machine can still cost."
 pubDate: "2026-08-09"
-updatedDate: "2026-12-20"
+updatedDate: "2026-12-21"
 category: "ai-hosting"
 author: "Alex Harmon"
 draft: false
@@ -10,8 +10,9 @@ draft: false
 
 *Affiliate disclosure: HostFleet may earn a commission through the labeled signup links on this page. That does not change our analysis. See our [methodology and affiliate policy](https://hostfleet.net/about/).*
 
-**Source-backed prices and billing rules; calculated costs are estimates, not measured invoices.** For Scaleway’s PAR-1 L4, putting the VM in Standby keeps compute billing; powering it off to Stopped pauses compute billing, but not retained storage and reserved flexible IPv4. The December 14, 2026 refresh shows how to budget that difference using the exact euro-denominated tariff. The Cloud Run Jobs examples still show how to apply the per-instance minimum and reconcile retries against an existing billing export. The December 20 Paperspace check adds a different budgeting rule: verify the GPU count before using a whole-machine price. Each price and billing rule retains its own check date. No GPU was rented, account capacity checked, restoration attempted or invoice measured.
+**Source-backed prices and billing rules; calculated costs are estimates, not measured invoices.** Powering off a Paperspace Machine stops compute billing, but keeping its disk, a snapshot and a static IP for 72 hours adds about **$0.96** in the A4000 example below. A dynamic IP drops off at power-off; the disk and snapshot do not. This is a separate product from DigitalOcean GPU Droplets. The calculator also covers whole-machine GPU quotes, short-run minimums and retries, and retained storage. Each price and billing rule keeps its own check date. No GPU was rented, capacity checked, restore attempted or invoice measured.
 
+> **Paperspace A4000, disk, snapshot and IP tariffs; power-off and deactivation rules checked:** December 21, 2026<br>
 > **Paperspace multi-GPU price card and hardware catalog checked:** December 20, 2026; USD per Machine-hour, capacity not verified<br>
 > **Scaleway PAR-1 L4 catalog, tariff and lifecycle documentation checked:** December 14, 2026; EUR before tax<br>
 > **Cloud Run Jobs logging, monitoring and detailed export documentation checked:** December 12, 2026<br>
@@ -304,7 +305,7 @@ Before a paid test, save the account-visible exact preset, region and currency q
 
 ## Stop is not a universal billing boundary
 
-Scaleway’s row was checked **December 14, 2026**. Hyperstack's row was checked **December 4, 2026**; Paperspace's row was checked **November 11, 2026**; Thunder's row retains its **October 24, 2026** check. The remaining rules in this table retain their linked official-documentation checks from **October 16, 2026**. Nebius's separately dated rule appears above. They establish documented state treatment, not exact asynchronous ledger timestamps.
+Scaleway’s row was checked **December 14, 2026**. Hyperstack's row was checked **December 4, 2026**; Paperspace's billing row was rechecked **December 21, 2026**; Thunder's row retains its **October 24, 2026** check. The remaining rules in this table retain their linked official-documentation checks from **October 16, 2026**. Nebius's separately dated rule appears above. They establish documented state treatment, not exact asynchronous ledger timestamps.
 
 | Product | Documented compute-release action | Remaining cost or operational boundary |
 |---|---|---|
@@ -316,7 +317,7 @@ Scaleway’s row was checked **December 14, 2026**. Hyperstack's row was checked
 | [Koyeb](https://www.koyeb.com/docs/run-and-scale/scale-to-zero) | Eligible GPU Service can set minimum Instances to zero | Public preview; default idle period is five minutes, and idle/wake conditions apply |
 | [Verda](https://docs.verda.com/cpu-and-gpu-instances/shutdown-hibernate-and-delete/) | Delete; **shutdown continues charging** | Storage not selected for deletion continues charging |
 | [Vultr](https://docs.vultr.com/support/platform/billing/are-stopped-instances-still-billed-on-vultr) | Destroy; **stopped remains billed** | Reserved resources keep charging until destruction; preserve required data first |
-| [Paperspace](https://docs.digitalocean.com/products/paperspace/pricing/) | Shut down or power off to stop Machine compute | Retained storage, static IPs and other add-ons keep billing until removed; dynamic IP is deleted on power-off; checked Nov. 11, 2026 |
+| [Paperspace](https://docs.digitalocean.com/products/paperspace/pricing/) | Shut down or power off to stop Machine compute | Retained storage, static IPs and other add-ons keep billing until removed; dynamic IP is deleted on power-off; checked Dec. 21, 2026 |
 
 For a Koyeb A100, one nominal five-minute default idle tail is `1.60 × 5/60 = $0.1333`, before useful work, startup, additional Instances or other costs. It is not a per-request fee or a measured cold-start result. Use the [serverless GPU matrix](https://hostfleet.net/serverless-gpu-pricing-matrix-2026/) when request wake-up and warm minimums determine the architecture.
 
@@ -471,6 +472,29 @@ The API documents `PATCH /v1/machines/{id}/stop`, `GET /v1/machines/{id}` and `D
 
 For a later test, keep an independent control-plane cleanup path outside the guest. Record the immutable Machine ID, observe `off` and operation events, then delete that exact disposable Machine and inspect retained disk, IP and snapshot inventory. The [states reference](https://docs.digitalocean.com/products/paperspace/machines/reference/states-and-error-codes/) describes stuck-transition errors, so a watchdog deadline is not a guaranteed deletion deadline. An HTTP success response, event time or quoted `usageRate` is not a settled invoice cutoff. Reconcile attributable resource charges before labeling any cost measured.
 
+### Paperspace A4000: what a powered-off Machine still costs
+
+**Paperspace Machines only; USD public tariffs and lifecycle documentation checked December 21, 2026.** The [pricing page](https://docs.digitalocean.com/products/paperspace/pricing/) stops compute charges at power-off but prices the resources you retain separately. The [IP guide](https://docs.digitalocean.com/products/paperspace/machines/how-to/manage-public-ips/) says dynamic public IPs are deleted at power-off; a static public IP stays allocated and chargeable until you delete it, even if you stop using it. Do not apply this compute rule to DigitalOcean GPU Droplets.
+
+| Resource in the estimate | USD per billed hour | Maximum per billing cycle |
+|---|---:|---:|
+| One A4000 Machine, powered on | $0.76 | Not used in this compute estimate |
+| 50 GB block disk | $0.0074 | $5.00 |
+| One 50 GB snapshot | $0.0015 | $1.00 |
+| One public IP | $0.0045 | $3.00 |
+
+Assume fresh resources within **one billing cycle**, two billed hours powered on, and no other charges, discounts or tax. For each non-GPU item, use the smaller of **its rate × its billed hours** and **its monthly maximum**. Count the disk from Machine creation through deactivation, the snapshot from shutdown (when it is taken in this example) through deletion, and the IP for two hours if dynamic or through release if static. For the immediate-cleanup scenario, assume all resources are released at the end of the second hour. Both IP scenarios include the same $1.52 of compute.
+
+| Scenario | Disk | Snapshot | Dynamic IP | Static IP | Total with dynamic IP | Total with static IP |
+|---|---:|---:|---:|---:|---:|---:|
+| 2 h on; deactivate and release at shutdown, no snapshot | $0.0148 | $0.0000 | $0.0090 | $0.0090 | $1.5438 | $1.5438 |
+| 2 h on; keep Machine and snapshot for 72 h off | $0.5476 | $0.1080 | $0.0090 | $0.3330 | $2.1846 | $2.5086 |
+| 2 h on; keep Machine and snapshot for 700 h off | $5.0000 | $1.0000 | $0.0090 | $3.0000 | $7.5290 | $10.5200 |
+
+Compared with immediate cleanup, keeping the disk and snapshot for 72 powered-off hours adds **$0.6408** with dynamic IP, or **$0.9648** if you also keep a static IP. At 700 hours off, the disk and snapshot hit their caps in both scenarios; only the static IP hits the IP cap. Do not apply one cap across a billing-cycle boundary: calculate the capped subtotal for each cycle separately. The four decimal places show tariff arithmetic, not invoice precision, partial-hour rounding or settlement timing.
+
+**Choose retention if you need the Machine again; choose deactivation only after verifying an independent backup if you need the data.** The [deactivation guide](https://docs.digitalocean.com/products/paperspace/machines/how-to/deactivate/) and [snapshot guide](https://docs.digitalocean.com/products/paperspace/machines/how-to/manage-snapshots/) say deactivation permanently removes the Machine, its files and its snapshots. A snapshot of that Machine is not a backup that survives deactivation. Check for separately allocated static IPs, shared drives or templates you no longer need. Use resource IDs and attributable billing lines to verify what actually stopped; a power-off timestamp alone proves neither resource deletion nor a settled total.
+
 ### Paperspace multi-GPU pricing: verify the count before budgeting
 
 **Public documentation checked December 20, 2026.** The [Paperspace pricing table](https://docs.digitalocean.com/products/paperspace/pricing/) says to multiply the single-GPU rate by the GPU count. But two rows labeled ×8 have prices that equal four times the single-GPU rate, and the [Machine types catalog](https://docs.digitalocean.com/products/paperspace/machines/details/machine-types/) lists only two- and four-GPU variants for those models.
@@ -585,7 +609,9 @@ For this mixed-date selected A100 set (Hyperstack December 4; RunPod/Verda Novem
 
 ## Source notes
 
-**Paperspace multi-GPU targeted check, December 20, 2026:** rechecked the official pricing table and Machine types catalog against HostFleet’s December 19 audit. This check is scoped to the multi-GPU examples above; shutdown, timer and cleanup documentation retains its November 11 check date. No capacity, paid run or invoice was observed.
+**Paperspace powered-off retention check, December 21, 2026:** rechecked the four published tariff inputs and the pricing, IP, snapshot and deactivation rules against the official pages linked above and HostFleet’s December 20 retention audit. The A4000 is a budgeting example, not an A100 substitute. No Machine was launched, no IP or Machine was released, and no invoice was inspected. The November timer/API checks and the December 20 multi-GPU examples retain their own dates.
+
+**Paperspace multi-GPU targeted check, December 20, 2026:** rechecked the official pricing table and Machine types catalog against HostFleet’s December 19 audit. This check is scoped to the multi-GPU examples above; the earlier timer example retains its November 11 check date; the A4000 retention section has a separately dated December 21 check. No capacity, paid run or invoice was observed.
 
 **Scaleway targeted check, December 14, 2026:** rechecked the public GPU price card, exact structured PAR-1 price, public Instance catalog and lifecycle references linked above against HostFleet’s December 13 saved capture and offline arithmetic. Neither the price precision nor the documented states establish real invoice rounding, stop latency or stock. No other rates were refreshed.
 
