@@ -1,8 +1,8 @@
 ---
 title: "Serverless GPU pricing 2026: H100 rates and L4 replica costs"
-description: "Compare dated H100 prices, whole-instance Cloud Run costs, and scheduled versus always-on Hugging Face L4 replica costs."
+description: "Compare dated H100 prices, whole-instance Cloud Run costs, and Hugging Face L4 scheduling and autoscaling estimates."
 pubDate: 2026-04-21
-updatedDate: "2026-12-23"
+updatedDate: "2026-12-24"
 category: "ai-hosting"
 author: Alex Harmon
 draft: false
@@ -239,6 +239,24 @@ The control is one continuously billed replica: **24 × 30 × $0.70 = $504**. Th
 
 **What to verify before buying:** Check the exact quote and quota in the workspace; [scaled-to-zero endpoints still count against used quota](https://huggingface.co/docs/inference-endpoints/en/pricing#quotas), while paused endpoints do not. If you already have endpoint data, compare scheduled UTC changes with the [replica timeline](https://huggingface.co/docs/inference-endpoints/en/guides/analytics), the first valid response, and settled attributable usage. Keep readiness time separate from billed time. Active probes can wake the endpoint or change idle behavior; record them separately. If usage cannot be attributed to the endpoint and interval, leave the billing cutoff unknown rather than assuming zero. HostFleet did not provision an endpoint or access account billing data.
 
+### Already warm? Price the extra replicas per successful response
+
+**GCP L4 list rate and scaling docs rechecked December 24, 2026.** A schedule decides when to keep capacity available. An autoscaling signal decides when to add capacity to an endpoint that is already serving. On Hugging Face, the default [pending-request strategy](https://huggingface.co/docs/inference-endpoints/en/guides/autoscaling#scaling-based-on-pending-requests) uses a proxy-side count: more than 1.5 pending requests per replica over the past 20 seconds by default. It counts requests that have not yet received an HTTP status, not the model server’s waiting queue. With streaming, an HTTP status can arrive before generation finishes, so count a response as successful only after the client gets the complete expected output.
+
+The beta [inference-load strategy](https://huggingface.co/docs/inference-endpoints/en/guides/autoscaling#scaling-based-on-inference-load) uses the engine's average KV-cache utilization (default 80%) and average waiting requests per replica (default 5). It scales to whichever signal calls for more replicas. Hugging Face documents scale-up of up to two replicas per minute and a five-minute scale-down stabilization window before removing one replica every two minutes. These are controller timings, not guaranteed times to readiness or billing cutoff. Verify that your serving engine exposes the required metrics and that the strategy is available in your workspace.
+
+At the [December 24 GCP L4 x1 list rate](https://huggingface.co/docs/inference-endpoints/en/pricing#gpu-instances) of **$0.70 per replica-hour**, extra billed capacity pays for itself on compute only if successful outputs increase at least as fast as billed replica-minutes. Suppose both setups receive the same trace of 1,500 requests. Start with one warm replica, allow up to three, and count all billed minutes attributable to each run, including initialization where billed, replacement overlap, and scale-down after traffic ends. These figures are hypothetical, not outcomes predicted for either strategy.
+
+| Hypothetical run | Total billed replica-minutes | Complete successful outputs | Estimated compute | Compute per 1,000 successful outputs |
+|---|---:|---:|---:|---:|
+| Baseline | 60 | 1,000 | $0.700 | $0.700 |
+| More replica time, 20% more successes | 75 | 1,200 | $0.875 | $0.729 |
+| More replica time, break-even | 75 | 1,250 | $0.875 | $0.700 |
+
+Fifteen extra billed replica-minutes add **$0.175**. That is a 25% increase in compute cost, so the second setup needs **25% more successful outputs** to match the first on unit cost. It might still be worth paying more if it meets a latency target the baseline misses. Conversely, faster first tokens do not help if more streams time out before completion.
+
+**How to check it with existing data:** Compare the same model revision, request-length mix, and traffic pattern. Match client logs for time to first token, completed outputs and failures to the [endpoint replica timeline](https://huggingface.co/docs/inference-endpoints/en/guides/analytics) and attributable settled usage. Report latency and failures alongside unit cost. A replica graph helps explain what happened, but is not a bill. If you cannot see timestamped engine metrics, do not infer which signal caused a scale event; if billing cannot be isolated to the run, label the unit cost an estimate. HostFleet did not launch an endpoint or access billing records for this comparison.
+
 ## Azure Container Apps GPU: an idle replica is not a discounted replica
 
 **Checked December 13, 2026.** The general [Container Apps pricing page](https://azure.microsoft.com/en-us/pricing/details/container-apps/) describes reduced idle pricing for some Consumption replicas. The GPU-specific exception in [Microsoft’s billing documentation](https://learn.microsoft.com/en-us/azure/container-apps/billing) is what matters here: **serverless GPU apps are billed at the active rate even while their replicas sit idle.** Once a revision has zero replicas, that revision incurs no resource-consumption charge. That does not erase charges from another revision, requests, or services such as storage, a registry, or log ingestion.
@@ -452,6 +470,7 @@ A scheduled Hugging Face GCP L4 is worth pricing when traffic has a predictable 
 
 ## Sources
 
+- Hugging Face warm-endpoint examples, checked Dec. 24: [GCP L4 x1 list rate](https://huggingface.co/docs/inference-endpoints/en/pricing#gpu-instances), [scaling signals and controller timings](https://huggingface.co/docs/inference-endpoints/en/guides/autoscaling#autoscaling-strategy), and [replica analytics](https://huggingface.co/docs/inference-endpoints/en/guides/analytics). Cost-per-success scenarios are estimates, not measured latency or metered usage.
 - Hugging Face Inference Endpoints, checked Dec. 23: [dedicated GPU prices and quota](https://huggingface.co/docs/inference-endpoints/en/pricing), [daily scheduling and request waking](https://huggingface.co/docs/inference-endpoints/en/guides/autoscaling), [FAQ](https://huggingface.co/docs/inference-endpoints/en/faq), and [replica timeline](https://huggingface.co/docs/inference-endpoints/en/guides/analytics). Only the GCP L4 x1 rate was added; no account quote or billed-minute observations.
 
 - Azure Container Apps, checked Dec. 13: [billing](https://learn.microsoft.com/en-us/azure/container-apps/billing), [pricing](https://azure.microsoft.com/en-us/pricing/details/container-apps/), [serverless GPU eligibility](https://learn.microsoft.com/en-us/azure/container-apps/gpu-serverless-overview), [profile sizing](https://learn.microsoft.com/en-us/azure/container-apps/workload-profiles-manage-cli), [quota](https://learn.microsoft.com/en-us/azure/container-apps/quotas), [scaling behavior](https://learn.microsoft.com/en-us/azure/container-apps/scale-app), [replica list](https://learn.microsoft.com/en-us/cli/azure/containerapp/replica?view=azure-cli-latest) and [West Europe retail meter capture](https://prices.azure.com/api/retail/prices?$filter=serviceName%20eq%20%27Azure%20Container%20Apps%27%20and%20armRegionName%20eq%20%27westeurope%27). No Azure resources were provisioned or invoice records accessed.
