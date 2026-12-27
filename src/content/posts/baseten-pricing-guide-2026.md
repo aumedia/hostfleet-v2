@@ -1,28 +1,28 @@
 ---
 title: "Baseten pricing 2026: GPU rates, replica minutes and stopping spend"
-description: "Compare Baseten GPU rates and billed replica time. Plan a T4 migration with exact L4 and A10G prices and a compute break-even example."
-pubDate: 2026-07-26
-updatedDate: "2026-12-22"
+description: "Compare Baseten GPU prices and warm replicas. Use exact L4:8x32 and A10G rates to estimate compute costs before migrating from T4."
+pubDate: "2026-07-26"
+updatedDate: "2026-12-27"
 category: "ai-hosting"
 author: Alex Harmon
 draft: false
 ---
-**Source-backed pricing guide; estimates are labeled.** HostFleet rechecked Baseten's Dedicated Inference price card, exact instance reference, and scheduled autoscaling on **December 17, 2026**. A **December 22** check confirms the T4 retirement notice and compares two exact replacement SKUs. The generic L4 card and exact L4 rate still differ; the historical T4 and A100 prices are not migration quotes. Synchronous request behavior was checked December 10; the billing API and standard autoscaling settings retain their December 9 check date. HostFleet did not run a paid test, authenticate to the billing API, or measure availability, latency, or teardown. See the [HostFleet methodology](https://hostfleet.net/about/).
+**Source-backed pricing guide; estimates are labeled.** On **December 27, 2026**, HostFleet checked Baseten's public Dedicated Inference card, exact instance reference, T4 retirement notice, and workspace price API documentation. The listed one-GPU L4 is now `L4:8x32` at **$0.02833 per replica-minute**; the older `L4:4x16` rate is historical, not a quote for a new deployment. Lifecycle checks retain the dates below. HostFleet did not query a workspace, run a paid test, or measure availability, latency, or billing. See the [HostFleet methodology](https://hostfleet.net/about/).
 
-> **T4 retirement, exact L4/A10G replacement rates and workspace price API checked:** December 22, 2026
-> **Rates, public GPU memory listings and scheduled prewarming checked:** December 17, 2026
+> **Listed rates, public GPU memory, T4 retirement and workspace price API documentation checked:** December 27, 2026
+> **Scheduled prewarming checked:** December 17, 2026
 > **Synchronous request lifecycle checked:** December 10, 2026
 > **Workload metering and startup phases rechecked:** December 17, 2026
 > **Billing API and standard autoscaling checked:** December 9, 2026
 > **Other lifecycle and CLI docs checked:** November 7, 2026
-> **Rate evidence:** public Dedicated Inference pricing table and exact instance reference; L4 discrepancy shown separately
+> **Rate evidence:** public Dedicated Inference pricing table and exact instance reference; historical L4 selector shown separately
 > **Evidence mode:** sourced behavior with transparent arithmetic; no paid test
 
 # Baseten pricing 2026: GPU rates, replica minutes and stopping spend
 
 Start with the exact SKU price, then decide how many replica-minutes the workload will need. That matters for both a T4 migration and an endpoint that stays warm.
 
-A deployment with **min_replica: 0** can eventually reach zero running-replica charges, but by default the next synchronous request waits for a replica, up to the parking timeout. A deployment with one warm replica avoids the scale-from-zero path but creates a fixed 30-day floor of about **$610.85 or $1,223.86 for L4**, depending on which public rate applies, and **$7,185.46 for B200**. A two-replica redundancy floor doubles those estimates before traffic-driven scaling or image builds.
+A deployment with **min_replica: 0** can eventually reach zero running-replica charges, but by default the next synchronous request waits for a replica, up to the parking timeout. A deployment with one warm replica avoids the scale-from-zero path but creates a fixed 30-day floor of about **$1,223.86 for L4:8x32**, and **$7,185.46 for B200**. A two-replica redundancy floor doubles those estimates before traffic-driven scaling or image builds.
 
 The other easily missed cost is the descent from a burst. Baseten's documented standard defaults wait 15 minutes and remove at most 50% of running replicas at each step, resetting the timer after every removal. Once the autoscaler's windowed average has fallen below the scale-down threshold, an eight-replica deployment can retain **225 replica-minutes** across the eight-to-four, four-to-two, two-to-one, and one-to-zero stages. At the current H100 list rate, that staged reserve is about **$24.37**.
 
@@ -43,9 +43,9 @@ For the cross-provider view, use [HostFleet's serverless GPU pricing matrix](htt
 
 The practical budgeting unit is **replica-minutes**, not successful prediction seconds. If short workloads frequently start and stop, the other variable is where the meter rounds: the same runtime can produce a different estimate if each lifetime rounds separately.
 
-## Baseten GPU rates checked December 17, 2026
+## Baseten GPU rates checked December 27, 2026
 
-The [public Dedicated Inference card](https://www.baseten.co/pricing/) and [exact instance reference](https://docs.baseten.co/deployment/resources.md) agree on the tracked A10G, H100 and B200 prices. They disagree on L4: the card shows **$0.02833/min** for a generic 24 GiB L4, while the reference still shows **$0.01414/min** for the exact L4:4x16 shape. The card does not give a SKU for its L4 row. Do not assume it applies to L4:4x16, or that the lower figure will be honored; confirm the selected instance's rate in your account or with Baseten.
+The [public Dedicated Inference card](https://www.baseten.co/pricing/) lists one L4 at **$0.02833/min** with 24 GiB VRAM, but does not name its selector or host resources. The [exact instance reference](https://docs.baseten.co/deployment/resources.md#instance-type-reference) lists the same rate and VRAM for `L4:8x32`, with **8 vCPU and 32 GiB host RAM**. The December 17 capture listed `L4:4x16` (4 vCPU and 16 GiB host RAM) at **$0.01414/min**. The older selector was absent from the December 24 capture and the December 27 reference. These are different shapes, not a confirmed price increase for the old SKU. Public omission does not show whether an existing workspace can still select it or what that workspace pays.
 
 The December 15 observations recorded **$0.01052/min** for Dedicated Inference T4 and **$0.06667/min** for A100. These are historical reference points, not current quotes: neither Dedicated Inference rate was reconfirmed in the new sources. The instance reference says T4 is deprecated and stops being available after **January 11, 2027**. The same reference still names A100 in its GPU specs, but neither the current instance-price table nor the Dedicated Inference card quotes its tracked shape. That does not establish that A100 is unavailable.
 
@@ -53,8 +53,7 @@ These are Baseten Dedicated Inference rates, not GPU-only components to add to a
 
 | GPU | Exact instance SKU | vCPU / RAM | VRAM | Public USD/min | USD/hour equivalent |
 |---|---|---|---|---:|---:|
-| L4 | `L4:4x16` | 4 / 16 GiB | 24 GiB | $0.01414/min | $0.8484/hr |
-| L4 (public card) | Not disclosed | Not disclosed | 24 GiB | $0.02833/min | $1.6998/hr |
+| L4 | `L4:8x32` | 8 / 32 GiB | 24 GiB | $0.02833/min | $1.6998/hr |
 | A10G | `A10Gx4x16` | 4 / 16 GiB | 24 GiB | $0.02012/min | $1.2072/hr |
 | H100 | `H100` | 16 / 118 GiB | 80 GiB | $0.10833/min | $6.4998/hr |
 | B200 | `B200` | 16 / 224 GiB | 180 GiB (instance docs); 192 GiB (pricing page) | $0.16633/min | $9.9798/hr |
@@ -63,22 +62,22 @@ Baseten documents rounding up partial minutes when a replica dies mid-request; n
 
 ### Where the B200 memory listings disagree
 
-The [Dedicated Inference price card](https://www.baseten.co/pricing/) gives the B200 **192 GiB VRAM**; the [instance type reference](https://docs.baseten.co/deployment/resources#instance-type-reference) gives the `B200` shape **180 GiB VRAM** with 16 vCPU and 224 GiB of host RAM. Both still list **$0.16633 per replica-minute** as of December 17, 2026. HostFleet’s December 10 and December 14 price-card captures show the advertised label moving from 180 to 192 GiB without a tariff change. The same captures show the A10G description moving from “24 GiB VM” to “24 GiB VRAM,” also without a rate change. These are changes to public listings, not evidence that a device or configuration changed.
+The [Dedicated Inference price card](https://www.baseten.co/pricing/) gives the B200 **192 GiB VRAM**; the [instance type reference](https://docs.baseten.co/deployment/resources#instance-type-reference) gives the `B200` shape **180 GiB VRAM** with 16 vCPU and 224 GiB of host RAM. Both still list **$0.16633 per replica-minute** as of December 27, 2026. HostFleet’s December 10 and December 14 price-card captures show the advertised label moving from 180 to 192 GiB without a tariff change. The same captures show the A10G description moving from “24 GiB VM” to “24 GiB VRAM,” also without a rate change. These are changes to public listings, not evidence that a device or configuration changed.
 
 **Budget with the verified rate; size with the exact deployment.** At the listed rate, one continuously allocated B200 replica for 30 days is an estimated **$7,185.46** in compute before builds, surcharges, credits or tax. That estimate is the same under either memory label. If the deployment choice depends on the extra 12 GiB, confirm the exact instance and units in the account selector or with Baseten before committing to a warm floor. On an existing deployment, check device-visible memory and peak allocation under representative context lengths and concurrency; model weights alone do not account for the KV cache or runtime buffers. If the account and deployed device have not been checked, treat usable capacity as unverified, not as 192 GiB.
 
 ## Baseten T4 migration: compare L4 and A10G by billed minutes
 
-**Retirement notice and replacement prices checked December 22, 2026.** The [instance reference](https://docs.baseten.co/deployment/resources.md#instance-type-reference) says T4 stops being available after **January 11, 2027** and recommends moving to L4 or A10G before then. Start the cutover ahead of the deadline; don't rely on T4 as a fallback past it.
+**Retirement notice and replacement prices checked December 27, 2026.** The [instance reference](https://docs.baseten.co/deployment/resources.md#instance-type-reference) says T4 stops being available after **January 11, 2027** and recommends moving to L4 or A10G before then. Start the cutover ahead of the deadline; don't rely on T4 as a fallback past it.
 
 | Exact Dedicated Inference SKU | GPU memory | Host resources | Documented USD per replica-minute |
 |---|---:|---|---:|
-| `L4:4x16` | 24 GiB | 4 vCPU, 16 GiB RAM | $0.01414 |
+| `L4:8x32` | 24 GiB | 8 vCPU, 32 GiB RAM | $0.02833 |
 | `A10Gx4x16` | 24 GiB | 4 vCPU, 16 GiB RAM | $0.02012 |
 
-Both rows allocate one GPU. The [public Dedicated Inference card](https://www.baseten.co/pricing/) lists a generic L4 at **$0.02833/min** without identifying that host shape. Use the exact-SKU figures for the worked example, not the generic card or the historical T4 rate. Check both SKUs in your workspace and confirm your rates before deciding. Baseten documents a [read-only instance price endpoint](https://docs.baseten.co/reference/management-api/instance-types/gets-instance-type-prices.md), `GET /v1/instance_type_prices`; match the exact instance IDs rather than assuming a GPU-family label identifies the offer. HostFleet did not call the authenticated endpoint or verify stock.
+Both rows allocate one GPU, but the listed L4 has twice the host CPU and RAM of the listed A10G. Don't assume the same model image fits or starts the same way. Baseten documents a [read-only workspace price endpoint](https://docs.baseten.co/reference/management-api/instance-types/gets-instance-type-prices.md), `GET /v1/instance_type_prices`. Match the exact instance ID, GPU count, host CPU/RAM, and USD per minute before relying on a rate. HostFleet did not call the authenticated endpoint or verify stock.
 
-At these documented rates, **A10G breaks even on compute only if it uses about 29.72% fewer billable replica-minutes than L4** for the same successful work. Divide the L4 rate by the A10G rate: $0.01414 ÷ $0.02012 ≈ 0.7028. If L4 uses 10 billed replica-minutes, it costs **$0.14140**. A10G costs **$0.14084** at seven minutes but **$0.16096** at eight. These are tariff estimates, not measured speed or spend; they assume equal successful work and exclude builds, surcharges, credits and taxes.
+At these rates, **A10G can use about 40.8% more billed replica-minutes than L4:8x32 and still break even on compute** for the same successful work. Divide the L4 rate by the A10G rate: $0.02833 ÷ $0.02012 ≈ 1.408. If L4 uses 10 billed replica-minutes, it costs **$0.28330**. A10G costs **$0.28168** at 14 minutes but **$0.30180** at 15. The older 29.72%-fewer-minutes threshold compared A10G with the historical `L4:4x16`, not with this listing. These are tariff estimates, not measured speed or spend; they assume equal successful work and exclude builds, surcharges, credits and taxes.
 
 Before moving traffic, check model and image compatibility on both shapes. If you run a pilot, replay the same representative requests with the same scaling settings. Require comparable output quality and success rates, and reject any candidate that misses your latency target. Then compare compute cost per successful request using billed replica-minutes, including warm-up and idle time—not just request duration. Recalculate the threshold if your workspace rates differ. Validate the new deployment before cutting over, and keep a rollback option that doesn't depend on T4 remaining available.
 
@@ -88,13 +87,12 @@ A warm floor is the cleanest recurring estimate because it does not depend on re
 
 | GPU | One warm replica | Two warm replicas |
 |---|---:|---:|
-| L4 (exact instance reference) | $610.85 | $1,221.70 |
-| L4 (public card) | $1,223.86 | $2,447.71 |
+| L4:8x32 | $1,223.86 | $2,447.71 |
 | A10G | $869.18 | $1,738.37 |
 | H100 | $4,679.86 | $9,359.71 |
 | B200 | $7,185.46 | $14,370.91 |
 
-**Estimate assumptions:** public USD per-minute rates checked December 17; 43,200 minutes per replica for a 30-day month; one Baseten instance per replica; no traffic-driven replicas, image builds, model distribution surcharge, negotiated discount, credit, tax, or partial-month usage. Totals are rounded to cents only after multiplication.
+**Estimate assumptions:** public USD per-minute rates checked December 27; 43,200 minutes per replica for a 30-day month; one Baseten instance per replica; no traffic-driven replicas, image builds, model distribution surcharge, negotiated discount, credit, tax, or partial-month usage. Totals are rounded to cents only after multiplication.
 
 This table does not say that two replicas are always necessary. Baseten's autoscaling guidance says one or more warm replicas avoid scale-from-zero, while two or more provide replica redundancy. The right floor depends on the service-level requirement. A development endpoint may accept zero. A latency-sensitive production endpoint may justify one. A service that must retain a warm replica while another fails or restarts may require two.
 
@@ -128,7 +126,7 @@ Baseten says deployment usage updates hourly. That is useful for reconciliation,
 
 ### 1. Pin the instance and deployment
 
-Record the exact SKU, published deployment ID, environment, and UTC test window. For the L4 row above, the exact SKU is `L4:4x16`. A similarly named instance with more CPU or RAM may have a different rate.
+Record the exact SKU, published deployment ID, environment, and UTC test window. For the L4 row above, the exact SKU is `L4:8x32`. A similarly named instance with more CPU or RAM may have a different rate.
 
 Export usage before and after the workload. If the deployment already has traffic, keep baseline activity separate; a fresh deployment makes attribution simpler. Record model-ready and termination times as well as request times, because startup and warm idle minutes are billable.
 
@@ -162,9 +160,9 @@ Select `dedicated_usage.breakdown[]` by the exact `billable_resource.id` and `ki
 
 The documented amount fields can be numbers or decimal strings. Use decimal arithmetic for reconciliation rather than binary floating-point, and use an account-specific contracted rate if applicable.
 
-**Worked estimate:** assume one `L4:4x16` deployment reports exactly 25 billable minutes, no instance changes, and the December 17 exact instance-reference rate with no discount (if confirmed for that deployment). Its expected compute component is:
+**Worked estimate:** assume one `L4:8x32` deployment reports exactly 25 billable minutes, with no instance changes or discounts. At the December 27 exact instance-reference rate, its expected compute component is:
 
-**25 × $0.01414 = $0.3535**, or about **$0.35** rounded to cents.
+**25 × $0.02833 = $0.70825**, or about **$0.71** rounded to cents.
 
 This is not a measured invoice or an all-in cost. Add any applicable distribution surcharge and separately attributable build work; apply credits separately. Compare at the precision returned by the API before rounding a display total to cents. If the exported compute amount differs, check the query window, SKU, negotiated rate, other replicas, and partial-minute rounding before assuming the provider overcharged.
 
@@ -217,7 +215,7 @@ At the default 900-second delay, a one-replica deployment that has already cross
 
 | GPU | One-replica 15-minute reserve |
 |---|---:|
-| L4 (exact instance reference / public card) | $0.21 / $0.42 |
+| L4:8x32 | $0.42 |
 | A10G | $0.30 |
 | H100 | $1.62 |
 | B200 | $2.49 |
@@ -236,7 +234,7 @@ The resulting staged reserve is:
 
 | GPU | 225-replica-minute reserve |
 |---|---:|
-| L4 (exact instance reference / public card) | $3.18 / $6.37 |
+| L4:8x32 | $6.37 |
 | A10G | $4.53 |
 | H100 | $24.37 |
 | B200 | $37.42 |
@@ -275,7 +273,7 @@ Pre-waking can move cold-start latency out of the user request path, but startup
 
 **A schedule start is not a ready timestamp.** A deployment, model load, rolling promotion, or migration can defer applying the settings. Even after they take effect, a replica has to start and become ready if none was running. At the other end, the schedule reverting to a zero minimum does not mean the replica has already terminated. Confirm readiness before shifting traffic; check termination and account for the scale-down tail separately.
 
-**Compute-only estimate, not a measured bill:** Suppose a single scheduled replica consumes exactly **10 additional metered minutes** compared with leaving the same deployment at its usual zero floor. At the December 17 exact L4:4x16 reference rate, 10 × $0.01414 = **$0.14140**. At the generic L4 card rate, if it applies to the selected instance, 10 × $0.02833 = **$0.28330**. The calculation excludes builds, surcharges, credits and taxes. Include any change in the termination tail in the additional metered minutes. A ten-minute scheduling lead does not establish ten extra billable minutes: the baseline also starts a workload if traffic arrives, and the meter excludes pre-start scheduling and image pulls.
+**Compute-only estimate, not a measured bill:** Suppose a single scheduled replica consumes exactly **10 additional metered minutes** compared with leaving the same deployment at its usual zero floor. At the December 27 reference rate for `L4:8x32`, 10 × $0.02833 = **$0.28330**. The calculation excludes builds, surcharges, credits and taxes. Include any change in the termination tail in the additional metered minutes. A ten-minute scheduling lead does not establish ten extra billable minutes: the baseline also starts a workload if traffic arrives, and the meter excludes pre-start scheduling and image pulls.
 
 Use existing startup traces to choose an initial lead, then compare the first-burst wait and errors with and without prewarming. Keep model version, instance and traffic pattern comparable. Record UTC window start, settings activation when observable, replica creation, readiness, first request, window end and replica termination. Use hourly-updated usage records for an isolated deployment or nonoverlapping UTC billing days to compare metered minutes. If the records cannot isolate the two periods, report the latency comparison separately rather than inventing a per-window bill.
 
@@ -311,7 +309,7 @@ Use an isolated, wholly disposable model for a cleanup experiment. Record the ex
 
 ```yaml
 resources:
-  instance_type: "L4:4x16"
+  instance_type: "L4:8x32"
 ```
 
 When `instance_type` is set, Baseten ignores the other resource fields. Its resource guide also says changing a published deployment's hardware in the dashboard **creates a copy**. Promotion can return a different deployment ID before an environment switches to it. Do not keep using an old ID or assume one replica maximum means only one billable workload across deployment copies and builds.
@@ -352,7 +350,7 @@ Do not run that command against a shared model. Verify absence through authentic
 
 ### 4. Reconcile later; do not call a compute estimate a spend cap
 
-At the December 17 exact instance-reference L4 rate, if it applies to your deployment, **25 billed minutes × $0.01414 = $0.35350**. Against a hypothetical $0.50 target, that leaves **$0.14650**. This is arithmetic, not an admitted all-in test budget: it omits any additional startup, builder work, overlapping deployments, cleanup delay, surcharges, and partial-minute rounding.
+At the December 27 rate for `L4:8x32`, **25 billed minutes × $0.02833 = $0.70825**. Compute alone would already exceed a hypothetical $0.50 target by **$0.20825**. That is before any additional startup, builder work, overlapping deployments, cleanup delay, surcharges, or partial-minute rounding.
 
 A wall-clock watchdog is useful only if it can actually execute and verify the stop path. Without independently bounded exposure for every billable workload, this guide cannot establish a hard sub-dollar ceiling. Do not invent a cleanup reserve from the documented few-second transition.
 
@@ -364,9 +362,9 @@ After stopping, collect the same UTC-day, exact-ID usage export after an hourly 
 
 Assume the complete observed lifecycle totals 100 replica-hours across startup, serving, and scale-down tails.
 
-**100 hours × $0.8484/hour = $84.84**
+**100 hours × $1.6998/hour = $169.98**
 
-Estimated instance charge: **$84.84** at the exact instance-reference rate, or **$169.98** if the public card rate applies. Both exclude separately metered image-builder work and any applicable model distribution surcharge. The 100 hours are an assumption, not measured Baseten usage.
+Estimated instance charge for `L4:8x32`: **$169.98**, excluding separately metered image-builder work and any applicable model distribution surcharge. The 100 hours are an assumption, not measured Baseten usage.
 
 ### One always-warm H100
 
@@ -396,10 +394,10 @@ If the buying question is raw accelerator rental rather than a managed inference
 
 Check the rate for the exact instance and budget for the full replica lifecycle, not just successful prediction time.
 
-- On December 17, both sources agreed on A10G, H100 and B200 rates. The L4 sources disagree; T4 and A100 are historical rates, not current quotes.
+- On December 27, the public card and exact instance reference agreed on the listed L4 rate; use the exact selector `L4:8x32` when checking your workspace quote. The older L4:4x16, T4, and A100 rates are historical, not current quotes.
 - If you are replacing T4, compare the exact L4 and A10G workspace rates and billed minutes before cutting over.
 - Native schedules can prewarm a predictable burst, but schedule start is not readiness, and window end is not a billing cutoff.
-- One continuously warm replica costs about $611 to $7,185 per 30 days across the quoted scenarios; a two-replica floor doubles those estimates.
+- One continuously warm replica costs about $869 to $7,185 per 30 days across the quoted scenarios; a two-replica floor doubles those estimates.
 - Model loading, engine initialization, warm idle time, and termination delay can all be billable.
 - The standard default can scale to zero but cannot scale beyond one replica until maximum replicas is raised.
 - Once windowed load is below the threshold, an eight-to-zero descent can retain 225 replica-minutes across four default delay stages.
@@ -415,9 +413,9 @@ Choose the exact instance, set the minimum floor from the latency and redundancy
 
 ## Sources
 
-**Checked December 22, 2026:** T4 retirement notice, exact L4 and A10G replacement shapes and rates, generic L4 price-card row, and workspace instance price API contract. The compute crossover is derived from public documentation; no pilot, authenticated price query, or invoice check was run.
+**Checked December 27, 2026:** Dedicated Inference card, exact instance reference, T4 retirement notice, and workspace price API documentation. L4 catalog history comes from the December 17 and 24 captures. The crossover is derived from public documentation; no pilot, authenticated price query, or invoice check was run.
 
-**Checked December 17, 2026:** current Dedicated Inference card, exact instance rates, L4 pricing and B200 VRAM discrepancies, T4 retirement notice, native schedules, startup phases and workload metering. **December 15, 2026:** historical T4 and A100 price observations. **Checked December 10, 2026:** synchronous request lifecycle and the CLI backpressure-policy flag. **Checked December 9, 2026:** billing, budget, billing API, and standard autoscaling documentation. **Checked November 7, 2026:** wake behavior, deactivation/deletion restrictions, and cleanup CLI commands. No paid run, account-level export, or benchmark was performed.
+**Checked December 17, 2026:** native schedules, startup phases and workload metering. **December 15, 2026:** historical T4 and A100 price observations. **Checked December 10, 2026:** synchronous request lifecycle and the CLI backpressure-policy flag. **Checked December 9, 2026:** billing, budget, billing API, and standard autoscaling documentation. **Checked November 7, 2026:** wake behavior, deactivation/deletion restrictions, and cleanup CLI commands. No paid run, account-level export, or benchmark was performed.
 
 - [Baseten instance reference](https://docs.baseten.co/deployment/resources) — exact SKU prices and allocations, T4 retirement notice, instance-type precedence, and hardware-change copies
 - [Baseten pricing](https://www.baseten.co/pricing/) — current public Dedicated Inference pricing table
@@ -431,4 +429,4 @@ Choose the exact instance, set the minimum floor from the latency and redundancy
 - [Baseten deployment lifecycle](https://docs.baseten.co/deployment/manage/lifecycle) — deactivation, status, promotion IDs, and deletion restrictions
 - [Baseten model CLI reference](https://docs.baseten.co/reference/cli/baseten/model) — backpressure-policy flag, exact-ID operations, JSON output, and noninteractive confirmation flags
 
-HostFleet's live GPU dataset retains its September 24, 2026 dataset-wide date. The December 17 source checks in this guide supersede its older Baseten inputs where noted; the dataset is not a live vendor quote. Hourly equivalents and scenario totals are derived from the raw per-minute rates, not the rounded hourly display values.
+HostFleet's live GPU dataset retains its September 24, 2026 dataset-wide date. The December 27 source checks in this guide supersede its older Baseten inputs where noted; the dataset is not a live vendor quote. Hourly equivalents and scenario totals are derived from the raw per-minute rates, not the rounded hourly display values.
