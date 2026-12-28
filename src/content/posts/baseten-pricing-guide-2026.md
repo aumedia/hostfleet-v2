@@ -1,8 +1,8 @@
 ---
 title: "Baseten pricing 2026: GPU rates, replica minutes and stopping spend"
-description: "Compare Baseten GPU prices and warm replicas. Use exact L4:8x32 and A10G rates to estimate compute costs before migrating from T4."
+description: "Compare Baseten GPU rates and warm replicas, and estimate the extra compute cost of rerunning successful async jobs when webhook results are lost."
 pubDate: "2026-07-26"
-updatedDate: "2026-12-27"
+updatedDate: "2026-12-28"
 category: "ai-hosting"
 author: Alex Harmon
 draft: false
@@ -12,6 +12,7 @@ draft: false
 > **Listed rates, public GPU memory, T4 retirement and workspace price API documentation checked:** December 27, 2026
 > **Scheduled prewarming checked:** December 17, 2026
 > **Synchronous request lifecycle checked:** December 10, 2026
+> **Async result delivery and exact L4 rate for the rerun example checked:** December 28, 2026
 > **Workload metering and startup phases rechecked:** December 17, 2026
 > **Billing API and standard autoscaling checked:** December 9, 2026
 > **Other lifecycle and CLI docs checked:** November 7, 2026
@@ -252,6 +253,17 @@ Baseten's [request-lifecycle documentation](https://docs.baseten.co/deployment/a
 The same guide documents HTTP 529 for a queue crossing its hard limit, with exponential backoff and jitter for retries. That overload signal is not proof that a deployment is starting from zero. The [model CLI reference](https://docs.baseten.co/reference/cli/baseten/model) lists a backpressure-policy flag, but the current request-lifecycle guide does not establish how a non-default policy behaves at zero replicas. Don't build a cold-start retry strategy around an assumed 529. Async inference follows a separate queue and retry path.
 
 Use zero minimum replicas when the caller can tolerate the cold-start wait. Check the first-request latency against the caller's deadline using existing traces if available. If that first request must meet a deadline the cold path cannot reliably satisfy, budget a warm replica.
+
+### When a finished async job still costs you a rerun
+
+Baseten’s [async inference documentation](https://docs.baseten.co/inference/async.md), checked **December 28, 2026**, distinguishes three events: `/async_predict` accepts a job with HTTP 201, inference finishes, and the result reaches your app. Treat those as separate states. A successful inference can still leave you with no usable output.
+
+- **Queue time is not an end-to-end deadline.** A job dispatched after 119 seconds under a 120-second queue limit can still take another 90 seconds to run. That’s about 209 seconds before delivery, too late for a 180-second application deadline. These are illustrative times. Check an absolute deadline in your job logic; an expired client deadline does not cancel GPU work. Baseten’s async cancel endpoint only cancels queued requests.
+- **Delivery retries are not inference retries.** Baseten documents best-effort webhook delivery: one initial attempt and one retry on supported failures such as HTTP 503. Polling can tell you that inference succeeded but never returns the output. If both deliveries fail, polling cannot recover the bytes.
+
+**Compute-only estimate:** Suppose 100 jobs each finish on the first inference attempt and the batch consumes 200 billed replica-minutes on one-GPU `L4:8x32`. Five successful jobs lose their webhook results. If you rerun those five and they consume two additional billed replica-minutes each, the total rises from **$5.67 to $5.95** at the [documented rate](https://docs.baseten.co/deployment/resources.md#instance-type-reference) of **$0.02833 per replica-minute** (exact SKU rechecked **December 28, 2026**). That’s **$0.28** in added compute, not a webhook fee. This is hypothetical: replica time can be shared across requests, and actual marginal time may differ. The estimate excludes storage, extra warm or startup time beyond the assumed billed minutes, distribution surcharges, tax, and credits.
+
+If losing a result would trigger another paid run, write the output to controlled storage before reporting success. Keep your application job ID separate from Baseten’s request ID, record their mapping, and make the webhook handler safe to repeat. Count a job as successful only once its output is durable and meets the application’s deadline. Before running a paid test, simulate a receiver returning 503 twice: the saved output should still be retrievable without resubmitting inference. If you have only a success status and no saved output, mark the result as missing rather than treating it as recovered.
 
 ## Explicit wake-up moves the wait; it does not erase billing
 
