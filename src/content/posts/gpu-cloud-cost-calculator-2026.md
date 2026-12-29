@@ -2,7 +2,7 @@
 title: "GPU cloud cost calculator: whole-machine prices, idle time and storage"
 description: "Estimate GPU cloud costs from billable time, machine size and retained storage. See what a powered-off Paperspace Machine can still cost."
 pubDate: "2026-08-09"
-updatedDate: "2026-12-21"
+updatedDate: "2026-12-29"
 category: "ai-hosting"
 author: "Alex Harmon"
 draft: false
@@ -23,7 +23,7 @@ draft: false
 > **RunPod Secure A100 PCIe and Verda A100 80 GB headline/regional inputs checked:** November 18, 2026<br>
 > **Other five selected A100 rates and bundles retained:** November 11, 2026; not rechecked here<br>
 > **Paperspace Machines prices, timer and cleanup documentation checked:** November 11, 2026<br>
-> **Thunder snapshot prices and lifecycle docs retained:** October 24, 2026; not rechecked here<br>
+> **Thunder one-GPU Instance base rates and per-minute running-compute rule rechecked:** December 29, 2026; snapshot tariffs and other lifecycle checks retain October 24, 2026<br>
 > **Nebius L40S components, 12 presets, billing rules and Network SSD rate checked:** November 27, 2026<br>
 > **Other cited release, storage and billing rules retained:** October 16, 2026; except DigitalOcean GPU compute billing (November 21) and Hyperstack (December 4)<br>
 > **Dataset-wide verification baseline:** September 24, 2026; this targeted refresh does not advance that date<br>
@@ -380,7 +380,7 @@ The [RunPod pricing guide](https://hostfleet.net/runpod-pricing-guide-2026/) exp
 
 ## Thunder Compute: price the snapshot as well as the GPU
 
-**Rates and rules checked October 24, 2026.** Thunder's [Instances pricing table](https://www.thundercompute.com/pricing) and [public pricing API](https://api.thundercompute.com:8443/v1/pricing) agree on these four one-GPU bases, which also match the Thunder cells in HostFleet's GPU dataset. Its [current specs API](https://api.thundercompute.com:8443/v2/specs) confirms the minimum CPU and disk allocations. This is a public catalog check, not confirmed stock or an account quote.
+**Four one-GPU Instance rates rechecked December 29, 2026.** Thunder's [Instances pricing table](https://www.thundercompute.com/pricing) and [public pricing API](https://api.thundercompute.com:8443/v2/pricing) agree on the four base rates below, unchanged from HostFleet's December 28 research audit. The included resource figures retain their October 24, 2026 check against the [specs API](https://api.thundercompute.com:8443/v2/specs). This is a public catalog check, not confirmed stock or an account quote.
 
 | One-GPU Instance | Compute $/hour | Included vCPUs / RAM | First included disk | 24 running hours, compute only |
 |---|---:|---|---|---:|
@@ -389,7 +389,13 @@ The [RunPod pricing guide](https://hostfleet.net/runpod-pricing-guide-2026/) exp
 | A100, 80 GB VRAM | $1.09 | 8 / 64 GiB | 100 GB | $26.16 |
 | H100 SXM, 80 GB VRAM | $3.20 | 4 / 32 GiB | 100 GB | $76.80 |
 
-**All four rates: official pricing page and API, October 24, 2026.** RAM uses the specs API's `ramPerVCPUGiB` unit; the marketing table labels RAM as GB. These are different GPU products, not equal-throughput alternatives. The daily column multiplies each base by 24 and excludes extra resources, snapshots and tax. The same pricing page lists extra vCPUs above the included allocation at **$0.04/vCPU-hour**, checked October 24. Do not add a mandatory extra-CPU surcharge to the six-core A6000 base.
+**All four base rates: official pricing page and API, December 29, 2026.** RAM uses the specs API's `ramPerVCPUGiB` unit; the marketing table labels RAM as GB. These are different GPU products, not equal-throughput alternatives. The daily column multiplies each base by 24 and excludes extra resources, snapshots and tax. The same pricing page lists extra vCPUs above the included allocation at **$0.04/vCPU-hour**, checked October 24. Do not add a mandatory extra-CPU surcharge to the six-core A6000 base.
+
+### Check a 90-minute L40 Instance against your bill
+
+Thunder’s [billing guide](https://www.thundercompute.com/docs/billing.md), rechecked December 29, 2026, says Instance compute bills per minute while the Instance runs. At the December 29 base rate of **$0.79/hour** for a single L40 Instance, **90 billed running minutes × $0.79 ÷ 60 = $1.185** in base compute, or about **$1.19** for planning. That is not a prediction of invoice rounding. It assumes the base configuration, excludes extra vCPU, disk, snapshot storage, taxes and credits, and does not apply to a Thunder Sandbox.
+
+To reconcile an existing run, match the Instance ID and billing window first. Compare the estimate using **billed running minutes** against the compute line, not the time spent executing your script. Itemize extra resources and any retained snapshot separately. If the account view only gives you a combined total, don't treat the difference from $1.185 as proof of rounding or snapshot usage. This is a calculation from public rates, not a measured Thunder invoice.
 
 ### Deleting compute leaves a separate storage meter
 
@@ -627,7 +633,7 @@ For this mixed-date selected A100 set (Hyperstack December 4; RunPod/Verda Novem
 
 **Two selected A100 inputs rechecked November 18, 2026:** RunPod Secure PCIe’s public visible row and structured offer, plus Verda `1A100.22V` headline and regional API prices and public offer. The five selected A100 rates other than Hyperstack, RunPod and Verda, their bundles and the Vultr API observation retain **November 11, 2026** checks; they were not rechecked today. These are public-source checks, not authenticated quotes or rendered account-console evidence. All six Nebius L40S PAYG component rates, 12 presets, region/platform identities, headline floors, Network SSD rate and cited Nebius billing rules were freshly checked on **November 27, 2026** against its [price overview](https://nebius.com/prices), [compute pricing](https://docs.nebius.com/compute/resources/pricing) and [VM types](https://docs.nebius.com/compute/virtual-machines/types). Nebius's baseline dataset cell matches the exact Intel minimum-preset formula. Fresh public HTML captures agree with HostFleet’s November 27 preset and spend-envelope notes. The 32 GiB disk, 24-hour retention, 25-minute runtime and $0.75 target are illustrative assumptions, not vendor requirements, a launch quote or a measured spending cap.
 
-**Thunder's four one-GPU rates and included resources, snapshot pricing and cited lifecycle/billing contracts retain October 24, 2026 checks; only its selected A100 base rate and bundle were rechecked November 11.** The [visible pricing table](https://www.thundercompute.com/pricing), [pricing API](https://api.thundercompute.com:8443/v1/pricing) and [current specs API](https://api.thundercompute.com:8443/v2/specs) agree on the selected base shapes. The four GPU prices match the Thunder entries in HostFleet's dataset. New integrations should use current mode-less specs; Thunder's [create-instance contract](https://www.thundercompute.com/docs/api-reference/instances/create-instance.md) says the legacy `mode` field does not select execution mode. Snapshot-size billing, restoring-state compute, partial-minute rounding and exact meter timestamps remain unresolved in the checked public contracts.
+**Thunder’s four one-GPU base rates and per-minute running-compute rule were rechecked December 29, 2026.** The December 29 check uses the [visible pricing table](https://www.thundercompute.com/pricing), the [v2 pricing API](https://api.thundercompute.com:8443/v2/pricing), and the [billing guide](https://www.thundercompute.com/docs/billing.md). The resource bundle, snapshot tariffs and other lifecycle claims retain their older checks; the selected A100 bundle was also checked November 11. New integrations should use current mode-less specs; Thunder's [create-instance contract](https://www.thundercompute.com/docs/api-reference/instances/create-instance.md) says the legacy `mode` field does not select execution mode. Snapshot-size billing, restoring-state compute, partial-minute rounding and exact meter timestamps remain unresolved in the checked public contracts.
 
 **The earlier Paperspace timer example and its pricing, auto-shutdown, states, deactivation, public-IP and Machine API checks retain their November 11, 2026 date. The timer-update contract remains contradictory and no timer or paid test was run. Apart from the separately dated Scaleway, Nebius, Hyperstack, Paperspace, Thunder and DigitalOcean checks above, the remaining release, storage, snapshot, spending-alert and invoice-attribution rules retain October 16 checks and were not rechecked in this refresh.** Their prices and examples remain explicitly dated. A newer check date on this article does not make those older inputs current purchase quotes. The wider HostFleet dataset retains its **September 24** full-table baseline. Conversions and scenarios are derived under the assumptions beside each example. No authenticated billing export, paid experiment, second-level meter cutoff, restoration success rate, workload performance or live inventory was measured.
 
