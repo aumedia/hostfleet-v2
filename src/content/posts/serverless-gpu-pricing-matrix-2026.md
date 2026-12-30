@@ -1,16 +1,18 @@
 ---
 title: "Serverless GPU pricing 2026: H100 rates and L4 replica costs"
-description: "Compare dated H100 prices, whole-instance Cloud Run costs, and Hugging Face L4 scheduling and autoscaling estimates."
+description: "Compare dated H100 prices, Cloud Run L4 redundancy costs and quota rules, and Hugging Face replica costs."
 pubDate: 2026-04-21
-updatedDate: "2026-12-24"
+updatedDate: "2026-12-30"
 category: "ai-hosting"
 author: Alex Harmon
 draft: false
 ---
 *Affiliate disclosure: HostFleet may earn a commission if you sign up through links on this page. That never changes the analysis. Read the live [HostFleet about page](https://hostfleet.net/about/) for methodology and affiliate-policy context.*
 
+This source-backed comparison uses dated provider documentation and public list rates, not measured bills.
+
 > **Hugging Face Inference Endpoints, one GCP L4:** December 23, 2026 list rate, scheduling and replica monitoring docs checked; no account quote or measured bill<br>
-> **Cloud Run GPU services, Iowa:** December 19, 2026 list rates and billing minimum checked; service configuration and lifecycle docs checked December 18; whole-GPU compute estimates include CPU and RAM<br>
+> **Cloud Run GPU services, Iowa:** December 19, 2026 list rates and billing minimum checked; service configuration and lifecycle docs checked December 18; whole-GPU compute estimates include CPU and RAM; Iowa L4 rates, redundancy, quota and SLA rechecked December 30<br>
 > **Azure Container Apps T4, West Europe:** December 13, 2026 retail meter and lifecycle check; estimates exclude credits and non-compute charges<br>
 > **RunPod H100 PRO Flex rate checked:** November 20, 2026<br>
 > **Northflank GPU, CPU and memory list rates rechecked:** December 11, 2026; **hourly usage references checked:** December 10, 2026<br>
@@ -218,6 +220,14 @@ For example, the zonally redundant L4 costs $0.0002909 + 4 × $0.000018 + 16 × 
 Suppose two zonally redundant Iowa L4 instances each serve their final request at the same time and then remain idle for five billable minutes each. That is **600 instance-seconds, about $0.237 in idle compute alone**—twice what one instance would cost, even though only five minutes elapsed. Subtract neither idle time nor startup from the estimate just because the service has a zero minimum. The 60-second minimum does not change this example because both lifetimes already exceed a minute. By contrast, if two identical instances each live for only 20 seconds from start to termination, budget **120 billed instance-seconds**, not 40 seconds or a 60-second minimum applied to the combined time. At the redundant Iowa L4 rate, that is **$0.047388** in estimated list-price compute before credits or other charges, not an invoice prediction.
 
 **Buying decision:** Verify GPU memory, region, quota and redundancy needs first. Then price the whole configuration and model the time you expect instances to stay allocated. Google's [GPU best practices](https://docs.cloud.google.com/run/docs/configuring/services/gpu-best-practices) say GPU utilization is not an autoscaling input; choose concurrency for the serving engine, not just the GPU price. Use [Cloud Run monitoring](https://docs.cloud.google.com/run/docs/monitoring) and an attributable billing export to validate a real workload. These list-rate calculations do not establish throughput, readiness, idle duration or a spending cap.
+
+### Cloud Run L4: check the quota before pricing redundancy
+
+**Iowa L4 rates, GPU redundancy, quota and SLA checked December 30, 2026.** Google's [GPU service guide](https://docs.cloud.google.com/run/docs/configuring/services/gpu#zonal-redundancy) says GPU zonal redundancy is on by default for new services. With it off, failover during a zonal outage depends on spare GPU capacity in healthy zones. The [Cloud Run SLA](https://cloud.google.com/run/sla) lists a monthly uptime service-level objective of **99.95% with redundancy** and **99.5% without** for GPU services. Those figures are contractual objectives subject to SLA definitions and exclusions, not measured uptime or a promise that a particular request succeeds.
+
+For one Iowa L4 service instance with 4 vCPU and 16 GiB, the [default instance-based rates](https://cloud.google.com/run/pricing) above put compute at **$1.04652 per billed instance-hour without redundancy** and **$1.42164 with it**. Across the same 100 aggregate billed instance-hours, that is **$104.65 vs. $142.16**, or **$37.51 extra**. Count billable time across replicas after applying the per-instance minimum. This estimate holds the shape and billed lifetime fixed and excludes discounts, credits, taxes and non-compute charges. No failover, deployment or invoice was tested.
+
+Check the matching [Cloud Run quota](https://docs.cloud.google.com/run/quotas) in the project and region you plan to use. Google's automatic grant of three L4 GPUs for new projects creating an L4 service is for the **non-redundant** quota. Redundant L4 capacity has its own quota. Neither quota proves that GPU capacity is available at deployment time. For a disposable smoke test, consider turning redundancy off only if a capacity-related failure is acceptable. If the service needs the 99.95% SLO, confirm the redundant-mode quota before committing to the plan; don't silently turn redundancy off to get around a quota shortfall.
 
 ## Hugging Face Inference Endpoints: schedule the replica, then price the extra minutes
 
@@ -475,7 +485,7 @@ A scheduled Hugging Face GCP L4 is worth pricing when traffic has a predictable 
 
 - Azure Container Apps, checked Dec. 13: [billing](https://learn.microsoft.com/en-us/azure/container-apps/billing), [pricing](https://azure.microsoft.com/en-us/pricing/details/container-apps/), [serverless GPU eligibility](https://learn.microsoft.com/en-us/azure/container-apps/gpu-serverless-overview), [profile sizing](https://learn.microsoft.com/en-us/azure/container-apps/workload-profiles-manage-cli), [quota](https://learn.microsoft.com/en-us/azure/container-apps/quotas), [scaling behavior](https://learn.microsoft.com/en-us/azure/container-apps/scale-app), [replica list](https://learn.microsoft.com/en-us/cli/azure/containerapp/replica?view=azure-cli-latest) and [West Europe retail meter capture](https://prices.azure.com/api/retail/prices?$filter=serviceName%20eq%20%27Azure%20Container%20Apps%27%20and%20armRegionName%20eq%20%27westeurope%27). No Azure resources were provisioned or invoice records accessed.
 
-- Cloud Run: [Iowa instance-based pricing, per-instance 60-second minimum and 100 ms rounding](https://cloud.google.com/run/pricing) rechecked Dec. 19. Other docs checked Dec. 18: [GPU configuration and redundancy](https://docs.cloud.google.com/run/docs/configuring/services/gpu), [billing settings](https://docs.cloud.google.com/run/docs/configuring/billing-settings), [minimum instances](https://docs.cloud.google.com/run/docs/configuring/min-instances), [GPU best practices](https://docs.cloud.google.com/run/docs/configuring/services/gpu-best-practices), and [monitoring](https://docs.cloud.google.com/run/docs/monitoring). The list-rate scenarios cover whole-GPU service instances; no cloud resources or account billing records were accessed.
+- Cloud Run: [Iowa instance-based pricing, per-instance 60-second minimum and 100 ms rounding](https://cloud.google.com/run/pricing) rechecked Dec. 19. Other docs checked Dec. 18: [GPU configuration and redundancy](https://docs.cloud.google.com/run/docs/configuring/services/gpu), [billing settings](https://docs.cloud.google.com/run/docs/configuring/billing-settings), [minimum instances](https://docs.cloud.google.com/run/docs/configuring/min-instances), [GPU best practices](https://docs.cloud.google.com/run/docs/configuring/services/gpu-best-practices), and [monitoring](https://docs.cloud.google.com/run/docs/monitoring). The list-rate scenarios cover whole-GPU service instances; no cloud resources or account billing records were accessed. Iowa L4 rates, [redundancy](https://docs.cloud.google.com/run/docs/configuring/services/gpu#zonal-redundancy), [regional quotas](https://docs.cloud.google.com/run/quotas) and [SLA objectives](https://cloud.google.com/run/sla) rechecked Dec. 30.
 
 This comparison combines the original **November 4, 2026** price pass with the **November 20** RunPod Flex check, **December 6** Baseten confirmation, the **December 10** Northflank API check, and the scoped **December 11–12** rechecks listed above. Northflank’s public H100 count differed between December 9 and the December 10–11 captures; what an account can order remains unverified. Other lifecycle contracts retain their stated dates. Reaching a URL again does not verify every historical claim or constitute an account test.
 
