@@ -1,8 +1,8 @@
 ---
 title: "GPU cloud cost calculator: whole-machine prices, idle time and storage"
-description: "Estimate GPU cloud costs from billable time, machine size and retained storage. See what a powered-off Paperspace Machine can still cost."
+description: "Estimate GPU cloud costs from billable time, machine size and retained storage, including DigitalOcean’s January 2027 regional snapshot charges."
 pubDate: "2026-08-09"
-updatedDate: "2026-12-29"
+updatedDate: "2026-12-31"
 category: "ai-hosting"
 author: "Alex Harmon"
 draft: false
@@ -19,6 +19,7 @@ draft: false
 > **Cloud Run L4 Jobs component rates, minimum billing, retries and cancellation checked:** December 7, 2026; Iowa / Default USD<br>
 > **Hyperstack on-demand prices, flavors and billing/hibernation checks:** December 4, 2026<br>
 > **Cloud Run full-GPU service component rates, shapes, lifecycle and cost controls checked:** November 29, 2026; displayed Iowa / Default USD table<br>
+> **DigitalOcean regional Droplet snapshot tariff and recovery docs checked:** December 31, 2026; additional-region charges start January 1, 2027<br>
 > **DigitalOcean RTX 4000 Ada/H100 on-demand rates and GPU billing conflict checked:** November 21, 2026<br>
 > **RunPod Secure A100 PCIe and Verda A100 80 GB headline/regional inputs checked:** November 18, 2026<br>
 > **Other five selected A100 rates and bundles retained:** November 11, 2026; not rechecked here<br>
@@ -585,6 +586,23 @@ The [snapshot workflow](https://docs.digitalocean.com/products/snapshots/how-to/
 - The selected RTX 4000 Ada has no listed scratch disk, so it cannot establish a scratch-loss experiment result. Inspect the actual device layout before choosing data paths.
 
 DigitalOcean's [destruction guide](https://docs.digitalocean.com/products/droplets/how-to/destroy/), checked October 16, says associated resources are **not destroyed by default**. Preserve the exact snapshot needed for recovery; later delete only the snapshot and other resources you actually intend to remove. A successful deletion request is not itself settled billing evidence, and a blocked or delayed teardown can exceed a planning reserve.
+
+### DigitalOcean: budget each regional Droplet snapshot copy from January 1
+
+Starting **January 1, 2027**, DigitalOcean says **new and existing** Droplet snapshot copies in additional regions will be billed at the same rate as the original: **$0.06 per snapshot GB per month**, with a published **$0.01 minimum**. Use the snapshot's billed size, not the provisioned boot disk capacity. This is the [Droplet snapshot tariff](https://docs.digitalocean.com/products/snapshots/details/pricing/), checked December 31, 2026; volume snapshots are a separate product billed by GiB and cannot be transferred across regions.
+
+For a **100 GB** snapshot retained unchanged for a full month under the new tariff, multiply $0.06 × 100 × (1 + additional regions):
+
+| Regional retention | Billable copies | Estimated full-month snapshot storage |
+|---|---:|---:|
+| Original region only | 1 | $6.00 |
+| Original plus one additional region | 2 | $12.00 |
+| Original plus two additional regions | 3 | $18.00 |
+
+Two additional regions add **$12/month** in this example. These are storage-only estimates, not measured charges or a partial-month proration rule. They exclude tax, discounts, volume snapshots and any GPU compute after restoring. The snapshot minimum does not affect this example.
+
+Before dropping a copy, check the snapshot's region list and confirm which copies the recovery plan actually needs. DigitalOcean documents how to [remove an extra regional copy independently](https://docs.digitalocean.com/products/snapshots/how-to/change-regions/); the original cannot be removed individually, and deleting the snapshot removes it and all copies. A copy preserves disk contents, [not Droplet settings or IP addresses](https://docs.digitalocean.com/products/snapshots/how-to/create-and-restore-droplets/). Confirm that the target region can provision the exact GPU SKU before relying on it for recovery. No restore was attempted. If you mean to stop GPU compute charges, [destroy the on-demand GPU Droplet](https://docs.digitalocean.com/products/droplets/details/pricing/#on-demand-gpu-droplet-billing) after securing the data you need; powering off does not end compute billing, and retained snapshots are separate.
+
 
 ## Alerts tell you about spend; they do not enforce the budget
 
