@@ -566,9 +566,9 @@
           "note": "1x L40S 48GB on-demand product L40S.28c125g; 28 vCPU, 125 GB RAM, 60 GB container disk quota; public catalog and first-party price helper source-verified 2026-11-30; availability and invoice unverified; 2026-12-10: this SKU was not returned by the public catalog; historical rate retained, not a current quote"
         },
         "verda": {
-          "hr": 1.55,
-          "raw": "$1.552/hr",
-          "note": "1x L40S 48 GB on-demand instance; 20 CPU and 60 GB RAM included; storage separate; public on-demand list rate source-verified 2026-12-24 against pricing page and API; live stock and invoice unverified"
+          "hr": 1.37,
+          "raw": "$1.373/hr",
+          "note": "1x L40S 48 GB on-demand instance; 20 CPU and 60 GB RAM included; storage separate; public on-demand list rate source-verified 2026-12-31 against pricing page and API; live stock and invoice unverified"
         },
         "vultr": {
           "hr": 1.67,
@@ -649,9 +649,9 @@
           "note": "RTX PRO 6000 Server Edition; 1x CANADA-1 flavor n3-RTX-PRO6000-SEx1 lists 28 CPU and 225 GB RAM; marketing maxima 31 pCPU/180 GB differ. Live stock unverified."
         },
         "verda": {
-          "hr": 3.21,
-          "raw": "$3.211/hr",
-          "note": "1x RTX PRO 6000 96 GB on-demand instance; 30 CPU and 90 GB RAM included; non-confidential-compute flavor; storage separate; public on-demand list rate source-verified 2026-12-24 against pricing page and API; live stock and invoice unverified"
+          "hr": 2.96,
+          "raw": "$2.961/hr",
+          "note": "1x RTX PRO 6000 96 GB on-demand instance; 30 CPU and 90 GB RAM included; non-confidential-compute flavor; storage separate; public on-demand list rate source-verified 2026-12-31 against pricing page and API; live stock and invoice unverified"
         },
         "massed": {
           "hr": 2.19,
@@ -690,9 +690,9 @@
           "note": "1x A100 PCIe or A100 SXM; 40 GB; public 1x list price effective 2026-11-16 00:00 UTC, source-verified 2026-11-16; plus applicable tax; live stock and account invoice unverified"
         },
         "verda": {
-          "hr": 1.54,
-          "raw": "$1.540/hr",
-          "note": "1x A100 40 GB SXM4 on-demand instance; 22 CPU and 120 GB RAM included; storage separate; public on-demand list rate source-verified 2026-12-24 against pricing page and API; live stock and invoice unverified"
+          "hr": 1.41,
+          "raw": "$1.406/hr",
+          "note": "1x A100 40 GB SXM4 on-demand instance; 22 CPU and 120 GB RAM included; storage separate; public on-demand list rate source-verified 2026-12-31 against pricing page and API; live stock and invoice unverified"
         },
         "paperspace": {
           "hr": 3.09,
@@ -749,9 +749,9 @@
           "note": "1x A100 80 GB PCIe flavor; 28 CPU, 120 GB RAM, and local storage included; CANADA-1"
         },
         "verda": {
-          "hr": 2.15,
-          "raw": "$2.153/hr",
-          "note": "1x A100 80 GB SXM4 on-demand instance; 22 CPU and 120 GB RAM included; storage separate; public on-demand list rate source-verified 2026-12-24 against pricing page and API; live stock and invoice unverified"
+          "hr": 1.91,
+          "raw": "$1.905/hr",
+          "note": "1x A100 80 GB SXM4 on-demand instance; 22 CPU and 120 GB RAM included; storage separate; public on-demand list rate source-verified 2026-12-31 against pricing page and API; live stock and invoice unverified"
         },
         "vultr": {
           "hr": 2.4,
@@ -1016,9 +1016,9 @@
           "note": "B200 SXM6 is cataloged only as an 8x flavor with 252 CPU, 2048 GB RAM, and local storage included; vendor specifies 192 GB VRAM; CANADA-1"
         },
         "verda": {
-          "hr": 9.8,
-          "raw": "$9.797/hr",
-          "note": "1x B200 180 GB SXM6 on-demand instance; 30 CPU and 170 GB RAM included; storage separate; public on-demand list rate source-verified 2026-12-24 against pricing page and API; live stock and invoice unverified"
+          "hr": 8.67,
+          "raw": "$8.668/hr",
+          "note": "1x B200 180 GB SXM6 on-demand instance; 30 CPU and 170 GB RAM included; storage separate; public on-demand list rate source-verified 2026-12-31 against pricing page and API; live stock and invoice unverified"
         },
         "koyeb": {
           "hr": 5.5,
@@ -1086,9 +1086,9 @@
           "note": "B300 SXM6 is cataloged as an 8x flavor with 224 CPU, 1,920 GB RAM, 1,000 GB root disk, and 40,000 GB ephemeral disk included; vendor specifies 288 GB VRAM; CANADA-1"
         },
         "verda": {
-          "hr": 15.15,
-          "raw": "$15.15/hr",
-          "note": "1x B300 268 GB SXM6 on-demand instance; 30 CPU and 255 GB RAM included; vendor lists 268 GB VRAM; storage separate; public on-demand list rate source-verified 2026-12-24 against pricing page and API; live stock and invoice unverified"
+          "hr": 14.85,
+          "raw": "$14.85/hr",
+          "note": "1x B300 268 GB SXM6 on-demand instance; 30 CPU and 255 GB RAM included; vendor lists 268 GB VRAM; storage separate; public on-demand list rate source-verified 2026-12-31 against pricing page and API; live stock and invoice unverified"
         }
       }
     }
